@@ -194,10 +194,10 @@ impl AerSpikeBuffer {
 
     /// Append one event, dropping the oldest event when full.
     pub fn push_event(&mut self, event: AerSpikeEvent) -> Result<(), AerError> {
-        if let Some(last_t_ns) = self.last_t_ns {
-            if event.t_ns < last_t_ns {
-                return Err(AerError::NonMonotoneTimestamp);
-            }
+        if let Some(last_t_ns) = self.last_t_ns
+            && event.t_ns < last_t_ns
+        {
+            return Err(AerError::NonMonotoneTimestamp);
         }
         if self.events.len() == self.capacity {
             self.events.pop_front();

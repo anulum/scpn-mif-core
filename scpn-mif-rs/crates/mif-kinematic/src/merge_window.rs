@@ -205,10 +205,10 @@ fn validate_next_time(
     if !time_s.is_finite() {
         return Err(DopplerKuramotoError::NonFinite { field });
     }
-    if let Some(last) = last_time_s {
-        if time_s <= last {
-            return Err(DopplerKuramotoError::NotStrictlyIncreasing { field });
-        }
+    if let Some(last) = last_time_s
+        && time_s <= last
+    {
+        return Err(DopplerKuramotoError::NotStrictlyIncreasing { field });
     }
     Ok(())
 }

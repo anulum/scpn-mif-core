@@ -38,6 +38,14 @@
 
 ### Security
 
+- The Rust workspace no longer pulls two unmaintained crates that osv-scanner
+  flags. nalgebra moves from 0.33 to 0.35, whose simba 0.10 no longer depends
+  on `paste` (RUSTSEC-2024-0436). `chrono` (RUSTSEC-2026-0543) is removed from
+  the workspace and from `mif-lifecycle`, which declared it but never used it:
+  no Rust source names it, it arrived with the June 2026 skeleton, the
+  lifecycle times are `f64` seconds, and the planned sub-nanosecond timestamps
+  (ADR 0009) are beyond its nanosecond resolution.
+
 - The two Python hash locks (`requirements/ci.txt` and
   `requirements/full-chain-ci.txt`) are regenerated with `--upgrade`. filelock
   moves from 4.2.4 to 4.3.3, past published advisories, and every transitive
@@ -71,6 +79,17 @@
   cleartext logging while preserving the exact kinematic safety assertion.
 
 ### Changed
+
+- The minimum supported Rust version rises from 1.85 to 1.89: nalgebra 0.35
+  needs it, and the SBOM job's cargo-cyclonedx needs at least 1.86, so that job
+  passes again. `rust-version`, `rust-toolchain.toml`, the CI toolchain pins,
+  `pixi.toml` and the README Rust badge's value say 1.89; benchmark records
+  measured with Rust 1.85.0 keep their original wording.
+  Clippy 1.89 asks for let-chains: five nested `if let` checks in `mif-daq`,
+  `mif-aer`, `mif-kinematic` and `mif-lifecycle` become `if let … && …`, with
+  the same behaviour. The CI workflow policy
+  re-pins the job digests of the `python` and `rust` jobs, whose toolchain
+  lines changed.
 
 - Exact development pins move to Ruff 0.17.6, mypy 2.4.1, types-PyYAML
   6.0.12.20261206 and maturin 1.16.0, and the Fusion-to-Fire input pins to click

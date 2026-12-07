@@ -10,7 +10,7 @@ name: Mutation nightly
 # (see mutation_hardening.rs and the erfc test module); the 90 % floor leaves
 # headroom for new equivalent mutants without letting real regressions hide.
 # cargo-mutants is pinned to 26.0.0: 27.x needs rustc >= 1.88 and the repo
-# toolchain pin is 1.85.
+# toolchain pin is 1.89.
 
 on:
   schedule:
@@ -34,10 +34,10 @@ jobs:
         working-directory: scpn-mif-rs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - name: Install Rust 1.85
+      - name: Install Rust 1.89
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8  # stable
         with:
-          toolchain: 1.85.0
+          toolchain: 1.89.0
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
         with:
           workspaces: scpn-mif-rs

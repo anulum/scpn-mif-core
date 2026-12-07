@@ -414,10 +414,10 @@ impl PulsedShotFsm {
 
     fn validate_timestamp(&self, t_s: f64) -> Result<f64, PulsedShotError> {
         validate_non_negative("t_s", t_s)?;
-        if let Some(last) = self.last_sample_t_s {
-            if t_s <= last {
-                return Err(PulsedShotError::NonMonotoneTimestamp);
-            }
+        if let Some(last) = self.last_sample_t_s
+            && t_s <= last
+        {
+            return Err(PulsedShotError::NonMonotoneTimestamp);
         }
         Ok(t_s)
     }

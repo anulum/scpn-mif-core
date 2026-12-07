@@ -21,7 +21,7 @@ members = [
 [workspace.package]
 version = "0.1.1"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.89"
 authors = ["Miroslav Sotek <protoscience@anulum.li>"]
 license = "AGPL-3.0-or-later"
 homepage = "https://www.anulum.li"
@@ -33,7 +33,7 @@ readme = "../README.md"
 ndarray = "0.17"
 ndarray-rand = "0.15"
 faer = "0.20"
-nalgebra = "0.33"
+nalgebra = "0.35"
 num-complex = "0.4"
 num-traits = "0.2"
 rand = "0.9"
@@ -62,7 +62,6 @@ crossbeam = "0.8"
 parking_lot = "0.12"
 
 # Time
-chrono = { version = "0.4", default-features = false, features = ["serde", "clock"] }
 
 # Bench / test
 criterion = { version = "0.7", features = ["html_reports"] }

@@ -330,15 +330,15 @@ impl DataBusMock {
     }
 
     fn validate_replay_order(&self, frame: &RawDaqFrame) -> Result<(), DaqError> {
-        if let Some(last_sequence) = self.last_sequence {
-            if frame.sequence <= last_sequence {
-                return Err(DaqError::SequenceNotIncreasing);
-            }
+        if let Some(last_sequence) = self.last_sequence
+            && frame.sequence <= last_sequence
+        {
+            return Err(DaqError::SequenceNotIncreasing);
         }
-        if let Some(last_t_ns) = self.last_t_ns {
-            if frame.t_ns < last_t_ns {
-                return Err(DaqError::TimestampRegression);
-            }
+        if let Some(last_t_ns) = self.last_t_ns
+            && frame.t_ns < last_t_ns
+        {
+            return Err(DaqError::TimestampRegression);
         }
         Ok(())
     }
