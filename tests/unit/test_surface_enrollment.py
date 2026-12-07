@@ -172,7 +172,13 @@ SURFACES: tuple[Surface, ...] = (
     ),
     Surface(
         "documentation",
-        ("*.md", "docs/**/*.md", "mkdocs.yml", "docs/assets/*.png"),
+        (
+            "*.md",
+            "docs/**/*.md",
+            "mkdocs.yml",
+            "docs/assets/*.png",
+            "docs/assets/*.xmp",
+        ),
         ("mkdocs-strict", "typos", "reuse"),
     ),
     Surface(

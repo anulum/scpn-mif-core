@@ -66,6 +66,11 @@
 
 ### Changed
 
+- The README header illustration is the owner's new artwork
+  (`docs/assets/scpn_mif_core_landing.png`). Its alt text now describes what the
+  picture shows, and `docs/assets/scpn_mif_core_landing.xmp` carries its title,
+  description, subjects and source.
+
 - `tools/preflight.py` now runs every hosted Python Quality, Rust Quality,
   Secret Assurance, Studio Product and sync-tag gate: the Verilator
   cosimulation suite with its coverage gate, the AER ingress replay, and the
