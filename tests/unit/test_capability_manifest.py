@@ -697,3 +697,17 @@ def test_a_project_inside_another_checkout_is_not_filtered(tmp_path: Path) -> No
     manifest = TOOL.build_capability_manifest(repo, TOOL.load_config(repo))
 
     assert manifest["counts"]["python_capability_source_modules"] == 2
+
+
+def test_without_a_git_executable_every_file_is_counted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """With no git on the path there is no tracked set, so nothing is filtered out."""
+    repo = _minimal_repo(tmp_path)
+    _write(repo / "src/minimal_mif/core/untracked.py", "class Untracked:\n    pass\n")
+    _git(repo, "init", "-q")
+    empty_bin = tmp_path / "empty_bin"
+    empty_bin.mkdir()
+    monkeypatch.setenv("PATH", str(empty_bin))
+
+    manifest = TOOL.build_capability_manifest(repo, TOOL.load_config(repo))
+
+    assert manifest["capabilities"]["python_source_modules"] == ["src/minimal_mif/core/untracked.py"]

@@ -147,6 +147,11 @@
 
 ### Fixed
 
+- CI's 100 % coverage gate passes again. Since the push of 2026-11-15 one
+  return in `tools/capability_manifest.py` (no git executable on the path) had
+  never run; a test now removes git from the path and checks that nothing is
+  filtered out, as for an extracted archive.
+
 - The MIF Studio panel now has accessible names: the section is labelled by
   its heading, the verbs table has a caption, the timing-evidence table is
   labelled by its heading (ids from `useId`, unique when the Hub mounts several
