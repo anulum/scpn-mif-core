@@ -266,8 +266,8 @@ SURFACES: tuple[Surface, ...] = (
     ),
     Surface(
         "citation",
-        ("CITATION.cff", ".zenodo.json"),
-        ("fair-validation-bundle", "reuse"),
+        ("CITATION.cff", ".zenodo.json", "codemeta.json"),
+        ("fair-validation-bundle", "pytest", "reuse"),
     ),
     Surface("project-card", (".anulum/project-card.json",), ("reuse",)),
 )

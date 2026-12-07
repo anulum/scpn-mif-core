@@ -13,6 +13,10 @@
 
 ### Added
 
+- `codemeta.json`, a CodeMeta 2.0 record of the citation metadata for software
+  harvesters (Tier 0 v2). Its fields come from `CITATION.cff`, `.zenodo.json`,
+  `pyproject.toml` and the DOI the README cites, and `tests/unit/test_codemeta.py`
+  checks that every shared field, the version included, agrees.
 - Supply-chain and CI hardening: every workflow job starts with the pinned
   egress-hardening step. A `supply-chain-scan` job in the security audit runs
   osv-scanner over the four dependency locks (both uv hash locks, the Rust
