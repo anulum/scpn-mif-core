@@ -13,6 +13,9 @@
 
 ### Added
 
+- The documentation build checks every internal link and fragment offline
+  (Tier 0 v2): lychee 0.24.2, verified against its published sha256, over the
+  built site and every Markdown source; a broken link fails the build.
 - The README cites the Software Heritage archive of this repository: a badge
   for the archived snapshot `swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1`
   (Tier 0 v2), linked in its origin context.

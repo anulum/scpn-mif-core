@@ -38,6 +38,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[docs]"
       - run: mkdocs build --strict
+      - name: Link check of the documentation (offline, internal links and fragments)
+        run: |
+          LYCHEE_VERSION=0.24.2
+          LYCHEE_SHA256=1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+          cd "$RUNNER_TEMP"
+          curl -fsSLo lychee.tar.gz \
+            "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${LYCHEE_SHA256}  lychee.tar.gz" | sha256sum -c -
+          tar -xzf lychee.tar.gz
+          # The site is served under /scpn-mif-core/: map that base path for root-relative links.
+          mkdir -p pages
+          ln -sfn "$GITHUB_WORKSPACE/site" pages/scpn-mif-core
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/lychee-x86_64-unknown-linux-gnu/lychee" --offline --no-progress --include-fragments \
+            --root-dir "$RUNNER_TEMP/pages" site './**/*.md'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: site

@@ -144,6 +144,18 @@ def test_rust_audit_carries_no_advisory_exception() -> None:
     assert "--ignore" not in runs
 
 
+def test_docs_build_checks_links_offline() -> None:
+    """The docs build checks internal links offline with a hash-verified lychee."""
+    steps = load(WORKFLOWS / "docs.yml")["jobs"]["build"]["steps"]
+    runs = [str(step.get("run", "")) for step in steps]
+    build = next(i for i, run in enumerate(runs) if run.strip() == "mkdocs build --strict")
+    check = next(i for i, run in enumerate(runs) if "lychee" in run)
+    assert check > build
+    assert "sha256sum -c -" in runs[check]
+    assert "--offline" in runs[check]
+    assert "--include-fragments" in runs[check]
+
+
 def test_a_job_without_hardening_is_detected() -> None:
     """A job whose first step is not the hardening step fails the check."""
     steps = [{"uses": "actions/checkout@" + "0" * 40}]
