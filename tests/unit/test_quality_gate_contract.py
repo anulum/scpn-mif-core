@@ -59,7 +59,7 @@ def test_ci_python_dependencies_are_hash_locked() -> None:
     assert 'pip install -e ".[dev]"' not in ci
     assert 'pip install -e ".[studio]"' not in ci
     assert lock.count("--hash=sha256:") >= 52
-    assert "scpn-studio-platform==0.11.2" in lock
+    assert "scpn-studio-platform==0.11.4" in lock
 
     project = tomllib.loads(_read("pyproject.toml"))["project"]
     exact_dev_pins = (dependency for dependency in project["optional-dependencies"]["dev"] if "==" in dependency)

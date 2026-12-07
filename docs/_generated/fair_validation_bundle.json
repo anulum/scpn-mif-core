@@ -41,7 +41,7 @@
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "pyproject.toml",
-      "sha256": "sha256:a1069c7277860b3a0d0d8d8afb1904d479b327b1668d5c660cb4bcef6d222f0e",
+      "sha256": "sha256:8f7ee650059cc0794fa4ad12b472f41f05e89484fe1a0d0e471cf9d6ba71bc1c",
       "size_bytes": 12351
     },
     {

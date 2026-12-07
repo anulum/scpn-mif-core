@@ -38,6 +38,12 @@
 
 ### Security
 
+- The two Python hash locks (`requirements/ci.txt` and
+  `requirements/full-chain-ci.txt`) are regenerated with `--upgrade`. filelock
+  moves from 4.2.4 to 4.3.3, past published advisories, and every transitive
+  dependency moves to its newest compatible release; osv-scanner finds no known
+  vulnerability in either lock.
+
 - The demo image no longer receives the whole working tree: a new
   `.dockerignore` admits only the build metadata, sources, examples,
   campaigns and legal notices, so private records, agent files, `.env` files,
@@ -65,6 +71,13 @@
   cleartext logging while preserving the exact kinematic safety assertion.
 
 ### Changed
+
+- Exact development pins move to Ruff 0.17.6, mypy 2.4.1, types-PyYAML
+  6.0.12.20261206 and maturin 1.16.0, and the Fusion-to-Fire input pins to click
+  8.5.1 and pydantic 2.14.4; the Ruff pre-commit hook follows to v0.17.6. The
+  hash lock now carries scpn-studio-platform 0.11.4, inside the declared
+  `>=0.11.2,<0.12` range, and the quality-gate contract names it. The FAIR
+  bundle records the new `pyproject.toml` digest.
 
 - The README header illustration is the owner's new artwork
   (`docs/assets/scpn_mif_core_landing.png`). Its alt text now describes what the
