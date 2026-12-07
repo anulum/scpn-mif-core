@@ -647,7 +647,7 @@
   },
   "counts": {
     "capability_documentation_pages": 66,
-    "github_workflows": 25,
+    "github_workflows": 26,
     "go_parity_sources": 4,
     "hdl_rtl_modules": 7,
     "julia_reference_modules": 10,
@@ -658,7 +658,7 @@
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
-    "test_files": 138
+    "test_files": 139
   },
   "documentation": {
     "public_pages": [
@@ -1016,6 +1016,7 @@
       ".github/workflows/ci-studio-product.yml",
       ".github/workflows/ci.yml",
       ".github/workflows/codeql.yml",
+      ".github/workflows/dependency-review.yml",
       ".github/workflows/docs.yml",
       ".github/workflows/formal.yml",
       ".github/workflows/fuzz-nightly.yml",
@@ -1134,6 +1135,7 @@
       "tests/unit/test_check_secrets.py",
       "tests/unit/test_check_sync_tags.py",
       "tests/unit/test_check_wheel_contents.py",
+      "tests/unit/test_ci_hardening.py",
       "tests/unit/test_ci_workflow_modularity.py",
       "tests/unit/test_claim_ledger_review.py",
       "tests/unit/test_cli.py",

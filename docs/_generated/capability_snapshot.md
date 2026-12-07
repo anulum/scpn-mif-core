@@ -4,7 +4,7 @@
 ### SCPN MIF Core Capability Inventory
 
 | Surface | Current inventory |
-|---|---:|
+| --- | ---: |
 | Package version | 0.1.1 |
 | Public API exports | 230 |
 | Python capability source modules | 28 |
@@ -16,8 +16,8 @@
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 66 |
 | Optional extras | 7 |
-| Python test files | 138 |
+| Python test files | 139 |
 | Public documentation pages | 66 |
-| GitHub Actions workflows | 25 |
+| GitHub Actions workflows | 26 |
 
 Evidence boundary: this snapshot is a static inventory. Performance, coverage, hardware, and scientific-fidelity claims require their own committed evidence artifacts.

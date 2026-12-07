@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN MIF Core CI hardening contract tests
+"""The hosted workflows keep their supply-chain hardening.
+
+Every job that runs on a runner starts with the pinned egress-hardening step.
+The supply-chain scan checks every dependency lock against the OSV database and
+runs the repository's own Semgrep rules in a container pinned by digest and
+without network. Pull requests get a dependency review, and the Rust audit
+carries no advisory exception. A workflow that drops any of these fails here
+before it reaches CI.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+WORKFLOWS = REPO / ".github" / "workflows"
+HARDEN = re.compile(r"^step-security/harden-runner@[0-9a-f]{40}$")
+DEPENDENCY_REVIEW = re.compile(r"^actions/dependency-review-action@[0-9a-f]{40}$")
+SEMGREP_IMAGE = re.compile(r"docker\.io/semgrep/semgrep:[0-9.]+@sha256:[0-9a-f]{64}")
+LOCKS = (
+    "requirements.txt:requirements/ci.txt",
+    "requirements.txt:requirements/full-chain-ci.txt",
+    "scpn-mif-rs/Cargo.lock",
+    "studio-web/pnpm-lock.yaml",
+)
+
+
+def load(path: Path) -> dict[str, Any]:
+    """Return one workflow as a mapping.
+
+    Parameters
+    ----------
+    path
+        Workflow file.
+
+    Returns
+    -------
+    dict[str, Any]
+        The parsed workflow.
+    """
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert isinstance(data, dict), path.name
+    return data
+
+
+def runner_jobs() -> list[tuple[str, str, list[dict[str, Any]]]]:
+    """Return every job that runs steps on a runner.
+
+    Returns
+    -------
+    list[tuple[str, str, list[dict[str, Any]]]]
+        Workflow file name, job id and the job's steps.
+    """
+    jobs = []
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        for job_id, job in load(path)["jobs"].items():
+            if "steps" in job:
+                jobs.append((path.name, job_id, job["steps"]))
+    return jobs
+
+
+def scan_runs() -> str:
+    """Return the run scripts of the supply-chain scan job, joined.
+
+    Returns
+    -------
+    str
+        Every ``run`` of the job.
+    """
+    steps = load(WORKFLOWS / "security-audit.yml")["jobs"]["supply-chain-scan"]["steps"]
+    return " ".join(str(step.get("run", "")) for step in steps)
+
+
+@pytest.mark.parametrize(("workflow", "job", "steps"), runner_jobs())
+def test_every_job_starts_with_pinned_egress_hardening(workflow: str, job: str, steps: list[dict[str, Any]]) -> None:
+    """The first step of every runner job is the SHA-pinned harden-runner."""
+    first = steps[0]
+    assert HARDEN.match(first.get("uses", "")), f"{workflow}:{job}"
+    assert first["with"]["egress-policy"] in {"audit", "block"}
+
+
+def test_osv_scan_covers_every_lock() -> None:
+    """The OSV scan names each dependency lock of the repository."""
+    runs = scan_runs()
+    assert "osv-scanner" in runs
+    for lock in LOCKS:
+        assert f"-L {lock}" in runs, lock
+    for path in LOCKS:
+        assert (REPO / path.split(":")[-1]).is_file(), path
+
+
+def test_semgrep_runs_local_rules_without_network() -> None:
+    """Semgrep runs the local rules in a digest-pinned container with no network."""
+    runs = scan_runs()
+    assert SEMGREP_IMAGE.search(runs)
+    assert "--network none" in runs
+    assert "--config .semgrep.yml" in runs
+    rules = yaml.safe_load((REPO / ".semgrep.yml").read_text(encoding="utf-8"))["rules"]
+    assert rules
+    assert all(rule["severity"] == "ERROR" for rule in rules)
+
+
+def test_pull_requests_get_a_dependency_review() -> None:
+    """A standalone workflow reviews the dependency changes of pull requests."""
+    workflow = load(WORKFLOWS / "dependency-review.yml")
+    # YAML 1.1 reads the bare key ``on`` as the boolean true.
+    triggers = {str(key): value for key, value in workflow.items()}.get("True", workflow.get("on"))
+    assert triggers is not None
+    assert "pull_request" in triggers
+    steps = workflow["jobs"]["review"]["steps"]
+    assert any(DEPENDENCY_REVIEW.match(str(step.get("uses", ""))) for step in steps)
+
+
+def test_rust_audit_carries_no_advisory_exception() -> None:
+    """cargo-audit runs without an ignore list once nothing needs one."""
+    steps = load(WORKFLOWS / "security-audit.yml")["jobs"]["rust-dependency-audit"]["steps"]
+    runs = " ".join(str(step.get("run", "")) for step in steps)
+    assert "cargo audit" in runs
+    assert "--ignore" not in runs
+
+
+def test_a_job_without_hardening_is_detected() -> None:
+    """A job whose first step is not the hardening step fails the check."""
+    steps = [{"uses": "actions/checkout@" + "0" * 40}]
+    assert not HARDEN.match(steps[0].get("uses", ""))

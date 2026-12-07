@@ -48,22 +48,22 @@ The damping factor $\alpha = R / (2L)$ and the undamped resonant frequency
 $\omega_0 = 1 / \sqrt{L C}$ together fix the regime via the critical-resistance
 threshold $R_\mathrm{crit} = 2 \sqrt{L/C}$:
 
-| Regime              | Condition                                | Time constant |
-| :---                | :---                                     | :--- |
-| Overdamped          | $R > R_\mathrm{crit}$                    | $|s_2|^{-1}$ for fast mode, $|s_1|^{-1}$ for slow mode, with $s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2}$ |
-| Critically damped   | $R = R_\mathrm{crit}$                    | $\alpha^{-1}$ |
-| Underdamped         | $R < R_\mathrm{crit}$                    | $\alpha^{-1}$ exponential envelope on $\omega_d = \sqrt{\omega_0^2 - \alpha^2}$ oscillation |
+| Regime | Condition | Time constant |
+| :--- | :--- | :--- |
+| Overdamped | $R > R_\mathrm{crit}$ | $\|s_2\|^{-1}$ for fast mode, $\|s_1\|^{-1}$ for slow mode, with $s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2}$ |
+| Critically damped | $R = R_\mathrm{crit}$ | $\alpha^{-1}$ |
+| Underdamped | $R < R_\mathrm{crit}$ | $\alpha^{-1}$ exponential envelope on $\omega_d = \sqrt{\omega_0^2 - \alpha^2}$ oscillation |
 
 ## Parameter dictionary
 
-| Symbol            | Field                       | Units    | Range          | Notes |
-| :---              | :---                        | :---     | :---           | :--- |
-| $C$               | `capacitance_F`             | F        | $> 0$          | Total bank capacitance. |
-| $L$               | `inductance_H`              | H        | $> 0$          | Loop inductance (bank + leads). |
-| $R$               | `series_resistance_ohm`     | Ω        | $\ge 0$        | ESR + lead resistance. |
-| $V_\mathrm{max}$  | `voltage_max_V`             | V        | $> 0$          | Hard upper bound on bank voltage. |
-| $P_\mathrm{rec}$  | `recharge_power_kW`         | kW       | $\ge 0$        | Linear recharge-power budget. |
-| —                 | `safety_envelope`           | dict     | —              | Named operational margins (consumer-defined). |
+| Symbol | Field | Units | Range | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| $C$ | `capacitance_F` | F | $> 0$ | Total bank capacitance. |
+| $L$ | `inductance_H` | H | $> 0$ | Loop inductance (bank + leads). |
+| $R$ | `series_resistance_ohm` | Ω | $\ge 0$ | ESR + lead resistance. |
+| $V_\mathrm{max}$ | `voltage_max_V` | V | $> 0$ | Hard upper bound on bank voltage. |
+| $P_\mathrm{rec}$ | `recharge_power_kW` | kW | $\ge 0$ | Linear recharge-power budget. |
+| — | `safety_envelope` | dict | — | Named operational margins (consumer-defined). |
 
 ## Numerical scheme
 
@@ -137,9 +137,9 @@ The comparison is evaluated through the public `CapacitorBank.step` and
 
 | Regime | C | L | R | V₀ | Step plan | Acceptance |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Underdamped | 100 µF | 100 µH | 0.5 Ω | 5 kV | 50 × 2 µs | `|ΔV|`, `|ΔI|`, `|ΔE|` < 1% |
-| Critically damped | 100 µF | 100 µH | 2.0 Ω | 5 kV | 50 × 2 µs | `|ΔV|`, `|ΔI|`, `|ΔE|` < 1% |
-| Overdamped | 100 µF | 100 µH | 10.0 Ω | 5 kV | 50 × 2 µs | `|ΔV|`, `|ΔI|`, `|ΔE|` < 1% |
+| Underdamped | 100 µF | 100 µH | 0.5 Ω | 5 kV | 50 × 2 µs | `\|ΔV\|`, `\|ΔI\|`, `\|ΔE\|` < 1% |
+| Critically damped | 100 µF | 100 µH | 2.0 Ω | 5 kV | 50 × 2 µs | `\|ΔV\|`, `\|ΔI\|`, `\|ΔE\|` < 1% |
+| Overdamped | 100 µF | 100 µH | 10.0 Ω | 5 kV | 50 × 2 µs | `\|ΔV\|`, `\|ΔI\|`, `\|ΔE\|` < 1% |
 
 The stricter regression suite also keeps the 100-step, 1 µs cases at 1e-3
 relative agreement against the same closed forms. Python/Rust parity for the
@@ -150,7 +150,7 @@ the same lifecycle formulas; no runtime behaviour changed in this acceptance
 update, so no benchmark regeneration is required.
 
 | Check | Result |
-| :---  | :--- |
+| :--- | :--- |
 | Spec invariants (immutability and seven rejection paths, including non-finite parameters and non-finite maximum capacitor energy) | 8 unit tests pass |
 | Regime classification across the three branches | 5 unit tests pass |
 | Analytical closed-form boundary conditions at `t = 0` | 3 unit tests pass |
@@ -181,11 +181,11 @@ update, so no benchmark regeneration is required.
 The benchmark harness ships at `bench/kernels/bench_capacitor_bank.py` (in
 the repository tree) and measures three operation classes:
 
-| Operation                            | Group                                     |
-| :---                                 | :--- |
-| Single Crank-Nicolson `step` call    | `capacitor_bank.step_single`              |
-| 1 000-step batch (steady-state)      | `capacitor_bank.step_batch_1000`          |
-| `free_response` analytical dispatch  | `capacitor_bank.free_response`            |
+| Operation | Group |
+| :--- | :--- |
+| Single Crank-Nicolson `step` call | `capacitor_bank.step_single` |
+| 1 000-step batch (steady-state) | `capacitor_bank.step_batch_1000` |
+| `free_response` analytical dispatch | `capacitor_bank.free_response` |
 
 Run locally with:
 
@@ -208,11 +208,11 @@ Measured on the local workstation with Python 3.12.3, Rust 1.85.0, and Julia
 benchmark evidence. Julia is measured through CLI startup, so those entries
 validate parity and dispatch ordering rather than in-process kernel latency.
 
-| Operation                                     | Python (NumPy) | Rust     | Julia CLI | Dispatch order |
-| :---                                          | :---           | :---     | :---      | :--- |
-| `step` single Crank-Nicolson update           | 11.3 µs        | 294 ns   | 462 ms    | Rust, Python, Julia |
-| `step` 1 000-step batch                       | 10.4 ms        | 87.2 µs  | 2.86 s    | Rust, Python, Julia |
-| `free_response` analytical dispatch           | 908 ns         | 130 ns   | 233 ms    | Rust, Python, Julia |
+| Operation | Python (NumPy) | Rust | Julia CLI | Dispatch order |
+| :--- | :--- | :--- | :--- | :--- |
+| `step` single Crank-Nicolson update | 11.3 µs | 294 ns | 462 ms | Rust, Python, Julia |
+| `step` 1 000-step batch | 10.4 ms | 87.2 µs | 2.86 s | Rust, Python, Julia |
+| `free_response` analytical dispatch | 908 ns | 130 ns | 233 ms | Rust, Python, Julia |
 
 The Python and Rust paths agree at machine epsilon (≤ 10⁻¹² relative
 tolerance, verified across 144 parity tests in

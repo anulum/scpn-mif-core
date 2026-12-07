@@ -4,10 +4,10 @@
 ## Operational targets
 
 | Target | Bound |
-|---|---|
+| --- | --- |
 | Sensor-to-actuator latency | < 50 nanoseconds |
-| Phase-lock at chamber centre z = 0 | |Δθ| < 0.01 rad |
-| Spatial-lock at chamber centre | |Δz| ≤ ±2 millimetres |
+| Phase-lock at chamber centre z = 0 | \|Δθ\| < 0.01 rad |
+| Spatial-lock at chamber centre | \|Δz\| ≤ ±2 millimetres |
 | Plasmoid relative speed at merging | ≥ Mach 1 (v_z ≥ 300 km s⁻¹) |
 | Compression peak field | 20 tesla |
 
@@ -18,7 +18,7 @@
 For two counter-propagating plasmoids with phases θᵢ, θⱼ, axial velocities
 v_zi, v_zj, and axial positions zᵢ, zⱼ:
 
-```
+```text
 dθᵢ/dt = ωᵢ(t)
        + Kᵢⱼ / (1 + |zᵢ − zⱼ| / L_z) · sin(θⱼ − θᵢ − α)
        + doppler_strength · (v_zi − v_zj) / (0.5 · (|v_zi| + |v_zj|) + ε_v)
@@ -36,7 +36,7 @@ window.
 
 MIF-002 adds the chamber-fixed moving-frame layer:
 
-```
+```text
 dzᵢ/dt = v_zi
 reference_error = max_i |zᵢ − z_ref|
 ```
@@ -47,7 +47,7 @@ exposes reference-window observables while the reusable PHASE-ORCH
 
 MIF-003 adds the merge-window monitor:
 
-```
+```text
 phase_lock_error = max circular separation(θ)
 candidate_lock   = phase_lock_error ≤ 0.01 rad
                    and max_i |zᵢ − z_ref| ≤ 0.002 m
@@ -72,7 +72,7 @@ adjacency determinism and the minimal eight-step return to `idle`.
 
 ### Non-adiabatic flux evolution (FUSION-CORE)
 
-```
+```text
 dψ/dt = −ψ / τ_ψ + R_null · E_θ − η_Spitzer · J_θ
 ```
 
@@ -88,7 +88,7 @@ the live FUSION version is reported by the
 
 ### Magneto-Rayleigh-Taylor growth (FUSION-CORE)
 
-```
+```text
 γ(k, a_eff) = √(k · a_eff − k² · B_perp² / (μ₀ ρ))
 ```
 
@@ -102,7 +102,7 @@ Implemented in `scpn-fusion-core` as `scpn_fusion.core.mrti.mrti_growth_rate`
 
 ## Cross-repository ownership
 
-```
+```text
 SCPN-FUSION-CORE    canonical physics solvers (Hall-MHD, MRTI, tilt, equilibrium)
 SCPN-CONTROL        canonical control facade (Petri-net, NMPC, replay, AER ingest)
 SC-NEUROCORE        canonical SNN → SystemVerilog emitter, Q8.8 quantiser, AER HDL

@@ -70,7 +70,7 @@ Measured on the local i5-11600K rig using Python 3.12.3, Rust 1.85.0, and Julia
 production performance claims.
 
 | Group | Backend | Mean | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `trace_512` | Rust | 5.51 us | fastest |
 | `trace_512` | Python | 54.71 us | 9.9x slower than Rust |
 

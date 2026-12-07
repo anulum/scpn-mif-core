@@ -37,7 +37,7 @@ SCPN-FUSION-CORE and supplied as an explicit prescribed input.
 ## Rust workspace
 
 | Crate | Purpose |
-|---|---|
+| --- | --- |
 | `mif-types` | Shared types: FRC equilibrium, capacitor bank, AER spikes, pulse identifiers |
 | `mif-core` | Core orchestration and shared algorithms |
 | `mif-kinematic` | Doppler-corrected Kuramoto, moving-frame UPDE, merge-window monitor |

@@ -27,7 +27,7 @@ A `MergeTriggerScenario` is evaluated in order:
 The outcome is one `MergeTriggerOutcome`:
 
 | Outcome | Meaning |
-|---|---|
+| --- | --- |
 | `FIRE` | locked, safe, and the bank can deliver the pulse |
 | `ABORT_UNSAFE` | the kinematic-safety envelope was violated |
 | `ABORT_BANK_INFEASIBLE` | locked and safe, but the bank cannot deliver the pulse |

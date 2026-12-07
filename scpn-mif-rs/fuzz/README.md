@@ -13,7 +13,7 @@ to a typed result or returns a typed error — never a panic, over-read, or
 unbounded allocation".
 
 | Target | Surface under test | Entry point |
-|---|---|---|
+| --- | --- | --- |
 | `decode_daq_frame` | MIF-018 DAQ wire-frame decoder (UDP multicast / PCIe DMA replay) | `mif_daq::decode_daq_frame` |
 | `decode_aer_observation` | MIF-006 AER spike-buffer decode (rate / temporal / ISI) | `mif_aer::decode_spike_observation` |
 | `normalise_diagnostic_features` | MIF-016 diagnostic sample normalisation (clip / reject / finiteness) | `mif_diagnostics::DiagnosticNormalisationState::normalise_features` |

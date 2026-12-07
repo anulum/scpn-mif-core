@@ -6,8 +6,8 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:5011d89f7e05049a732caa999b602ce55026b4b1674093e0592bb251b2c61820",
-      "size_bytes": 26501
+      "sha256": "sha256:2bbdc9462fcfe5d456f7def6b83d1a5e2cca58179d8070efd7b3c4282da3d829",
+      "size_bytes": 26521
     },
     {
       "kind": "license",
@@ -20,8 +20,8 @@
       "kind": "license",
       "media_type": "text/markdown",
       "path": "NOTICE.md",
-      "sha256": "sha256:5016b5a69cbbff7ab9eae8df1f25c4427e85339b6032f6334866f73967b37e9c",
-      "size_bytes": 2104
+      "sha256": "sha256:b5c81e32682c2009a711edaebc985b7e12f48e0bf6d7176db2c0dea710c3399a",
+      "size_bytes": 2145
     },
     {
       "kind": "citation-metadata",
@@ -41,22 +41,22 @@
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "pyproject.toml",
-      "sha256": "sha256:8f7ee650059cc0794fa4ad12b472f41f05e89484fe1a0d0e471cf9d6ba71bc1c",
-      "size_bytes": 12351
+      "sha256": "sha256:58d90002e45fa7ed606babdf7a39aa97e052eff190fdc85ed2a48fce90b11c16",
+      "size_bytes": 12318
     },
     {
       "kind": "supporting-artifact",
       "media_type": "text/markdown",
       "path": "bench/README.md",
-      "sha256": "sha256:931861e67711184bfe51f448677a79e345862046e8e6654752e8257111da7c80",
-      "size_bytes": 12927
+      "sha256": "sha256:b6baac1889a27953f4a13c88519bc0f2470ee1123e1b4fd889bb92cc7faeaf8b",
+      "size_bytes": 12940
     },
     {
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "bench/dispatch.toml",
-      "sha256": "sha256:caf1cac33916077d949ccae5eda14281f8509b2484a1a906f8866c457521afc1",
-      "size_bytes": 4017
+      "sha256": "sha256:6f5eb0012676731444fc4a4feb9fef29515997631106ff560f9c0de03d21ac83",
+      "size_bytes": 4014
     },
     {
       "kind": "generated-dashboard",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:d9c72882c3954b20045b83cc6802710a91e2840f2f91ee64e494015f24eb98f2",
-      "size_bytes": 41254
+      "sha256": "sha256:c933c7304b3053094a955eb746cfe701433db6f25c85cb858f1696c77806d0b6",
+      "size_bytes": 41344
     },
     {
       "kind": "generated-dashboard",
@@ -104,15 +104,15 @@
       "kind": "validation-documentation",
       "media_type": "text/markdown",
       "path": "docs/validation/belova_merge_reproduction.md",
-      "sha256": "sha256:043ecf8ce28a2f26d59ad4b180d82455f352309b403182f8f65aaf8e47a31685",
-      "size_bytes": 4860
+      "sha256": "sha256:fd79520e7c1e9c5b386af365ce0a2759a3274894b284c535c35203d330ec7b89",
+      "size_bytes": 4872
     },
     {
       "kind": "validation-documentation",
       "media_type": "text/markdown",
       "path": "docs/validation/benchmark_dashboard.md",
-      "sha256": "sha256:c07c5b0daee0de950f90063b536c39820c38901afad605c405369f908006cd1e",
-      "size_bytes": 4155
+      "sha256": "sha256:61d07e64e911cb82b1bca10c2ded19e849994e5009c3d32ee200b3e3ed87ab94",
+      "size_bytes": 4161
     },
     {
       "kind": "validation-documentation",

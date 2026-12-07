@@ -12,5 +12,5 @@ Interactive notebooks that exercise the public API without depending on private
 workspace paths.
 
 | Notebook | Opens | Shows |
-|---|---|---|
+| --- | --- | --- |
 | [`merge_trigger_quickstart.ipynb`](merge_trigger_quickstart.ipynb) | [Colab](https://colab.research.google.com/github/anulum/scpn-mif-core/blob/main/notebooks/merge_trigger_quickstart.ipynb) · [Binder](https://mybinder.org/v2/gh/anulum/scpn-mif-core/main?labpath=notebooks%2Fmerge_trigger_quickstart.ipynb) | One real merge-trigger decision and its phase/separation traces through the public Python API. |

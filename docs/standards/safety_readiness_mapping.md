@@ -53,7 +53,7 @@ Standards referenced:
 ## Readiness by objective category
 
 | Objective category | Standard(s) | MIF evidence present | Gap (not yet done) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Deterministic specification of safety function | 61508, 60880, DO-254 | Trigger fabric + fast-veto lane have a cycle-accurate reference and a typed decision contract; veto is the absolute interlock | No formal safety-requirements specification document or hazard analysis |
 | Verification by formal methods | 61508 (systematic capability), DO-254 (advanced V&V) | MIF-010 k-induction proofs of the load-bearing safety properties and bounded cycle latency; proof-status manifest + drift gate | Proofs cover function and clock-cycle bounds, not post-route propagation, Fmax, or physical metastability-resolution time |
 | Verification/design independence | DO-254, 60880 | Golden reference and RTL are independent; cosim compares them bit-true; proofs bind independently written properties | No organisationally independent assessor; single-author project |

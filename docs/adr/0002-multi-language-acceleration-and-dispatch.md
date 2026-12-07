@@ -59,12 +59,12 @@ test.
   per kernel (see `bench/dispatch.toml`), with Python as the floor. **Three kernels now
   ship a Mojo path** under `mojo/` (each compiled with `mojo build -Xlinker -lm`), as
   compiled subprocess CLI surfaces — the same integration model as Julia:
-    - `mojo/doppler_kuramoto.mojo` (MIF-001 derivative) — tolerance-aware ~1 ULP (the
+  - `mojo/doppler_kuramoto.mojo` (MIF-001 derivative) — tolerance-aware ~1 ULP (the
       transcendental `sin` plus the decimal round-trip), bit-exact transcendental-free;
-    - `mojo/faraday_recovery.mojo` (recovery waveform) — bit-exact flux, tolerance-aware
+  - `mojo/faraday_recovery.mojo` (recovery waveform) — bit-exact flux, tolerance-aware
       ~1 ULP on the product-rule flux-rate/EMF/power (Mojo fuses the multiply-add) and
       on the pairwise-summed energy;
-    - `mojo/aer_decode_rate.mojo` (`aer.decode_rate`) — bit-exact (sequential
+  - `mojo/aer_decode_rate.mojo` (`aer.decode_rate`) — bit-exact (sequential
       integer→float accumulation, no transcendental, no fused multiply-add).
   Each is parity-tested (`tests/unit/**/*_mojo_parity.py`) and benchmarked. Their
   per-call process spawn keeps them behind the in-process backends in the ordering but

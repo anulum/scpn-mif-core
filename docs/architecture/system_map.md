@@ -36,10 +36,10 @@ consumes sibling physics as input; and a bit-true Python↔Verilator cosimulatio
 ### Operational targets
 
 | Target | Bound |
-|---|---|
+| --- | --- |
 | Sensor-to-actuator latency (worst-case fabric propagation) | < 50 ns |
-| Phase-lock at chamber centre `z = 0` | `|Δθ| < 0.01 rad` |
-| Spatial-lock at chamber centre | `|Δz| ≤ ±2 mm` |
+| Phase-lock at chamber centre `z = 0` | `\|Δθ\| < 0.01 rad` |
+| Spatial-lock at chamber centre | `\|Δz\| ≤ ±2 mm` |
 | Plasmoid relative speed at merging | ≥ Mach 1 (`v_z ≥ 300 km s⁻¹`) |
 | Compression peak field | 20 T |
 
@@ -59,7 +59,7 @@ The passed cycle class has `wall_clock_claim_allowed = false`.
 ## Inventory at a glance
 
 | Surface | Count | Source |
-|---|---:|---|
+| --- | ---: | --- |
 | Public API exports (facade) | 230 | `package_exports` |
 | Python capability modules / classes | 28 / 116 | `python_*` |
 | Rust workspace crates | 10 | `rust_workspace_crates` |
@@ -70,7 +70,7 @@ The passed cycle class has `wall_clock_claim_allowed = false`.
 | HDL RTL modules | 7 | `hdl_rtl_modules` |
 | Dispatch kernels (multi-backend) | 15 | `bench/dispatch.toml` |
 | Capability documentation pages | 66 | `documentation_pages` |
-| GitHub workflows | 25 | `quality_gates` |
+| GitHub workflows | 26 | `quality_gates` |
 | Optional install extras | 7 | `accelerated, demo, dev, docs, ecosystem, formal, studio` |
 
 ## Layer model
@@ -150,7 +150,7 @@ yet built; **HW-gated** = blocked on Vivado licence / FPGA SKU / a sibling seam.
 ### Lane K — Kinematic decision core (`scpn_mif_core.kinematic`)
 
 | ID | Component | Inputs | Outputs | Processing model | Backends | Status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | MIF-001 | Doppler-Kuramoto carrier | spec (ω, coupling K, α, ε, doppler γ), phases, positions, velocities | phase-derivative vector / RK4 trace, order parameter, phase-lock error | Swarmalator distance coupling + pair-symmetric relative-velocity Doppler term; RK4 integration | Rust · Python · Julia · **Mojo** | SW |
 | MIF-002 | Moving-frame UPDE | spec, phases, positions, velocities, reference `z=0` | chamber-frame `[θ,z]` trajectory, collision-imminent flag | absolute-`z` moving-agent Kuramoto; RK45 | Rust · Python · Julia | SW |
 | MIF-003 | Merge-window monitor | phases, positions, reference, tolerances (ε_θ, ε_z), streak N | per-sample lock samples, `lock_achieved`, first-lock time | combined phase-locking-value + spatial tolerance, sustained-lock streak | Rust · Python | SW |
@@ -171,7 +171,7 @@ validated physics.
 ### Lane L — Pulsed-shot lifecycle (`scpn_mif_core.lifecycle`)
 
 | ID | Component | Inputs | Outputs | Processing model | Backends | Status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | MIF-004 | Pulsed-shot FSM | time, plasma state, bank state | scheduler command, state transition + JSONL audit | 8-state lifecycle (idle→ramp→flat-top→burn→expansion→dump→recharge→cool-down) with feedback guards | Rust · Python (+ Lean liveness) | SW |
 | MIF-005 | Capacitor bank | bank spec (C, V_max, ESR, recharge), discharge current, `PulseSpec` | energy report, feasibility flag | RLC pulsed-discharge model; feasibility against bank state | Rust · Python · Julia | SW |
 | MIF-012 | Plasmoid-merger Petri net | MIF transitions over CONTROL Petri primitives | boundedness / liveness verdicts | stochastic Petri net: collision→coalesce→lock | Rust · Python | SW |
@@ -179,7 +179,7 @@ validated physics.
 ### Lane S — Sensor ingress & conditioning (`aer`, `diagnostics`, `daq`)
 
 | ID | Component | Inputs | Outputs | Processing model | Backends | Status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | MIF-006 | AER ingress adapter | spike events (address, t_ns, polarity), decode spec | per-channel feature vector, ControlObservation | ring buffer + rate / temporal / ISI decode | Rust · Python · Julia · **Mojo** (rate) | SW |
 | MIF-016 | Diagnostics normalisation | raw diagnostic batch/sample, calibration ranges, clip policy | normalised `[-1,1]` sample, AER features, calibration manifest | per-channel fit + bounded scaling; deterministic out-of-range fallback | Rust · Python · Julia | SW |
 | MIF-017 | Stress/noise injection | sample stream, noise/jitter/dropout specs, seed | degraded sample stream, logged perturbations | seeded Gaussian noise + bounded jitter + stochastic dropout | Rust · Python · Julia | SW |
@@ -188,7 +188,7 @@ validated physics.
 ### Lane H — Trigger, sensing HDL & recovery (`hdl/`, `physics`)
 
 | ID | Component | Inputs | Outputs | Processing model | Backends | Status |
-|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- |
 | MIF-007 | ADC→spike quantiser | signed ADC sample + valid, AER ready | AER address + valid | JESD-formatted ADC → Q8.8 amplitude → rate-coded spike | SystemVerilog + Python golden ref | RTL; ZU3EG synthesis HW-gated |
 | MIF-008 | Trigger fabric + fast-veto lane | SNN spikes, confidence (Q8.8), safety veto | trigger pulse | clocked debounced one-shot (`mif_trigger_fabric`) **plus** a registerless zero-cycle fast-veto lane (`mif_fast_veto_gate`, [ADR 0008](../adr/0008-combinational-fast-veto-lane.md)) | SystemVerilog | RTL; sub-50 ns timing closure HW-gated |
 | MIF-009 | Faraday recovery | radius, radial velocity, field, field-rate, turns, coupling, load | back-EMF, recovered power/energy, waveform | product-rule `dΦ/dt`, `EMF = -N·dΦ/dt`, trapezoidal energy | Rust · Python · Julia · **Mojo** | SW |
@@ -197,7 +197,7 @@ validated physics.
 ### Lane V — Verification & silicon (`cosim/`, `hdl/targets`)
 
 | ID | Component | Inputs | Outputs | Processing model | Status |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | MIF-015 | Q8.8 cosimulation pipeline | Python reference, Q8.8 quantised, local Verilator RTL trace | pairwise bit-equality verdict | bit-true Python ↔ Verilator across the sensor + trigger + AER-CDC RTL | SW (`cosim:local-verilator`, simulator substrate); HIL remains `hil:hardware-gated` |
 | MIF-014 | 1000-pulse UVM testbench | stochastic FRC merge stimulus (jitter σ=5 ns + Pareto tail) | per-shard functional + formal pass | Verilator 5 UVM-light, 10×100-pulse shards | roadmap (MIF-008/010-gated) |
 | MIF-013 | Vivado ZU3EG project + Tcl flow | RTL top-level, XDC constraints | bitstream + utilisation/timing reports | reproducible Vivado batch flow | skeleton; HW-gated (Vivado licence + FPGA SKU) |
@@ -211,7 +211,7 @@ is regenerated from `bench/results/` into `bench/dispatch.toml`; `scpn_mif_core.
 reads it. Python is the guaranteed floor.
 
 | Kernel | Backend order (fastest-first) |
-|---|---|
+| --- | --- |
 | `kinematic.doppler_kuramoto` | rust · python · mojo · julia |
 | `kinematic.moving_frame_upde` | rust · python · julia |
 | `kinematic.merge_window` | rust · python · julia |
@@ -262,7 +262,7 @@ component's API page and parity test.
 MIF stays strictly inside its lane ([ADR 0001](../adr/0001-repository-scope-and-ownership-boundaries.md)):
 
 | Owned by a sibling — consumed, never duplicated | Sibling |
-|---|---|
+| --- | --- |
 | Hall-MHD / FRC equilibrium / MRTI / tilt / self-consistent compression | SCPN-FUSION-CORE |
 | Petri-net runtime, NMPC, replay, neuro-symbolic controller | SCPN-CONTROL |
 | SNN→Verilog, Q8.8 SNN encoder, AER router HDL | SC-NEUROCORE |

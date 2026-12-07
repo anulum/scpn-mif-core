@@ -9,7 +9,7 @@ encoding before a long-running daemon is introduced.
 
 ## Layout
 
-```
+```text
 go.mod                        module: github.com/anulum/scpn-mif-core/go
 go/
 ├── services/                 long-running daemons

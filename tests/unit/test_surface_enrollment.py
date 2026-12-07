@@ -250,6 +250,11 @@ SURFACES: tuple[Surface, ...] = (
         ("check-toml", "check-yaml", "quality-gate-contract", "reuse"),
     ),
     Surface(
+        "lint-and-scan-config",
+        (".semgrep.yml", ".yamllint.yaml", ".markdownlint-cli2.yaml", "taplo.toml"),
+        ("ci-hardening", "yamllint", "markdownlint", "taplo", "reuse"),
+    ),
+    Surface(
         "demo-container",
         ("Dockerfile", ".dockerignore"),
         ("demo-container",),

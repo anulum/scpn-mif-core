@@ -15,7 +15,7 @@ name = "scpn-mif-core"
 version = "0.1.1"
 description = "Deterministic phase synchronisation and hardware synthesis for high-beta pulsed magneto-inertial fusion plasmas"
 authors = [
-    {name = "Miroslav Sotek", email = "protoscience@anulum.li"},
+    { name = "Miroslav Sotek", email = "protoscience@anulum.li" },
 ]
 keywords = [
     "magneto-inertial-fusion",
@@ -29,7 +29,7 @@ keywords = [
     "ultrascale-plus",
     "q8-8",
 ]
-license = {text = "AGPL-3.0-or-later"}
+license = { text = "AGPL-3.0-or-later" }
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
@@ -131,26 +131,28 @@ extend-exclude = ["lean", "go", "scpn-mif-rs", "hdl"]
 
 [tool.ruff.lint]
 select = [
-    "E", "F", "W",   # pycodestyle / pyflakes
-    "I",             # isort
-    "B",             # bugbear
-    "UP",            # pyupgrade
-    "SIM",           # simplify
-    "RUF",           # ruff-specific
-    "N",             # pep8-naming
-    "S",             # bandit-light
-    "PT",            # pytest-style
-    "PIE",           # misc
-    "C4",            # comprehensions
-    "D",             # pydocstyle docstrings
+    "E",
+    "F",
+    "W",   # pycodestyle / pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "SIM", # simplify
+    "RUF", # ruff-specific
+    "N",   # pep8-naming
+    "S",   # bandit-light
+    "PT",  # pytest-style
+    "PIE", # misc
+    "C4",  # comprehensions
+    "D",   # pydocstyle docstrings
 ]
 ignore = [
-    "E501",     # line length handled by formatter
-    "S101",     # assert is fine in tests
-    "D301",     # existing math docstrings use escaped LaTeX; content quality is enforced by D1xx/D2xx/D4xx
-    "RUF003",   # EN DASH in copyright year ranges is the ANULUM branding standard
-    "N803",     # SI-unit-suffixed argument names (initial_voltage_V) are intentional scientific convention
-    "N815",     # SI-unit-suffixed dataclass field names (capacitance_F, voltage_max_V) likewise
+    "E501",   # line length handled by formatter
+    "S101",   # assert is fine in tests
+    "D301",   # existing math docstrings use escaped LaTeX; content quality is enforced by D1xx/D2xx/D4xx
+    "RUF003", # EN DASH in copyright year ranges is the ANULUM branding standard
+    "N803",   # SI-unit-suffixed argument names (initial_voltage_V) are intentional scientific convention
+    "N815",   # SI-unit-suffixed dataclass field names (capacitance_F, voltage_max_V) likewise
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -272,7 +274,7 @@ filterwarnings = [
 
 [tool.bandit]
 exclude_dirs = ["tests", "bench", "examples", "campaigns", "lean", "go", "scpn-mif-rs", "hdl"]
-skips = ["B101"]  # assert is fine
+skips = ["B101"]                                                                               # assert is fine
 
 [tool.coverage.run]
 source = ["src/scpn_mif_core", "tools"]

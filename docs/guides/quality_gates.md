@@ -8,7 +8,7 @@ reason to weaken, skip, or reinterpret the required contract.
 ## Required before release
 
 | Workflow | Stable job/check-run name | Evidence |
-|---|---|---|
+| --- | --- | --- |
 | `CI` | `Required core gate` | Python lint/type/test/coverage, Rust fmt/Clippy/tests, sync tags, secret scan, and the Studio Module Federation build |
 | `Formal verification` | `Required formal gate` | Current formal manifest, all MIF-010 SymbiYosys suites, and the Lean 4/mathlib proof build |
 
@@ -30,7 +30,7 @@ fails that invocation; it is never reported as a skip or pass.
 ## Advisory parity
 
 | Lane | Command | Applicability |
-|---|---|---|
+| --- | --- | --- |
 | Julia | `julia --project=julia/SCPNMIFCore -e 'using Pkg; Pkg.instantiate(); Pkg.test()'` | Reference kernels implemented under `julia/SCPNMIFCore/` |
 | Go | `go test ./...` | DAQ transport/parity code in `go/` |
 | Mojo | `pixi run test-mojo` | Only after a `.mojo` source surface and the declared task exist |

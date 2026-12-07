@@ -31,7 +31,7 @@ semantics.
 ## Guards
 
 | From | To | Guard |
-|---|---|---|
+| --- | --- | --- |
 | `approach` | `contact` | axial separation at or below `contact_separation_m` and closing speed above threshold |
 | `contact` | `reconnection` | normalised reconnection flux reaches `reconnection_flux_min` for the configured delay |
 | `reconnection` | `coalescence` | density asymmetry is inside the coalescence window for the configured delay |
@@ -84,7 +84,7 @@ Measured on the local i5-11600K rig using Python 3.12.3 and Rust 1.85.0.
 The result is a non-isolated local comparison, not a production latency claim.
 
 | Group | Backend | Mean | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `campaign_8` | Rust | 3.43 us | fastest |
 | `campaign_8` | Python | 45.51 us | 13.3x slower than Rust |
 | `boundedness_100x500` | Rust | 4.18 ms | fastest |

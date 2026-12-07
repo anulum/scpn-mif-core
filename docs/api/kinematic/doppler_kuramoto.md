@@ -101,7 +101,7 @@ measured through the package CLI harness, so the timings include Julia
 process startup.
 
 | Group | Backend | Mean | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `derivatives_3` | Rust | 483 ns | fastest |
 | `derivatives_3` | Python | 21.88 us | 45.3x slower than Rust |
 | `trace_120` | Rust | 78.16 us | fastest |

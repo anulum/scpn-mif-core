@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN MIF Core — markdownlint-cli2 configuration
+
+config:
+  default: true
+  MD013: false
+  MD033: false
+  MD041: false
+  MD024:
+    siblings_only: true
+
+# Generated Markdown follows its generators, not this linter.
+ignores:
+  # Manuscripts keep the journal's section structure (several top-level headings).
+  - "papers/submissions/**/manuscript.md"
+  - "docs/_generated/**"
+  - "docs/generated/**"
+  - "**/node_modules/**"
+  - "**/target/**"

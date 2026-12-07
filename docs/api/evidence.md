@@ -24,7 +24,7 @@ supported.
 ## What maps where
 
 | MIF artifact | Verb | Bundle schema | Distinctive fields |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Merge-trigger decision (`MergeTriggerReport`) | `evaluate` | `studio.merge-trigger.v1` | `claim_boundary.admission` from fire/abort/hold; `numeric_provenance.exactness = tolerance-aware` |
 | MIF-010 formal proof (`formal_manifest` entry) | `prove` | `studio.formal-proof.v1` | `evidence_kind = formally-proven`; `formal_certificate` with `checker = symbiyosys`, the `.sby` as `proof_digest`, the `hdl/src` RTL as `subject_digest` |
 | Local RTL cosimulation | `cosimulate` | `studio.cosim.v1` | `evidence_kind = measured`; `substrate = simulator`; Python-golden ↔ Verilator `bit-exact` parity |

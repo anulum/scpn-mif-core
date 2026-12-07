@@ -75,7 +75,7 @@ This was a non-isolated workstation comparison with the CPU governor set to
 production performance claims.
 
 | Group | Backend | Mean | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `evaluate_single` | Rust | 639 ns | fastest |
 | `evaluate_single` | Python | 18.51 us | 29.0x slower than Rust |
 | `trace_256` | Rust | 487.60 us | fastest |

@@ -79,7 +79,7 @@ be new or empty; the command never overwrites an existing evidence set.
 ## Evidence
 
 | File | Meaning |
-|---|---|
+| --- | --- |
 | `chain_manifest.json` | Exact Git SHAs, dirt flags, package/tool versions, source and artifact SHA-256 digests, configuration and claim taxonomy |
 | `nominal.json` | MIF, CONTROL, AER, RTL and Fusion result for the one-shot fire path |
 | `safety_veto.json` | Same real path with the injected kinematic-envelope violation |

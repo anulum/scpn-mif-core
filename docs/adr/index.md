@@ -17,7 +17,7 @@ The format is a trimmed [MADR](https://adr.github.io/madr/): *Status*,
 *Context*, *Decision*, *Consequences*, *Alternatives considered*.
 
 | ADR | Decision | Status |
-|---|---|---|
+| --- | --- | --- |
 | [0001](0001-repository-scope-and-ownership-boundaries.md) | Repository scope: a pulsed-FRC kinematic and RTL hot-path laboratory, bounded by sibling ownership | Accepted |
 | [0002](0002-multi-language-acceleration-and-dispatch.md) | Multi-language acceleration chain with fastest-measured-first dispatch | Accepted |
 | [0003](0003-upstream-pending-carriers-and-prescribed-inputs.md) | Local upstream-pending carriers and prescribed sibling inputs | Accepted |

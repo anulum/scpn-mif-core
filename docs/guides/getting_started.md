@@ -117,7 +117,7 @@ print(report.outcome.value)  # fire
 ### Interpreting the outcome
 
 | Outcome | Meaning |
-|---|---|
+| --- | --- |
 | `fire` | The approach locked at the chamber centre within the safety envelope and the bank can deliver the compression pulse. |
 | `abort_unsafe` | The axial-separation envelope was violated; the merge is preempted before it can drive an `n = 1` tilt. |
 | `hold_no_lock` | No sustained phase-and-spatial lock within the merge window. |

@@ -95,7 +95,7 @@ are organised along the four [Diátaxis](https://diataxis.fr/) modes, so each en
 point matches what you are trying to do:
 
 | Mode | Purpose | Start here |
-|---|---|---|
+| --- | --- | --- |
 | **Tutorial** | Learn by running the project end to end | [Your first merge-trigger decision](#tutorial--your-first-merge-trigger-decision) · [getting started guide](docs/guides/getting_started.md) |
 | **How-to** | Accomplish a specific task | [How-to guides](#how-to-guides) · [`docs/guides/`](docs/guides/) |
 | **Reference** | Look up precise facts | [Functional specification](#reference--functional-specification) · [API reference](docs/api/index.md) · [capability inventory](#capability-inventory) |
@@ -223,7 +223,7 @@ python tools/generate_compatibility_matrix.py
 
 ## Explanation — architecture
 
-```
+```text
 sensor → [AER]  ┐
                 ├── SNN (Q8.8) → debounced trigger fabric → coil switch
 slow control ───┘   ↑
@@ -272,7 +272,7 @@ deliberately does not duplicate the sibling-owned physics, control, SNN-to-HDL,
 or quantum kernels listed below.
 
 | Sibling | Role | Dynamic status source |
-|---|---|---|
+| --- | --- | --- |
 | [`sc-neurocore-engine`](https://github.com/anulum/sc-neurocore) | SNN → SystemVerilog emitter, Q8.8 quantiser, AER HDL, SymbiYosys properties | [`docs/generated/compatibility_matrix.md`](docs/generated/compatibility_matrix.md) |
 | [`scpn-phase-orchestrator`](https://github.com/anulum/scpn-phase-orchestrator) | Kuramoto family, distance coupling, monitors, Rust kernel, Lean SPO base | [`docs/generated/compatibility_matrix.md`](docs/generated/compatibility_matrix.md) |
 | [`scpn-control`](https://github.com/anulum/scpn-control) | Petri-net runtime + formal verification, SNN controller, Rust hot path, replay | [`docs/generated/compatibility_matrix.md`](docs/generated/compatibility_matrix.md) |
@@ -470,7 +470,7 @@ and the hardware trigger chain are still gated (see the items above).
 ### SCPN MIF Core Capability Inventory
 
 | Surface | Current inventory |
-|---|---:|
+| --- | ---: |
 | Package version | 0.1.1 |
 | Public API exports | 230 |
 | Python capability source modules | 28 |
@@ -482,9 +482,9 @@ and the hardware trigger chain are still gated (see the items above).
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 66 |
 | Optional extras | 7 |
-| Python test files | 138 |
+| Python test files | 139 |
 | Public documentation pages | 66 |
-| GitHub Actions workflows | 25 |
+| GitHub Actions workflows | 26 |
 
 Evidence boundary: this snapshot is a static inventory. Performance, coverage, hardware, and scientific-fidelity claims require their own committed evidence artifacts.
 <!-- capability-snapshot:end -->

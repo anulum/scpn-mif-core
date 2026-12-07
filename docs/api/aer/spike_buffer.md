@@ -83,7 +83,7 @@ was a non-isolated workstation comparison with the CPU governor set to
 production latency claim.
 
 | Group | Backend | Mean | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `push_256` | Rust | 14.96 us | fastest |
 | `push_256` | Python | 288.97 us | 19.3x slower than Rust |
 | `decode_256` | Rust | 1.31 us | fastest |

@@ -13,6 +13,18 @@
 
 ### Added
 
+- Supply-chain and CI hardening: every workflow job starts with the pinned
+  egress-hardening step. A `supply-chain-scan` job in the security audit runs
+  osv-scanner over the four dependency locks (both uv hash locks, the Rust
+  workspace lock and the Studio pnpm lock) and the repository's own Semgrep
+  rules (`.semgrep.yml`) in a digest-pinned container without network. Pull
+  requests get a dependency review. `tests/unit/test_ci_hardening.py` keeps the
+  arrangement in place.
+- Lint hooks for YAML (yamllint), Markdown (markdownlint-cli2) and TOML
+  (taplo), and a conventional-commit form check at commit-msg. Generated
+  Markdown and the pnpm lock are outside the linters; a paper manuscript keeps
+  its journal section structure.
+
 - `tests/unit/test_readme_badges.py` binds the README badge block to the
   set audited on 2026-10-31 and the Python, Rust, Julia, Lean and Go badges
   to the toolchain files they cite.
@@ -86,6 +98,19 @@
   cleartext logging while preserving the exact kinematic safety assertion.
 
 ### Changed
+
+- The Rust dependency audit runs without an exception: nalgebra 0.35 removed
+  `paste` (RUSTSEC-2024-0436), so `--ignore RUSTSEC-2024-0436` is gone. The CI
+  workflow policy re-pins the job digests of the six category jobs that gained
+  the hardening step.
+- Markdown follows the new linters: table separators carry spaces, pipes inside
+  code, math and absolute values in table cells are escaped so the rows render
+  as one cell each, fenced diagrams and trees are tagged `text`, e-mail
+  addresses are autolinked and the NOTICE site link is an explicit link. The
+  capability manifest generator writes its README table separator with spaces.
+  Two long workflow lines are split without changing what runs, and the
+  upstream-nightly matrix entries are compact flow mappings with the same
+  data. The system map counts 26 workflows.
 
 - GitHub Actions move to their newest releases, each pinned to the commit its
   tag names: CodeQL v4.39.5, pypa/gh-action-pypi-publish v1.14.3,

@@ -33,7 +33,7 @@ cannot supply. The open flow bounds cycles; silicon bounds nanoseconds.
 
 ## Layout
 
-```
+```text
 hdl/
 ├── src/
 │   ├── aer/                  MIF AER-ingress two-flop CDC synchroniser     [present]

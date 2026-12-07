@@ -12,7 +12,7 @@ The timing evidence package is a generated JSON artefact that separates three
 different timing evidence classes:
 
 | Section | Product badge | Claim unit | Current state | Wall-clock claim |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `open_tool_formal` | `timing:cycle-budget-formal` | clock cycles | passed | not allowed |
 | `post_route_timing` | `timing:post-route-hardware-gated` | nanoseconds | blocked | not allowed |
 | `end_to_end_timing` | `timing:e2e-hil-hardware-gated` | nanoseconds | blocked | not allowed |

@@ -14,7 +14,7 @@ where applicable).
 
 ## Layout
 
-```
+```text
 bench/
 ├── README.md                this file
 ├── dispatch.toml            fastest-measured-first dispatch table
@@ -66,10 +66,10 @@ timings are noisy under contention but the ranking holds by orders of
 magnitude):
 
 | Backend | Mean | Relative to Rust | Surface |
-|---|---:|---:|---|
-| Rust   | 572 µs  | 1.0×  | runtime path (production) |
-| Python | 5.68 ms | 9.9×  | runtime reference fall-back |
-| Julia  | 1.09 s  | 1900× | parity reference via CLI (process-startup dominated) |
+| --- | ---: | ---: | --- |
+| Rust | 572 µs | 1.0× | runtime path (production) |
+| Python | 5.68 ms | 9.9× | runtime reference fall-back |
+| Julia | 1.09 s | 1900× | parity reference via CLI (process-startup dominated) |
 
 The Julia path validates the first-lock timestamp (4 ns) and final streak
 against the Python and Rust trace; it is a parity reference, not a production
@@ -92,9 +92,9 @@ Side-by-side mean per group, fastest first, from one consistent non-isolated run
 contention but the ranking holds by orders of magnitude):
 
 | Group | Rust | Python | Julia |
-|---|---:|---:|---:|
-| `aer_spike_buffer.push_256`  | 52.9 µs | 1.03 ms | 774 ms |
-| `aer_decode_rate.decode_256` | 5.76 µs | 286 µs  | 1.13 s |
+| --- | ---: | ---: | ---: |
+| `aer_spike_buffer.push_256` | 52.9 µs | 1.03 ms | 774 ms |
+| `aer_decode_rate.decode_256` | 5.76 µs | 286 µs | 1.13 s |
 
 The Julia path validates the push count (256) and the channel-0 rate feature
 (8 / 4096) against the Python and Rust surfaces; it is a parity reference, not a
@@ -134,10 +134,10 @@ load ~12; absolute timings are noisy under contention but the ranking holds by
 orders of magnitude):
 
 | Backend | Mean | Relative to Rust | Surface |
-|---|---:|---:|---|
-| Rust   | 87.3 µs | 1.0× | runtime path (production) |
+| --- | ---: | ---: | --- |
+| Rust | 87.3 µs | 1.0× | runtime path (production) |
 | Python | 5.82 ms | 67× | runtime reference fall-back |
-| Go     | 55.2 ms | 633× | parity scaffold via `go run` (compile + startup dominated) |
+| Go | 55.2 ms | 633× | parity scaffold via `go run` (compile + startup dominated) |
 
 The Go figure measures 256 sequential frame encode/decode round-trips and
 validates the summed-sequence checksum (32640); it is a parity reference, not a

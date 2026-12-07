@@ -15,12 +15,12 @@ json_output = "docs/_generated/capability_manifest.json"
 markdown_output = "docs/_generated/capability_snapshot.md"
 package_root = "src/scpn_mif_core"
 capability_sources = [
-  "src/scpn_mif_core/aer",
-  "src/scpn_mif_core/daq",
-  "src/scpn_mif_core/diagnostics",
-  "src/scpn_mif_core/kinematic",
-  "src/scpn_mif_core/lifecycle",
-  "src/scpn_mif_core/physics",
+    "src/scpn_mif_core/aer",
+    "src/scpn_mif_core/daq",
+    "src/scpn_mif_core/diagnostics",
+    "src/scpn_mif_core/kinematic",
+    "src/scpn_mif_core/lifecycle",
+    "src/scpn_mif_core/physics",
 ]
 capability_docs = "docs"
 tests_root = "tests"

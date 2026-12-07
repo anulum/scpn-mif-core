@@ -46,7 +46,7 @@ therefore computes the `fastest_backend` per group and every
 kept for parity provenance and flagged `runtime_comparable = false`:
 
 | Backend | Role | Runtime-comparable |
-|---|---|---|
+| --- | --- | --- |
 | `rust` | `runtime` | yes |
 | `python` | `runtime_reference` | yes |
 | `julia` | `parity_cli` | no |

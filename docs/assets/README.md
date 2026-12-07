@@ -5,7 +5,7 @@ The three canonical branding assets per `agentic-shared/SHARED_CONTEXT.md`
 §Branding are mirrored here at first release:
 
 | File | Purpose |
-|---|---|
+| --- | --- |
 | `anulum_logo_company.jpg` | README footer + GitHub social card |
 | `anulum_logo.png` | MkDocs navigation logo |
 | `fortis_studio_logo.jpg` | Footer attribution |

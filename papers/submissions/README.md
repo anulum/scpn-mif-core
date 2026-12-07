@@ -9,7 +9,7 @@
 # Submission packages
 
 | Order | Manuscript | Status |
-|---:|---|---|
+| ---: | --- | --- |
 | 001 | [Formally verified deterministic trigger and interlock](001_formally_verified_deterministic_trigger_interlock/) | Review draft; not submitted |
 
 The order is repository-local and does not imply scientific priority. External

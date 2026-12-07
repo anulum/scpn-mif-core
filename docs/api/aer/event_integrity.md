@@ -107,7 +107,6 @@ conformance, fixed-point neuron RTL parity, target-device timing closure,
 hardware-in-the-loop equivalence, or facility calibration. Those remain
 separate evidence gates.
 
-
 The exact-current bridge accepts an explicit `sequence_start` when creating a
 new accounting epoch, matching `AerIntegrityBuffer` and `AerEventStream`.
 The default is zero. Shot time and CONTROL state still start from zero; a

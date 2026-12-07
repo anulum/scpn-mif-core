@@ -21,7 +21,7 @@ and every transition is recorded as a timestamped audit entry.
 ## Guards
 
 | From | To | Guard |
-|---|---|---|
+| --- | --- | --- |
 | `idle` | `ramp_up` | `bank.energy_J >= min_precharge_energy_J` |
 | `ramp_up` | `flat_top` | `abs(plasma.coil_current_A) >= ramp_current_A` |
 | `flat_top` | `burn` | phase error, spatial error, and burn temperature within thresholds |
@@ -72,7 +72,7 @@ dispatch path. Lean builds `SCPNMIF.PulsedShot.eight_step_cycle`,
 Measured on the local i5-11600K rig using Python 3.12.3 and Rust 1.85.0.
 
 | Group | Backend | Mean | Result |
-|---|---:|---:|---|
+| --- | ---: | ---: | --- |
 | `campaign_8` | Rust | 2.57 us | fastest |
 | `campaign_8` | Python | 19.68 us | 7.7x slower than Rust |
 

@@ -13,7 +13,7 @@ cosimulation for SCPN-MIF-CORE.
 
 ## Layout
 
-```
+```text
 cosim/
 ├── __init__.py
 ├── mif007_adc_to_spike.py     MIF-015 local harness for the MIF-007 path

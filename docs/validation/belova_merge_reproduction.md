@@ -47,7 +47,7 @@ Regenerate: `python -m tools.belova_merge_parity`; artifact:
 ## Result — merge / no-merge classification (no-compression cases): 5 / 5
 
 | Case (cite) | ΔZ (dᵢ) · Vz (v_A) | Ballistic closure (t_A) | Printed time (t_A) | Belova outcome | MIF prediction |
-|---|---|---:|---|---|---|
+| --- | --- | ---: | --- | --- | --- |
 | Fig 1, §III.A, pp. 6–7 | 180 · 0.20 | 12.13 | ~5, peak reconnection | partial merge (doublet) | merge ✓ |
 | Figs 3–4, §III.A, pp. 8–9 | ≈75 · 0.10 | 9.94 | ~6–7 (hybrid) | merge | merge ✓ |
 | Fig 5, §III.A, p. 9 | 110 · 0.05 | 29.15 | ~18 | merge | merge ✓ |

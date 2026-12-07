@@ -4,9 +4,9 @@
 
 ## Supported Versions
 
-| Version | Supported          |
-|---------|--------------------|
-| 0.1.x   | :white_check_mark: (current pre-alpha line) |
+| Version | Supported |
+| --- | --- |
+| 0.1.x | :white_check_mark: (current pre-alpha line) |
 
 Only the latest `0.1.x` pre-alpha line receives security fixes during the
 pre-PoC phase. A production stability tier is not declared yet.
@@ -17,7 +17,7 @@ If you discover a security vulnerability in SCPN-MIF-CORE, please report it
 responsibly:
 
 1. **Preferred:** [GitHub Security Advisories](https://github.com/anulum/scpn-mif-core/security/advisories/new)
-2. **Email:** protoscience@anulum.li (subject: `[SECURITY] SCPN-MIF-CORE`)
+2. **Email:** <protoscience@anulum.li> (subject: `[SECURITY] SCPN-MIF-CORE`)
 3. **Do not** open a public GitHub issue for security vulnerabilities.
 
 We will acknowledge receipt within 48 hours and aim to provide a fix within

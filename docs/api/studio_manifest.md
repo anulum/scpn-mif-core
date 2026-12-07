@@ -23,7 +23,7 @@ drift-tested against the same `>=0.11.2,<0.12` range.
 ## Advertised verbs
 
 | Verb | side_effect | Produces |
-|---|---|---|
+| --- | --- | --- |
 | `evaluate` | simulated | `studio.merge-trigger.v1` |
 | `prove` | read-only | `studio.formal-proof.v1` |
 | `cosimulate` | simulated | `studio.cosim.v1` |

@@ -83,7 +83,7 @@ The HDL test surface runs the following when tools are present:
 Local tool availability on 2026-06-05:
 
 | Tool | Result |
-|---|---|
+| --- | --- |
 | Yosys | available and passing |
 | Verilator | available and passing |
 | SymbiYosys | not installed |
@@ -109,7 +109,7 @@ Benchmark harness:
 The harness measures:
 
 | Group | Surface | Scope |
-|---|---|---|
+| --- | --- | --- |
 | `adc_to_spike_quantiser.streaming_4096` | Python | no-backpressure streaming reference |
 | `adc_to_spike_quantiser.cycle_4096` | Python | cycle-level valid/ready reference |
 | `adc_to_spike_quantiser.cycle_4096` | SystemVerilog | Verilated default RTL fixture, subprocess-invoked |

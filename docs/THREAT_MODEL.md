@@ -34,7 +34,7 @@ ownership split with the sibling repositories.
 ## Assets
 
 | Asset | Why it matters |
-|---|---|
+| --- | --- |
 | Merge-trigger decisions (FIRE, HOLD, ABORT) and their evidence | the scientific claim of the repository; a decision must follow from the input a reader sees, never from a hidden or ambiguous one |
 | Public decoders (scenario and predictor-weight files, merge-compression observations, DAQ frames, AER events, diagnostic features) | accept bytes from outside; the only way data enters a decision |
 | Formal proof inputs and catalogue (`hdl/formal/`) | what the proof badges and the property catalogue claim |
@@ -66,7 +66,7 @@ ownership split with the sibling repositories.
 ## Misuse paths and mitigations
 
 | Misuse path | Mitigation |
-|---|---|
+| --- | --- |
 | Ambiguous scenario or weights file: a repeated member name, `NaN` or an infinity literal, so the run uses a value a reader did not see | `scpn-mif run` and `load_merge_window_predictor_weights` decode strictly: repeated members at any depth, the non-standard literals, non-object documents and nesting too deep to decode are refused; a missing or wrongly shaped member exits with code 2 and a diagnostic, never a traceback |
 | Malformed or oversized merge-compression observation | strict UTF-8, unique members, size limit `MAX_MIF_MERGE_COMPRESSION_OBSERVATION_BYTES`, exact key sets, canonical re-encoding |
 | Malformed DAQ frame, AER observation or diagnostic feature vector reaching native code | Rust decoders in crates that forbid `unsafe` code; the PyO3 crate has no `unsafe` block of its own; three decoders run under a bounded nightly libFuzzer lane |
