@@ -9,8 +9,8 @@ name: Mutation nightly
 # baseline is 99+ % with every survivor a documented value-equivalent mutant
 # (see mutation_hardening.rs and the erfc test module); the 90 % floor leaves
 # headroom for new equivalent mutants without letting real regressions hide.
-# cargo-mutants is pinned to 26.0.0: 27.x needs rustc >= 1.88 and the repo
-# toolchain pin is 1.89.
+# cargo-mutants is pinned to 26.0.0. 27.x needs rustc >= 1.88, which the 1.89
+# toolchain now meets; moving to 27.x is its own change with a verified nightly run.
 
 on:
   schedule:

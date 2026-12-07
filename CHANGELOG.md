@@ -87,6 +87,13 @@
 
 ### Changed
 
+- GitHub Actions move to their newest releases, each pinned to the commit its
+  tag names: CodeQL v4.39.5, pypa/gh-action-pypi-publish v1.14.3,
+  softprops/action-gh-release v3.0.5, leanprover/lean-action v1.7.1 and
+  prefix-dev/setup-pixi v0.11.3. The cargo-mutants comment in the mutation
+  nightly now states that 27.x would fit the 1.89 toolchain, and an empty
+  `# Time` heading left in the workspace manifest is gone.
+
 - The minimum supported Rust version rises from 1.85 to 1.89: nalgebra 0.35
   needs it, and the SBOM job's cargo-cyclonedx needs at least 1.86, so that job
   passes again. `rust-version`, `rust-toolchain.toml`, the CI toolchain pins,
