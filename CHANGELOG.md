@@ -218,6 +218,10 @@
 
 ### Fixed
 
+- The supply-chain scan job installs osv-scanner again: it now sets up Go 1.27.3
+  (setup-go v7.1.0), since osv-scanner v2.7.1 refuses Go 1.26.2 and setup-go
+  pins `GOTOOLCHAIN=local`. A test keeps the job's Go at or above that minimum.
+
 - CI's 100 % coverage gate passes again. Since the push of 2026-11-15 one
   return in `tools/capability_manifest.py` (no git executable on the path) had
   never run; a test now removes git from the path and checks that nothing is

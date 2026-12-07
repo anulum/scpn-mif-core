@@ -101,6 +101,19 @@ def test_osv_scan_covers_every_lock() -> None:
         assert (REPO / path.split(":")[-1]).is_file(), path
 
 
+OSV_SCANNER_MIN_GO = (1, 27, 3)
+"""osv-scanner v2.7.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
+
+
+def test_scan_job_go_meets_osv_scanner_minimum() -> None:
+    """The scan job installs a Go new enough to build the pinned osv-scanner."""
+    steps = load(WORKFLOWS / "security-audit.yml")["jobs"]["supply-chain-scan"]["steps"]
+    go = [step for step in steps if str(step.get("uses", "")).startswith("actions/setup-go@")]
+    assert len(go) == 1
+    version = tuple(int(part) for part in str(go[0]["with"]["go-version"]).split("."))
+    assert version >= OSV_SCANNER_MIN_GO
+
+
 def test_semgrep_runs_local_rules_without_network() -> None:
     """Semgrep runs the local rules in a digest-pinned container with no network."""
     runs = scan_runs()
