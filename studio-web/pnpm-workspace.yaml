@@ -18,6 +18,12 @@ overrides:
   # GHSA-73wf-gq98-2v4g: reject inherited-key crashes and prototype writes
   # from attacker-controlled browserslist statistics.
   browserslist: '>=4.28.7'
+  # GHSA-37g9-w4hg-h9qr: ws before 8.23.0, reached through the module-federation
+  # DTS plugin and isomorphic-ws.
+  'ws@<8.23.0': '^8.23.0'
+  # GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249: minimatch 7 to 11.0.7, reached
+  # through the ESLint configuration tree.
+  'minimatch@>=7 <11.0.8': '^11.0.10'
   # Security floor for the current request-smuggling, cache and CRLF advisories.
   undici: '>=7.30.1'
   # jsdom requires undici 7.x internals directly

@@ -38,6 +38,13 @@
 
 ### Security
 
+- The Studio tooling tree no longer carries known vulnerabilities (`pnpm audit`
+  reports none). ESLint moves to 10.16.0, `@module-federation/vite` to 1.25.3,
+  Vite to 8.4.1 and jsdom to 31.0.1; cross-spawn follows to 7.1.2. Two targeted
+  overrides in `studio-web/pnpm-workspace.yaml` lift ws before 8.23.0
+  (GHSA-37g9-w4hg-h9qr) and minimatch 7 to 11.0.7 (GHSA-c859-jr93-m5j4,
+  GHSA-g3hv-75wg-m249). The frozen lock keeps its licence header.
+
 - The Rust workspace no longer pulls two unmaintained crates that osv-scanner
   flags. nalgebra moves from 0.33 to 0.35, whose simba 0.10 no longer depends
   on `paste` (RUSTSEC-2024-0436). `chrono` (RUSTSEC-2026-0543) is removed from
