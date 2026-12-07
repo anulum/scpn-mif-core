@@ -60,6 +60,10 @@
 
 ### Security
 
+- `scpn-mif-rs/Cargo.lock`: serde_json moves from 1.0.154 to 1.0.157, past
+  RUSTSEC-2026-0649, and pin-project-lite from 0.2.17, which crates.io yanked,
+  to 0.2.19; no other crate changes. `cargo audit --deny warnings` and the OSV
+  scan of the lock are clean.
 - The Studio tooling tree no longer carries known vulnerabilities (`pnpm audit`
   reports none). ESLint moves to 10.16.0, `@module-federation/vite` to 1.25.3,
   Vite to 8.4.1 and jsdom to 31.0.1; cross-spawn follows to 7.1.2. Two targeted
