@@ -10,8 +10,9 @@
 Each badge was checked against its source on 2026-10-31 (PyPI release,
 OpenSSF Best Practices project 13315 "passing" for this repository, published
 Scorecard results, the Codecov upload in CI, the Zenodo concept DOI, the
-toolchain files). A badge added, removed or reworded fails here until it is
-audited the same way.
+toolchain files), and the Software Heritage snapshot badge on 2026-12-07 (badge
+and snapshot link both answer HTTP 200). A badge added, removed or reworded fails
+here until it is audited the same way.
 """
 
 from __future__ import annotations
@@ -43,6 +44,7 @@ AUDITED_BADGES = (
     "[![Go: 1.23](https://img.shields.io/badge/go-1.23-00ADD8.svg)](go.mod)",
     "[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-red.svg)](#status)",
     "[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20768029.svg)](https://doi.org/10.5281/zenodo.20768029)",
+    "[![Software Heritage](https://archive.softwareheritage.org/badge/swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1/)](https://archive.softwareheritage.org/swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1;origin=https://github.com/anulum/scpn-mif-core)",
     "[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)",
     "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anulum/scpn-mif-core/blob/main/notebooks/merge_trigger_quickstart.ipynb)",
     "[![Launch Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/anulum/scpn-mif-core/main?labpath=notebooks%2Fmerge_trigger_quickstart.ipynb)",

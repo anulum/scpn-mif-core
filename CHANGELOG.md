@@ -13,6 +13,9 @@
 
 ### Added
 
+- The README cites the Software Heritage archive of this repository: a badge
+  for the archived snapshot `swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1`
+  (Tier 0 v2), linked in its origin context.
 - `codemeta.json`, a CodeMeta 2.0 record of the citation metadata for software
   harvesters (Tier 0 v2). Its fields come from `CITATION.cff`, `.zenodo.json`,
   `pyproject.toml` and the DOI the README cites, and `tests/unit/test_codemeta.py`
