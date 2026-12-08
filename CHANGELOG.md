@@ -113,6 +113,9 @@
 
 ### Changed
 
+- The Rust development dependencies move to criterion 0.8.2 (from 0.7.0) and
+  proptest 1.12.0 (from 1.11.0) in `scpn-mif-rs`; they build the benchmarks
+  and the property tests only, not the shipped crates.
 - GitHub Actions move to their current releases, each pinned to the release's
   commit: actions/setup-go 7.1.0 in the repository-governance and
   polyglot-parity jobs (the supply-chain scan already used it),
