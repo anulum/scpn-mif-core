@@ -26,11 +26,9 @@ SCPN-MIF-CORE — README illustration metadata
           <rdf:li>SCPN-MIF-CORE</rdf:li>
           <rdf:li>SCPN Reactor Systems</rdf:li>
           <rdf:li>solver library</rdf:li>
-          <rdf:li>AI-generated scientific illustration</rdf:li>
         </rdf:Bag>
       </dc:subject>
       <dc:identifier>urn:sha256:fa8b8e075ae9aa3fbfcc04e057c1206acfd0e38d9d5ab6795073a1a44142ba4e</dc:identifier>
-      <dc:source>Original illustration urn:sha256:ca6f9489b92f43bc36256be5ccfb53ca48815e5c0776deb68d5d032aff2b94d1. Official color emblem urn:sha256:3c0c4830645783355c9da10bc2bf874ce595df002a0f466f48c0559449c1a4f4.</dc:source>
       <dc:type>Illustration</dc:type>
       <dc:format>image/png</dc:format>
     </rdf:Description>

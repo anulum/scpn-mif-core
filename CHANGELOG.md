@@ -113,6 +113,11 @@
 
 ### Changed
 
+- The XMP sidecar of the README artwork
+  (`docs/assets/scpn_mif_core_landing.xmp`) drops one subject entry and the
+  source digests of the private master illustration and emblem; it keeps the
+  title, the description, the remaining subjects, the image digest, the type
+  and the format.
 - The campaign figures (`campaigns/results/*.png`) carry the house metadata
   set (title, author, description, copyright and licence, and a comment
   naming the collection and the repository) instead of the plotting
