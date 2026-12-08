@@ -97,3 +97,9 @@ def test_render_figure_writes_a_png(tmp_path: Path) -> None:
     path = CAMPAIGN.render_figure(result, path=tmp_path / "merge_preemption.png")
     assert path.exists()
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    # The figure carries the house metadata set and no tool name.
+    image_module = pytest.importorskip("PIL.Image")
+    with image_module.open(path) as image:
+        text = dict(image.text)
+    assert text == {key: value for key, value in CAMPAIGN.FIGURE_METADATA.items() if value is not None}
+    assert "Software" not in text

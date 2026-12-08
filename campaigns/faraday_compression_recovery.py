@@ -54,6 +54,23 @@ FloatArray = NDArray[np.float64]
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 RESULT_PATH = RESULTS_DIR / "faraday_compression_recovery.json"
 FIGURE_PATH = RESULTS_DIR / "faraday_compression_recovery.png"
+# House PNG metadata of the figure (no tool name; ``Software: None`` drops
+# the entry matplotlib would add).
+FIGURE_METADATA: dict[str, str | None] = {
+    "Title": "SCPN-MIF-CORE — Faraday recovery over a prescribed compression stroke",
+    "Author": "Miroslav Šotek, ANULUM",
+    "Description": (
+        "Flux, back-EMF and recovered-power waveforms of the Faraday-recovery carrier "
+        "evaluated on a prescribed FRC compression stroke."
+    ),
+    "Copyright": (
+        "Concepts 1996-2026 Miroslav Šotek. All rights reserved.; Code 2020-2026 "
+        "Miroslav Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial "
+        "licensing: protoscience@anulum.li."
+    ),
+    "Comment": "SCPN Reactor Systems figure. Repository: https://github.com/anulum/scpn-mif-core",
+    "Software": None,
+}
 
 # Prescribed compression stroke in the Slough 2011 merging-and-compression
 # regime: decimetre-to-centimetre separatrix radius, microsecond stroke,
@@ -291,7 +308,7 @@ def render_figure(result: RecoveryCampaignResult, path: Path = FIGURE_PATH) -> P
     bottom.grid(visible=True, alpha=0.3)
 
     figure.tight_layout()
-    figure.savefig(path, dpi=150)
+    figure.savefig(path, dpi=150, metadata=FIGURE_METADATA)
     plt.close(figure)
     return path
 

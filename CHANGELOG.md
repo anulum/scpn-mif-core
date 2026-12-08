@@ -113,6 +113,12 @@
 
 ### Changed
 
+- The campaign figures (`campaigns/results/*.png`) carry the house metadata
+  set (title, author, description, copyright and licence, and a comment
+  naming the collection and the repository) instead of the plotting
+  library's name; the pixel data and every other chunk are unchanged. Each
+  campaign's `render_figure` writes the same set and drops that name, and
+  the render test checks it.
 - The metadata of `docs/assets/scpn_mif_core_landing.png` is the house set
   (title, author, description, copyright and licence, and a comment naming
   the collection and the repository) instead of the tool and provenance text
