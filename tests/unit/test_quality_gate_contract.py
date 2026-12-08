@@ -123,6 +123,30 @@ def test_dependabot_routes_broad_dev_ranges_to_manual_lock_refresh() -> None:
     assert broad_dev_dependencies <= ignored
 
 
+def test_nightly_drift_report_reuses_the_open_issue() -> None:
+    """A failing night comments on the sibling's open drift issue instead of opening another."""
+    workflow = yaml.load(
+        _read(".github/workflows/upstream_nightly.yml"),
+        Loader=yaml.BaseLoader,
+    )
+    report = next(
+        step
+        for step in workflow["jobs"]["contract-trial"]["steps"]
+        if step.get("name") == "Report drift on contract regression"
+    )
+    script = report["with"]["script"]
+
+    assert report["if"] == "failure()"
+    assert "github.paginate(github.rest.issues.listForRepo" in script
+    assert "state: 'open'" in script
+    assert "labels: 'upstream-drift'" in script
+    assert "issue.title === title && !issue.pull_request" in script
+    assert script.count("github.rest.issues.create(") == 1
+    comment = script.index("github.rest.issues.createComment(")
+    create = script.index("github.rest.issues.create(")
+    assert script.index("if (existing) {") < comment < script.index("} else {") < create
+
+
 def test_fusion_nightly_uses_the_full_chain_runtime_lock() -> None:
     """The FUSION nightly job installs from the right lock for each runtime."""
     workflow = yaml.load(

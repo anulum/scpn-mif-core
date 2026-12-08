@@ -14,7 +14,8 @@ name: Upstream nightly compatibility
 # of letting two independent pip resolutions replace each other's dependencies.
 # A sibling that cannot be checked out — for example after a
 # visibility change without a `SIBLING_CHECKOUT_TOKEN` — is skipped, not failed;
-# a genuine contract regression fails the job and opens a drift issue.
+# a genuine contract regression fails the job and reports it in one drift issue
+# per sibling: a later failing night comments on the open issue.
 # See `docs/internal/bidirectional_sync_protocol.md`.
 
 on:
@@ -96,7 +97,7 @@ jobs:
           SCPN_MIF_ECOSYSTEM_ROOT: ${{ github.workspace }}/_siblings
         run: pytest tests/contract/ -q --no-cov -m "contract and ${{ matrix.sibling.marker }}"
 
-      - name: Open drift issue on contract regression
+      - name: Report drift on contract regression
         if: failure()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9
         env:
@@ -108,10 +109,18 @@ jobs:
             const body = `The nightly compatibility job at ${process.env.RUN_URL} found a contract ` +
                          `regression for sibling \`${process.env.SIBLING}\`. Inspect the contract test ` +
                          `output and update the MIF spec or the sibling per the bidirectional sync protocol.`;
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title,
-              body,
-              labels: ['upstream-drift'],
+            const {owner, repo} = context.repo;
+            // One open issue per sibling: a later failing night comments on it instead of opening another.
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+              labels: 'upstream-drift',
+              per_page: 100,
             });
+            const existing = open.find((issue) => issue.title === title && !issue.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({owner, repo, issue_number: existing.number, body});
+            } else {
+              await github.rest.issues.create({owner, repo, title, body, labels: ['upstream-drift']});
+            }

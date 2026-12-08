@@ -255,6 +255,10 @@
   `pip check` on that requirement every night since 2026-11-12, when FUSION
   raised its NumPy floor; the guide states the current requirement. The CI
   workflow policy records the full-chain job's new digest.
+- The nightly upstream compatibility check reports a failing sibling in one
+  issue: a later failing night comments on the open "Upstream drift" issue of
+  that sibling instead of opening another, so one cause no longer leaves one
+  issue per night. A test binds the lookup.
 - The supply-chain scan job installs osv-scanner again: it now sets up Go 1.27.3
   (setup-go v7.1.0), since osv-scanner v2.7.1 refuses Go 1.26.2 and setup-go
   pins `GOTOOLCHAIN=local`. A test keeps the job's Go at or above that minimum.
