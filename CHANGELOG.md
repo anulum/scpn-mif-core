@@ -113,6 +113,11 @@
 
 ### Changed
 
+- GitHub Actions move to their current releases, each pinned to the release's
+  commit: actions/setup-go 7.1.0 in the repository-governance and
+  polyglot-parity jobs (the supply-chain scan already used it),
+  actions/setup-node 7.2.0 and ossf/scorecard-action 2.6.0. The CI workflow
+  policy records the studio-web job's new digest.
 - The XMP sidecar of the README artwork
   (`docs/assets/scpn_mif_core_landing.xmp`) drops one subject entry and the
   source digests of the private master illustration and emblem; it keeps the
