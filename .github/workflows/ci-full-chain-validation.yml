@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: anulum/scpn-fusion-core
-          ref: c22ebd7a4c487abcc98e4767a984404163a5e474
+          ref: 0c379b9c84ff9b0f62ca88c208c7115a7a73f9dd
           path: ecosystem/SCPN-FUSION-CORE
       - name: Checkout SC-NeuroCore integration anchor
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

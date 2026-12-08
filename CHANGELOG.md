@@ -247,6 +247,13 @@
 
 ### Fixed
 
+- The Fusion-to-Fire full chain runs on NumPy 2: its hash lock
+  (`requirements/full-chain-ci.in`, `requirements/full-chain-ci.txt`) pins
+  NumPy 2.5.5 instead of 1.26.4, and the full-chain validation checks out
+  SCPN-FUSION-CORE at release 4.1.0, which requires NumPy `>=2.4,<3`. The
+  nightly upstream compatibility check against FUSION's main branch failed
+  `pip check` on that requirement every night since 2026-11-12, when FUSION
+  raised its NumPy floor; the guide states the current requirement.
 - The supply-chain scan job installs osv-scanner again: it now sets up Go 1.27.3
   (setup-go v7.1.0), since osv-scanner v2.7.1 refuses Go 1.26.2 and setup-go
   pins `GOTOOLCHAIN=local`. A test keeps the job's Go at or above that minimum.

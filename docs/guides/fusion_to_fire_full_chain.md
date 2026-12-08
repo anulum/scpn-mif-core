@@ -43,15 +43,16 @@ Place these source checkouts beside one another:
 - `SCPN-FUSION-CORE`
 - `SC-NEUROCORE`
 
-Use Python 3.12 and install the actual sibling checkouts. Fusion currently
-declares NumPy `<2.0`; CONTROL's stochastic path therefore uses the released
-SC-NeuroCore Rust engine instead of relying on the NumPy-2-only popcount path:
+Use Python 3.12 and install the actual sibling checkouts. Fusion declares
+NumPy `>=2.4,<3` (release 4.1.0), so the chain runs on NumPy 2, at the version
+CI pins in `requirements/full-chain-ci.in`; the SC-NeuroCore Rust engine is
+installed as CI installs it:
 
 ```bash
 cd SCPN-MIF-CORE
 python3.12 -m venv --copies .venv
 .venv/bin/python -m pip install \
-  "numpy==1.26.4" \
+  "numpy==2.5.5" \
   -e . \
   -e ../SC-NEUROCORE \
   -e ../SCPN-CONTROL \
