@@ -113,6 +113,10 @@
 
 ### Changed
 
+- The metadata of `docs/assets/scpn_mif_core_landing.png` is the house set
+  (title, author, description, copyright and licence, and a comment naming
+  the collection and the repository) instead of the tool and provenance text
+  it carried; the pixel data and every other chunk are unchanged.
 - The Rust dependency audit runs without an exception: nalgebra 0.35 removed
   `paste` (RUSTSEC-2024-0436), so `--ignore RUSTSEC-2024-0436` is gone. The CI
   workflow policy re-pins the job digests of the six category jobs that gained
