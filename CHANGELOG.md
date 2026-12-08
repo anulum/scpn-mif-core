@@ -113,6 +113,10 @@
 
 ### Changed
 
+- The Studio development tools move to prettier 3.10.2, @vitejs/plugin-react
+  6.3.1, @types/react 19.3.3 and typescript-eslint 8.74.0, the dependency
+  graphs of the four Dependabot updates merged into one lock that keeps its
+  licence header.
 - The Rust development dependencies move to criterion 0.8.2 (from 0.7.0) and
   proptest 1.12.0 (from 1.11.0) in `scpn-mif-rs`; they build the benchmarks
   and the property tests only, not the shipped crates.
