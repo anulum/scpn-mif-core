@@ -68,6 +68,9 @@
 
 ### Security
 
+- serde, serde_core and serde_derive move from 1.0.229, which crates.io
+  yanked, to 1.0.230 in `scpn-mif-rs/Cargo.lock`; the Rust dependency audit
+  reports a yanked crate as a warning. No other crate changes.
 - `scpn-mif-rs/Cargo.lock`: serde_json moves from 1.0.154 to 1.0.157, past
   RUSTSEC-2026-0649, and pin-project-lite from 0.2.17, which crates.io yanked,
   to 0.2.19; no other crate changes. `cargo audit --deny warnings` and the OSV
