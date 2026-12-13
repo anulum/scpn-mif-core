@@ -270,6 +270,7 @@ SURFACES: tuple[Surface, ...] = (
         ("fair-validation-bundle", "pytest", "reuse"),
     ),
     Surface("project-card", (".anulum/project-card.json",), ("reuse",)),
+    Surface("security-insights", ("SECURITY-INSIGHTS.yml",), ("pytest", "check-yaml", "yamllint", "reuse")),
 )
 
 # Python outside the strict mypy cohort, with the reason (see pyproject.toml).

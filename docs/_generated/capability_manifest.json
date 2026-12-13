@@ -658,7 +658,7 @@
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
-    "test_files": 140
+    "test_files": 141
   },
   "documentation": {
     "public_pages": [
@@ -1167,6 +1167,7 @@
       "tests/unit/test_readme_badges.py",
       "tests/unit/test_sealed_claim.py",
       "tests/unit/test_security_documentation.py",
+      "tests/unit/test_security_insights.py",
       "tests/unit/test_strict_json.py",
       "tests/unit/test_studio_manifest.py",
       "tests/unit/test_surface_enrollment.py",

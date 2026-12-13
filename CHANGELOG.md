@@ -13,6 +13,14 @@
 
 ### Added
 
+- `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
+  reporting route, the owner, the licence, the linked policies, the security
+  tools the workflows run and the release distribution points (GitHub release,
+  Zenodo archive, PyPI through the tag-triggered workflows), and
+  `MAINTAINERS.md` with the bus factor (one).
+  `tests/unit/test_security_insights.py` binds every fact the document states
+  to the repository; the surface table enrols the new file and the generated
+  capability records count the new test.
 - The documentation build checks every internal link and fragment offline
   (Tier 0 v2): lychee 0.24.2, verified against its published sha256, over the
   built site and every Markdown source; a broken link fails the build.
