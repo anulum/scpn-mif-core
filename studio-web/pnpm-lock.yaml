@@ -1,11 +1,3 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
-# ORCID: 0009-0009-3560-0851
-# Contact: www.anulum.li | protoscience@anulum.li
-# SCPN-MIF-CORE — frozen Studio dependency graph.
-
 lockfileVersion: '9.0'
 
 settings:
@@ -38,8 +30,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(supports-color@7.2.0))
       '@module-federation/vite':
-        specifier: 1.25.3
-        version: 1.25.3(typescript@6.0.3)(vite@8.4.1(yaml@2.9.1))
+        specifier: 1.26.0
+        version: 1.26.0(typescript@6.0.3)(vite@8.4.1(yaml@2.9.1))
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -274,8 +266,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@module-federation/dts-plugin@2.9.5':
-    resolution: {integrity: sha512-9r4IDulCsUP1/WUlsrJFy+Q8RcvGVZOZMd2ypC6VjE7+HCvwODs/FKtNbmxWlbcnwKDFjqVgFJJe7jwVu1f+Hw==}
+  '@module-federation/dts-plugin@2.9.7':
+    resolution: {integrity: sha512-TgiTYOz7Koxat4egesgHH3OuvTUp884PgycOZmNkr8QhDxyRcVjZ7AD6vPSLOZ4aqnxi2itwR1TKvtoLpLU+yQ==}
     peerDependencies:
       typescript: ^4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
       vue-tsc: '>=1.0.24'
@@ -283,26 +275,26 @@ packages:
       vue-tsc:
         optional: true
 
-  '@module-federation/error-codes@2.9.5':
-    resolution: {integrity: sha512-DKWEsUUBfC6Ob3KuJ8iiYszFJfuLx3oYYvQlCRNWhViT5qV3FMEvZloNdSh7sb0E1tUFAtFlLhJckbv7uerZIA==}
+  '@module-federation/error-codes@2.9.7':
+    resolution: {integrity: sha512-QCJzoKmS88GW18hEhNDwpAy07LIZ9QJsBJ2l+Pjv/ly/eIXofOTPO0nEFl839VUM66Hbk0JXmH42/qS1/Ll5DA==}
 
-  '@module-federation/managers@2.9.5':
-    resolution: {integrity: sha512-7Yfouwqp0N31BtlsAVEgdhuyrJx8Wnswa5uFGae+ReWyWUypY/s5oyk+kodquu3Wee2aHei6bXkfPQ6Sek20mg==}
+  '@module-federation/managers@2.9.7':
+    resolution: {integrity: sha512-5XAbSWtoCyIil5Gzccl+d2Ezn0qm7ohO1fYGmTnXxse+1F/aDr2jwV6RxIvI25+KdgChL77KPHZx90ARMGl1jA==}
 
-  '@module-federation/runtime-core@2.9.5':
-    resolution: {integrity: sha512-q/Wu0nfVWvs98VRhtrkqNQumMcMEQiPgN4HtvJvlqqc1pPXEbfq7QC+jLUtszJcHbx9Vct1j4pIINDJUXC0LRQ==}
+  '@module-federation/runtime-core@2.9.7':
+    resolution: {integrity: sha512-TlJmEnxrCOHXjdzGT8DSeTEyqhua0itFpB/R/mol73uTthFGhcwcS+V2TIs+x8LU1X1DJfGfWmcRcf3Xee3HMA==}
 
-  '@module-federation/runtime@2.9.5':
-    resolution: {integrity: sha512-TcxsyuwfEJ04ePEFQOliGE6N5pngF6zlGe43MgXoR8/DxLSiaMoFze+tTL4MJT5kNZ8V0WyqOPuirck+JXx8/w==}
+  '@module-federation/runtime@2.9.7':
+    resolution: {integrity: sha512-o88m1WnpX77Cw496EssBoi9kW9tUjc5JKaBE1w2TDgluCjmvktP+ZgUMuQZycLj8n6KxuKtCAzlmIkcSa7Z6jg==}
 
-  '@module-federation/sdk@2.9.5':
-    resolution: {integrity: sha512-tCmUb3uWD6I1NUVlocspj0Skl4WfA4jEUcF2RyybQkUUjRFY9moJaMbN7Y/g0MMivrvuG2zst4qpthP7bHAGpQ==}
+  '@module-federation/sdk@2.9.7':
+    resolution: {integrity: sha512-Geygwct9L/j2Q9lCeMA52wLDorE2VlWL6mOZ1SQ7wvcfi8Q6Hl8+QU/oiGB0qvMkGnW4iHtKoYLvl8lrQRIbew==}
 
-  '@module-federation/third-party-dts-extractor@2.9.5':
-    resolution: {integrity: sha512-VHFtNBQUHKxjqtShd6ENul47LjYui7JQssDOoiqK0uldsykNm0iZ3mIYwlUy7TCCQiVwbwTlwH5ZU3JxjfMyZQ==}
+  '@module-federation/third-party-dts-extractor@2.9.7':
+    resolution: {integrity: sha512-nXDXT1tx79L7c9aGdgAxbEJfYd641NiuZGkolzNvx/skKUra2K0ISjxfPfQkdNYkEtPsSpTSxTHc+qHF8wDDcQ==}
 
-  '@module-federation/vite@1.25.3':
-    resolution: {integrity: sha512-4AnSN51sOv7tVQWmvE9yfPWrRlimIYdLpzThnxK4IrEe7rhrP/knzl60cj2bibIOJvvbYf7YjB1PuC273vNb8w==}
+  '@module-federation/vite@1.26.0':
+    resolution: {integrity: sha512-MoAEuT9I0ynMR38nGr9JFVP3JQ7X4K+VlOD0+JKYXCJhAYfoF7wel1SGfmOA1llMhDe2IxyBhchLiRnR3zP/nA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^5.1.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
@@ -1699,12 +1691,12 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@module-federation/dts-plugin@2.9.5(typescript@6.0.3)':
+  '@module-federation/dts-plugin@2.9.7(typescript@6.0.3)':
     dependencies:
-      '@module-federation/error-codes': 2.9.5
-      '@module-federation/managers': 2.9.5
-      '@module-federation/sdk': 2.9.5
-      '@module-federation/third-party-dts-extractor': 2.9.5
+      '@module-federation/error-codes': 2.9.7
+      '@module-federation/managers': 2.9.7
+      '@module-federation/sdk': 2.9.7
+      '@module-federation/third-party-dts-extractor': 2.9.7
       adm-zip: 0.6.1
       isomorphic-ws: 5.0.0(ws@8.23.1)
       typescript: 6.0.3
@@ -1714,32 +1706,32 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@module-federation/error-codes@2.9.5': {}
+  '@module-federation/error-codes@2.9.7': {}
 
-  '@module-federation/managers@2.9.5':
+  '@module-federation/managers@2.9.7':
     dependencies:
-      '@module-federation/sdk': 2.9.5
+      '@module-federation/sdk': 2.9.7
 
-  '@module-federation/runtime-core@2.9.5':
+  '@module-federation/runtime-core@2.9.7':
     dependencies:
-      '@module-federation/error-codes': 2.9.5
-      '@module-federation/sdk': 2.9.5
+      '@module-federation/error-codes': 2.9.7
+      '@module-federation/sdk': 2.9.7
 
-  '@module-federation/runtime@2.9.5':
+  '@module-federation/runtime@2.9.7':
     dependencies:
-      '@module-federation/error-codes': 2.9.5
-      '@module-federation/runtime-core': 2.9.5
-      '@module-federation/sdk': 2.9.5
+      '@module-federation/error-codes': 2.9.7
+      '@module-federation/runtime-core': 2.9.7
+      '@module-federation/sdk': 2.9.7
 
-  '@module-federation/sdk@2.9.5': {}
+  '@module-federation/sdk@2.9.7': {}
 
-  '@module-federation/third-party-dts-extractor@2.9.5': {}
+  '@module-federation/third-party-dts-extractor@2.9.7': {}
 
-  '@module-federation/vite@1.25.3(typescript@6.0.3)(vite@8.4.1(yaml@2.9.1))':
+  '@module-federation/vite@1.26.0(typescript@6.0.3)(vite@8.4.1(yaml@2.9.1))':
     dependencies:
-      '@module-federation/dts-plugin': 2.9.5(typescript@6.0.3)
-      '@module-federation/runtime': 2.9.5
-      '@module-federation/sdk': 2.9.5
+      '@module-federation/dts-plugin': 2.9.7(typescript@6.0.3)
+      '@module-federation/runtime': 2.9.7
+      '@module-federation/sdk': 2.9.7
       vite: 8.4.1(yaml@2.9.1)
     transitivePeerDependencies:
       - bufferutil
