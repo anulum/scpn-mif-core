@@ -37,6 +37,10 @@ jobs:
           workspaces: scpn-mif-rs
       - name: Check the licence notices of the linked crates
         run: python3 ../tools/rust_notices.py --check
+      # The Python bindings need an interpreter of a supported version to compile.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.11"
       - name: cargo fmt
         run: cargo fmt --all -- --check
       - name: cargo clippy

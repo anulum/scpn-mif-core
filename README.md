@@ -24,7 +24,7 @@
 [![mypy](https://img.shields.io/badge/type--checked-mypy-blue.svg)](https://mypy-lang.org/)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/anulum/scpn-mif-core/badge)](https://securityscorecards.dev/viewer/?uri=github.com/anulum/scpn-mif-core)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13315/badge)](https://www.bestpractices.dev/projects/13315)
-[![Python: 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
+[![Python: 3.13, 3.14, 3.15](https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue.svg)](pyproject.toml)
 [![Rust: 1.89](https://img.shields.io/badge/rust-1.89-orange.svg)](rust-toolchain.toml)
 [![Julia: 1.11](https://img.shields.io/badge/julia-1.11-purple.svg)](Project.toml)
 [![Lean: 4.13](https://img.shields.io/badge/lean-4.13-darkgreen.svg)](lean-toolchain)

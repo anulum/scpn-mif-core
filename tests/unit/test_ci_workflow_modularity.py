@@ -102,9 +102,9 @@ def test_live_inventory_is_complete_unique_bounded_and_byte_identical() -> None:
     jobs = [job for category in policy["categories"] for job in category["jobs"]]
 
     assert len(policy["categories"]) == 6
-    assert len(jobs) == len(set(jobs)) == len(policy["job_order"]) == 7
+    assert len(jobs) == len(set(jobs)) == len(policy["job_order"]) == 8
     assert set(jobs) == set(policy["job_order"])
-    assert set(policy["legacy_job_sha256"]) == set(jobs) - {"workflow-modularity"}
+    assert set(policy["legacy_job_sha256"]) == set(jobs) - {"workflow-modularity", "versions"}
     assert modularity.audit_ci_workflow_modularity(policy) == []
     assert modularity.main() == 0
 

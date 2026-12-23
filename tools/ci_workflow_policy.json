@@ -15,7 +15,7 @@
       "workflow": ".github/workflows/ci-python-quality.yml",
       "caller_needs": [],
       "caller_secrets": ["CODECOV_TOKEN"],
-      "jobs": ["python"]
+      "jobs": ["python", "versions"]
     },
     {
       "id": "full-chain-validation",
@@ -55,6 +55,7 @@
   ],
   "job_order": [
     "python",
+    "versions",
     "full-chain",
     "rust",
     "sync-tags",
@@ -64,11 +65,11 @@
   ],
   "optional_jobs": [],
   "legacy_job_sha256": {
-    "python": "c977b92f606bbf4b58e1a47cd7579ceeed431fb60fcf2959fb4df156d8e28f57",
-    "full-chain": "bad78cdc7f99289471b390d3fb5d5676691ffee5e669768f6f8df7c8f3a8d429",
-    "rust": "f7aace9082902ebd31efc97a570be8ff343bffa6dfc2161867d2b43c3d91c22f",
-    "sync-tags": "776e0ebf07e06a855cd7372d68270cdb0bb9c781f073f2d234c7a134acd40324",
-    "secrets": "0cb98441f97a3f75e7488ce2ac12844d1be3286edf1d197ca4cceed040750cf7",
+    "python": "b7629f487f39427b194b0fec75d9279d3f2c8fae8e4a0be7c0852ed6f7586621",
+    "full-chain": "9f78c72704b54b7f570786aadb497b2c3d684783acc6b0c6b21d8fc9f78e28ab",
+    "rust": "8c726d50f845c2ac52daff2925bcc923d672dfdbff303cee7f1e6b4c9c7af9cd",
+    "sync-tags": "e21a4d4b50982b7fa414679bd9a11bd309f65163fe43f2945e0a96e65c8fe60c",
+    "secrets": "7081b13c6da133cda3f29f6a5c6fecaa86ea6c40092bb1e259211f74167f14d7",
     "studio-web": "bca47472e1174316097fc800e434086137cb1c09afe9f6c8874b7140923bbd6f"
   }
 }

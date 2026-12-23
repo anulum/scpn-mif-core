@@ -16,9 +16,9 @@
 # It prints the lifecycle + merge-trigger results and writes the campaign JSON +
 # PNG artifacts into campaigns/results/ inside the container.
 
-# python:3.12-slim, pinned to its multi-architecture index digest
-# (resolved 2026-10-31); Dependabot's docker ecosystem proposes digest updates.
-FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+# python:3.14-slim, pinned to its multi-architecture index digest
+# (resolved 2026-12-23); Dependabot's docker ecosystem proposes digest updates.
+FROM python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends make=4.4.1-2 \

@@ -105,7 +105,7 @@ def test_environment_summary_lifts_project_and_benchmark_context() -> None:
 
     assert environment["project"]["name"] == "scpn-mif-core"
     assert environment["project"]["version"] == "0.1.1"
-    assert environment["project"]["requires_python"] == ">=3.12,<3.13"
+    assert environment["project"]["requires_python"] == ">=3.13"
     assert "dev" in environment["project"]["optional_extras"]
     assert environment["benchmark_dashboard"]["schema"] == "scpn-mif-core/benchmark-dashboard/1.0.0"
     assert environment["benchmark_dashboard"]["kernel_count"] == 19

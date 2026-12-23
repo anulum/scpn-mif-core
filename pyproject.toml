@@ -44,7 +44,9 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
 ]
@@ -55,7 +57,7 @@ dependencies = [
     "jax>=0.4.30",
     "pydantic>=2.5",
 ]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.13"
 
 [project.scripts]
 scpn-mif = "scpn_mif_core.cli:main"
@@ -137,7 +139,7 @@ scpn_mif_core = ["py.typed", "VERSION", "_dispatch_table.toml"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py313"
 extend-exclude = ["lean", "go", "scpn-mif-rs", "hdl"]
 
 [tool.ruff.lint]
@@ -185,7 +187,7 @@ ignore = [
 convention = "numpy"
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 warn_return_any = true
 warn_unreachable = true

@@ -36,7 +36,7 @@
     "TypeScript"
   ],
   "softwareRequirements": [
-    "Python >=3.12,<3.13"
+    "Python >=3.13"
   ],
   "url": "https://www.anulum.li",
   "version": "0.1.1"

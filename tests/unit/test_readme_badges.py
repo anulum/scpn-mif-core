@@ -10,7 +10,7 @@
 Each badge was checked against its source on 2026-10-31 (PyPI release,
 OpenSSF Best Practices project 13315 "passing" for this repository, published
 Scorecard results, the Codecov upload in CI, the Zenodo concept DOI, the
-toolchain files), and the Software Heritage snapshot badge on 2026-12-07 (badge
+toolchain files; the Python badge again on 2026-12-23), and the Software Heritage snapshot badge on 2026-12-07 (badge
 and snapshot link both answer HTTP 200). A badge added, removed or reworded fails
 here until it is audited the same way.
 """
@@ -37,7 +37,7 @@ AUDITED_BADGES = (
     "[![mypy](https://img.shields.io/badge/type--checked-mypy-blue.svg)](https://mypy-lang.org/)",
     "[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/anulum/scpn-mif-core/badge)](https://securityscorecards.dev/viewer/?uri=github.com/anulum/scpn-mif-core)",
     "[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13315/badge)](https://www.bestpractices.dev/projects/13315)",
-    "[![Python: 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)",
+    "[![Python: 3.13, 3.14, 3.15](https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue.svg)](pyproject.toml)",
     "[![Rust: 1.89](https://img.shields.io/badge/rust-1.89-orange.svg)](rust-toolchain.toml)",
     "[![Julia: 1.11](https://img.shields.io/badge/julia-1.11-purple.svg)](Project.toml)",
     "[![Lean: 4.13](https://img.shields.io/badge/lean-4.13-darkgreen.svg)](lean-toolchain)",
@@ -58,7 +58,7 @@ def _badges() -> tuple[str, ...]:
 
 
 def _badge_version(label: str) -> str:
-    pattern = re.compile(r"^\[!\[" + re.escape(label) + r": ([0-9.]+)\]")
+    pattern = re.compile(r"^\[!\[" + re.escape(label) + r": ([0-9., ]+)\]")
     matches = [match.group(1) for line in _badges() if (match := pattern.match(line))]
     assert len(matches) == 1, label
     return matches[0]
@@ -70,9 +70,14 @@ def test_badge_block_is_the_audited_set() -> None:
 
 
 def test_toolchain_badges_match_their_files() -> None:
-    """Each toolchain badge matches the version in its file."""
+    """Each toolchain badge matches its file; Python's names every tested version."""
     pyproject = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["requires-python"] == f">={_badge_version('Python')},<3.13"
+    versions = _badge_version("Python").split(", ")
+    assert pyproject["project"]["requires-python"] == f">={versions[0]}"
+    offered = re.findall(r"Python :: (3\.\d+)", "\n".join(pyproject["project"]["classifiers"]))
+    assert versions == offered
+    quality = (REPO / ".github/workflows/ci-python-quality.yml").read_text(encoding="utf-8")
+    assert versions == sorted(set(re.findall(r'"(3\.\d+)\.\d+"', quality)))
     rust = tomllib.loads((REPO / "rust-toolchain.toml").read_text(encoding="utf-8"))
     assert rust["toolchain"]["channel"].startswith(_badge_version("Rust") + ".")
     julia = tomllib.loads((REPO / "Project.toml").read_text(encoding="utf-8"))

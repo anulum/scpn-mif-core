@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.14.11"
           cache: pip
       - name: Install hash-locked dependencies
         run: |
@@ -82,3 +82,42 @@ jobs:
           fail_ci_if_error: false
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+  versions:
+    name: Tests on CPython ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13.18", "3.15.3"]
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install hash-locked dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
+      - name: Ensure Rust 1.89
+        shell: bash
+        run: |
+          if ! rustc +1.89.0 --version; then
+            rustup toolchain uninstall 1.89.0 || true
+            rustup toolchain install 1.89.0 --profile minimal --no-self-update
+          fi
+          rustc +1.89.0 --version
+          cargo +1.89.0 --version
+      - name: Build Rust extension
+        env:
+          RUSTUP_TOOLCHAIN: "1.89.0"
+        run: python -m pip install --no-deps --no-build-isolation ./scpn-mif-rs/crates/mif-ffi
+      - name: Install Verilator for cosimulation
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends verilator
+      - name: pytest (full tree; the coverage gate runs in the job above)
+        run: pytest tests/ -m "not full_chain" --no-cov

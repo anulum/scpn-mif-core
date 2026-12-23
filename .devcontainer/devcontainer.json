@@ -1,6 +1,6 @@
 {
   "name": "SCPN-MIF-CORE",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
   "postCreateCommand": "pip install -e '.[demo,dev]'",
   "customizations": {
     "vscode": {

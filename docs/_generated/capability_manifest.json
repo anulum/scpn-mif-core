@@ -1002,7 +1002,7 @@
     "license": "AGPL-3.0-or-later AND MIT AND SunPro",
     "name": "scpn-mif-core",
     "readme": "README.md",
-    "requires_python": ">=3.12,<3.13",
+    "requires_python": ">=3.13",
     "version": "0.1.1"
   },
   "project_label": "SCPN MIF Core",

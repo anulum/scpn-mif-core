@@ -29,6 +29,15 @@ Problems in the FRC solvers, the NMPC runtime or other upstream surfaces
 belong to their owning repositories; [`SECURITY.md`](SECURITY.md) lists the
 ownership split.
 
+## Supported Python versions
+
+The package follows [SPEC 0](https://scientific-python.org/specs/spec-0000/): a
+release supports every CPython version that came out in the three years before
+it. These are now 3.13, 3.14 and 3.15, and the tests run on each of them.
+
+The full chain with the sibling packages runs on 3.13, the newest version that
+`scpn-control` supports.
+
 ## Security
 
 Do not report security issues in public. Use
