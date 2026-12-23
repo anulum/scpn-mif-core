@@ -66,6 +66,17 @@ updates:
     open-pull-requests-limit: 5
     labels: ["dependencies", "go"]
 
+  # The accessibility checker of the documentation site.
+  - package-ecosystem: npm
+    directory: "/.github/web-checks"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels: ["dependencies"]
+    groups:
+      web-checks-minor-patch:
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: docker
     directory: "/"
     schedule:

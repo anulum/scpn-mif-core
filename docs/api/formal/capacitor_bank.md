@@ -13,7 +13,7 @@ used by the Python, Rust, and Julia capacitor-bank implementations.
 
 The executable stored-energy equations are represented as:
 
-```lean
+```text
 def capacitorEnergy (spec : CapacitorBankSpec) (state : CapacitorBankState) : ℝ :=
   (1 / 2 : ℝ) * spec.capacitanceF * state.voltageV ^ 2
 
@@ -26,7 +26,7 @@ def storedEnergy (spec : CapacitorBankSpec) (state : CapacitorBankState) : ℝ :
 
 The Lean proof surface discharges the sign contracts:
 
-```lean
+```text
 theorem capacitor_energy_nonnegative
     (spec : CapacitorBankSpec)
     (state : CapacitorBankState)
@@ -50,7 +50,7 @@ theorem stored_energy_nonnegative
 Recharge bookkeeping is represented with the same linear power-times-duration
 contract used by the runtime model:
 
-```lean
+```text
 theorem recharge_energy_nonnegative
     {rechargePowerW dtS : ℝ}
     (h_power : 0 ≤ rechargePowerW)

@@ -87,8 +87,13 @@ the internal external-source register under `docs/external_sources/`.
 
 ## Quantum control
 
+<!-- vale House.Spelling = NO -->
+
 - Farhi, E., Goldstone, J., Gutmann, S. (2014). *A quantum approximate
   optimization algorithm.* arXiv:1411.4028.
+
+<!-- vale House.Spelling = YES -->
+
 - Khaneja, N., et al. (2005). *Optimal control of coupled spin dynamics:
   design of NMR pulse sequences by gradient ascent algorithms.* Journal
   of Magnetic Resonance 172, 296–305.

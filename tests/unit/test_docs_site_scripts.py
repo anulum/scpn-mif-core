@@ -35,9 +35,18 @@ def _extra_javascript() -> list[str]:
     return entries
 
 
+def _remote_scripts() -> list[str]:
+    """Return the scripts that the site loads from another host."""
+    return [entry for entry in _extra_javascript() if "//" in entry]
+
+
 def test_site_scripts_are_listed() -> None:
-    """The site loads exactly the pinned MathJax script."""
-    assert _extra_javascript() == ["https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"]
+    """The site loads its own accessibility script and the pinned MathJax script."""
+    assert _extra_javascript() == [
+        "assets/javascripts/accessibility.js",
+        "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js",
+    ]
+    assert (REPO / "docs/assets/javascripts/accessibility.js").is_file()
 
 
 def test_site_scripts_avoid_forbidden_hosts() -> None:
@@ -52,7 +61,8 @@ def test_site_scripts_avoid_forbidden_hosts() -> None:
 
 def test_site_scripts_pin_exact_versions() -> None:
     """Every site script comes from an allowed CDN at an exact version."""
-    for url in _extra_javascript():
+    assert _remote_scripts()
+    for url in _remote_scripts():
         assert url.startswith(ALLOWED_SCRIPT_PREFIXES), url
         package = url.removeprefix("https://cdn.jsdelivr.net/npm/").split("/", 1)[0]
         assert re.fullmatch(r"[a-z0-9-]+@\d+\.\d+\.\d+", package), url

@@ -13,7 +13,7 @@ by the Python and Rust pulsed-shot FSM.
 
 The proof mirrors the runtime state order:
 
-```lean
+```text
 inductive ShotState where
   | idle
   | rampUp
@@ -27,7 +27,7 @@ inductive ShotState where
 
 The adjacent transition relation follows the runtime successor:
 
-```lean
+```text
 inductive AdjacentTransition : ShotState → ShotState → Prop
 
 theorem next_is_adjacent_transition
@@ -43,7 +43,7 @@ theorem adjacent_transition_is_next
 Lean proves adjacency determinism and rejects self-looping adjacent
 transitions:
 
-```lean
+```text
 theorem adjacent_transition_deterministic
     {source targetA targetB : ShotState}
     (left : AdjacentTransition source targetA)
@@ -58,7 +58,7 @@ The liveness skeleton is a minimal eight-step cycle from `idle`: every
 intermediate state is reached in order, the eighth successor returns to
 `idle`, and no earlier successor does.
 
-```lean
+```text
 theorem idle_cycle_reaches_ordered_states :
     iterateNext 0 ShotState.idle = ShotState.idle ∧
       iterateNext 1 ShotState.idle = ShotState.rampUp ∧

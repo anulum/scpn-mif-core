@@ -111,7 +111,7 @@
       "mode": "bmc",
       "depth": 16,
       "depth_interpretation": "bounded safety horizon",
-      "depth_rationale": "Multiclock bounded safety checking at depth 16 covers local reset synchronization, two-stage Gray-pointer crossings, full/empty transitions, destination stalls, and multiple source/destination clock interleavings for the four-entry proof instance.",
+      "depth_rationale": "Multiclock bounded safety checking at depth 16 covers local reset synchronisation, two-stage Gray-pointer crossings, full/empty transitions, destination stalls, and multiple source/destination clock interleavings for the four-entry proof instance.",
       "engines": [
         "smtbmc z3"
       ],
@@ -498,7 +498,7 @@
       "mode": "cover",
       "depth": 32,
       "depth_interpretation": "bounded witness horizon",
-      "depth_rationale": "Multiclock cover mode uses bounded model checking. Depth 32 spans both local reset synchronizers, a source write, pointer synchronization into the destination domain, destination presentation and acceptance, plus reachable source and destination stalls.",
+      "depth_rationale": "Multiclock cover mode uses bounded model checking. Depth 32 spans both local reset synchronisers, a source write, pointer synchronisation into the destination domain, destination presentation and acceptance, plus reachable source and destination stalls.",
       "engines": [
         "smtbmc z3"
       ],

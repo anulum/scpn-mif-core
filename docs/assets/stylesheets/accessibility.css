@@ -1,0 +1,108 @@
+/*
+SPDX-License-Identifier: AGPL-3.0-or-later
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+SCPN-MIF-CORE — documentation accessibility styles
+*/
+
+/* Contrast of the footer text against the dark footer: 8.6:1. */
+.md-copyright {
+  color: #b3b3b3;
+}
+
+/* Links in running text are underlined, so they never rely on colour alone. */
+.md-typeset a {
+  text-decoration: underline;
+}
+
+/* Long commands wrap: a scrolling block is out of reach for the keyboard. */
+.md-typeset pre > code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* On wide screens the page header above already shows the project name. The
+   repeated title would wrap for long names, where its contrast cannot be
+   checked. The menu of narrow screens keeps it. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary > .md-nav__title {
+    display: none;
+  }
+}
+
+/* Tables fit the page: long names and digests wrap instead of scrolling. */
+.md-typeset table:not([class]) {
+  display: table;
+}
+
+.md-typeset table:not([class]) :is(th, td) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset table:not([class]) :is(th, td) code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The theme fades the tabs of the other sections, which costs their contrast.
+   The open section is underlined instead. */
+.md-tabs__link {
+  opacity: 1;
+}
+
+.md-tabs__item--active .md-tabs__link {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* Long names in the menu wrap instead of being cut. */
+.md-nav__link .md-ellipsis {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* On wide screens the menu is as long as its entries and scrolls with the page.
+   A column with its own scrolling would cut an entry at its edge. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    height: auto;
+    position: static;
+  }
+
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    height: auto !important;
+    overflow: visible;
+  }
+}
+
+/* The first line of a code block ends before the copy button. */
+.md-typeset pre > code {
+  padding-right: 3rem;
+}
+
+/* Comments, operators and punctuation in code: 5.7:1 on the light ground. */
+[data-md-color-scheme="default"] {
+  --md-code-hl-comment-color: #616161;
+  --md-code-hl-generic-color: #616161;
+  --md-code-hl-operator-color: #616161;
+  --md-code-hl-punctuation-color: #616161;
+  --md-code-hl-variable-color: #616161;
+}
+
+/* Numbers, constants and links in code: at least 5.1:1 on the dark ground. */
+[data-md-color-scheme="slate"][data-md-color-primary] {
+  --md-code-hl-constant-color: #a294e6;
+  --md-code-hl-number-color: #ec8074;
+  --md-typeset-a-color: #6f9bec;
+}
+
+/* Live counts from the code host are single digits in a faded colour. The link
+   to the repository stays. */
+.md-source__facts {
+  display: none;
+}

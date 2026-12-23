@@ -31,7 +31,7 @@
       ]
     },
     "mif_aer_async_fifo_safety": {
-      "depth_rationale": "Multiclock bounded safety checking at depth 16 covers local reset synchronization, two-stage Gray-pointer crossings, full/empty transitions, destination stalls, and multiple source/destination clock interleavings for the four-entry proof instance.",
+      "depth_rationale": "Multiclock bounded safety checking at depth 16 covers local reset synchronisation, two-stage Gray-pointer crossings, full/empty transitions, destination stalls, and multiple source/destination clock interleavings for the four-entry proof instance.",
       "properties": [
         {"id": "mif.aer-async-fifo.pointer.gray-single-step", "kind": "assertion", "statement": "Each accepted source write and destination read advances its local Gray pointer by at most one bit."},
         {"id": "mif.aer-async-fifo.accounting.pointer-conservation", "kind": "assertion", "statement": "Before telemetry saturation, each local binary pointer exactly equals the low-order bits of its accepted-event counter."},
@@ -86,7 +86,7 @@
       ]
     },
     "mif_aer_async_fifo_liveness": {
-      "depth_rationale": "Multiclock cover mode uses bounded model checking. Depth 32 spans both local reset synchronizers, a source write, pointer synchronization into the destination domain, destination presentation and acceptance, plus reachable source and destination stalls.",
+      "depth_rationale": "Multiclock cover mode uses bounded model checking. Depth 32 spans both local reset synchronisers, a source write, pointer synchronisation into the destination domain, destination presentation and acceptance, plus reachable source and destination stalls.",
       "properties": [
         {"id": "mif.aer-async-fifo.witness.write", "kind": "cover", "statement": "A full-payload event can be accepted in the source clock domain."},
         {"id": "mif.aer-async-fifo.witness.read", "kind": "cover", "statement": "A synchronized full-payload event can be accepted in the destination clock domain."},

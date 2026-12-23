@@ -84,12 +84,14 @@ dev = [
     "pre-commit>=3.7",
     "build>=1.2",
     "maturin==1.16.0",
+    "towncrier==26.9.0",
 ]
 docs = [
     "mkdocs>=1.6",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.26",
     "mkdocs-include-markdown-plugin>=6.2",
+    "towncrier==26.9.0",
 ]
 formal = [
     "pysmt>=0.9",
@@ -311,6 +313,42 @@ exclude_lines = [
 ]
 show_missing = true
 skip_covered = false
+
+[tool.towncrier]
+directory = "changelog.d"
+filename = "CHANGELOG.md"
+template = "changelog.d/changes.md.j2"
+# the version line is a Markdown heading, so nothing is drawn below it
+underlines = ["", "", ""]
+start_string = "<!-- towncrier release notes start -->\n"
+title_format = "## [{version}] - {project_date}"
+issue_format = ""
+ignore = ["README.md"]
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Added"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Changed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Fixed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "removed"
+name = "Removed"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "security"
+name = "Security"
+showcontent = true
 
 [tool.mutmut]
 # Advisory mutation-testing pilot: decision-critical kinematic kernels.

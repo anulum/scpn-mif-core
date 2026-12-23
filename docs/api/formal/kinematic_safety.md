@@ -14,7 +14,7 @@ used by the MIF kinematic controller.
 
 The reusable theorem is:
 
-```lean
+```text
 theorem sampled_bound_invariant
     (sys : SampledKinematicSystem)
     (h : SampledEnvelope sys)
@@ -26,13 +26,13 @@ theorem sampled_bound_invariant
 disturbance ratios, a total budget no greater than one, and the one-step
 sampled envelope:
 
-```lean
+```text
 distanceₙ₊₁ ≤ contraction * distanceₙ + disturbanceRatio * bound
 ```
 
 The MIF-specific theorem is:
 
-```lean
+```text
 theorem mif_merge_window_invariant
     (sys : KinematicSystem)
     (h : LipschitzCoupling sys)
@@ -44,7 +44,7 @@ theorem mif_merge_window_invariant
 and `toSampledEnvelope` translates the MIF Lipschitz coupling contract into the
 generic `SampledEnvelope` template:
 
-```lean
+```text
 |Δzₙ₊₁| ≤ contraction * |Δzₙ| + disturbanceRatio * 0.002
 ```
 

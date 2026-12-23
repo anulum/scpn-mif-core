@@ -149,6 +149,9 @@ jobs:
           "$(go env GOPATH)/bin/osv-scanner" scan source
           -L requirements.txt:requirements/ci.txt
           -L requirements.txt:requirements/full-chain-ci.txt
+          -L requirements.txt:requirements/docs.txt
+          -L requirements.txt:requirements/demo.txt
+          -L .github/web-checks/package-lock.json
           -L scpn-mif-rs/Cargo.lock
           -L studio-web/pnpm-lock.yaml
       - name: Repository Semgrep policy (local rules, no network)

@@ -13,7 +13,7 @@ used by the Python, Rust, and Julia Faraday recovery implementations.
 
 The pointwise carrier remains the same executable equation:
 
-```lean
+```text
 def fluxRate (point : FaradayPoint) : ℝ :=
   π *
     (point.radiusM ^ 2 * point.magneticFieldRateTS +
@@ -25,14 +25,14 @@ def backEmf (load : RecoveryLoad) (point : FaradayPoint) : ℝ :=
 
 The signed EMF theorem is definitional:
 
-```lean
+```text
 theorem back_emf_matches_flux_rate (load : RecoveryLoad) (point : FaradayPoint) :
     backEmf load point = -load.turns * fluxRate point
 ```
 
 For a physical recovery load, recovered power is non-negative:
 
-```lean
+```text
 theorem recovered_power_nonnegative
     (load : RecoveryLoad)
     (emf : ℝ)
@@ -44,7 +44,7 @@ theorem recovered_power_nonnegative
 The waveform-level proof covers the same trapezoid-rule energy accumulation
 used by `evaluate_faraday_recovery`:
 
-```lean
+```text
 theorem trapezoid_energy_nonnegative
     {dtS powerLeftW powerRightW : ℝ}
     (h_dt : 0 ≤ dtS)

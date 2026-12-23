@@ -13,7 +13,7 @@ the Python and Rust plasmoid-merger Petri net.
 
 The proof surface mirrors the runtime places and transitions:
 
-```lean
+```text
 inductive MergerPlace where
   | approach
   | contact
@@ -34,7 +34,7 @@ One-safety is represented by `tokenAt active place`, where the active place
 has one token and every other place has zero. Lean proves both per-place and
 transition-preservation contracts:
 
-```lean
+```text
 theorem one_safe_marking (active place : MergerPlace) :
     tokenAt active place ≤ 1
 
@@ -50,7 +50,7 @@ theorem transition_preserves_one_safe_marking
 The nominal guard-satisfied liveness path reaches the terminal phase-lock
 place:
 
-```lean
+```text
 theorem nominal_campaign_reaches_phase_locked :
     iterateNominal 4 MergerPlace.approach = MergerPlace.phaseLocked
 

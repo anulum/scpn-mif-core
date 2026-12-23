@@ -1,0 +1,86 @@
+# SCPN-MIF-CORE
+
+> Deterministic phase synchronisation and hardware synthesis for high-beta pulsed magneto-inertial fusion plasmas: kinematic, lifecycle and diagnostic kernels in Python and Rust with references in further languages, and a trigger path in SystemVerilog with formally checked properties. Pre-alpha. The results are simulations and proofs of the stated models; no measurement on hardware is claimed.
+
+The rightsholder reserves text and data mining, including training and evaluation of machine learning models, under Article 4(3) of Directive (EU) 2019/790.
+
+## Home
+
+- [Home](https://anulum.github.io/scpn-mif-core/)
+
+## Guides
+
+- [Getting started](https://anulum.github.io/scpn-mif-core/guides/getting_started/)
+- [Fusion-to-Fire full chain](https://anulum.github.io/scpn-mif-core/guides/fusion_to_fire_full_chain/)
+- [Quality gates](https://anulum.github.io/scpn-mif-core/guides/quality_gates/)
+
+## Architecture
+
+- [Architecture](https://anulum.github.io/scpn-mif-core/architecture/)
+- [System architecture map](https://anulum.github.io/scpn-mif-core/architecture/system_map/)
+- [Threat model](https://anulum.github.io/scpn-mif-core/THREAT_MODEL/)
+- [Dynamic compatibility matrix](https://anulum.github.io/scpn-mif-core/generated/compatibility_matrix/)
+- [Capability snapshot](https://anulum.github.io/scpn-mif-core/_generated/capability_snapshot/)
+- [Architecture decision records](https://anulum.github.io/scpn-mif-core/adr/)
+- [0001 Repository scope and ownership](https://anulum.github.io/scpn-mif-core/adr/0001-repository-scope-and-ownership-boundaries/)
+- [0002 Multi-language acceleration and dispatch](https://anulum.github.io/scpn-mif-core/adr/0002-multi-language-acceleration-and-dispatch/)
+- [0003 Upstream-pending carriers and prescribed inputs](https://anulum.github.io/scpn-mif-core/adr/0003-upstream-pending-carriers-and-prescribed-inputs/)
+- [0004 Curated public API facade](https://anulum.github.io/scpn-mif-core/adr/0004-curated-public-api-facade/)
+- [0005 Delivered versus roadmap honesty](https://anulum.github.io/scpn-mif-core/adr/0005-delivered-versus-roadmap-honesty/)
+- [0006 Formal verification strategy](https://anulum.github.io/scpn-mif-core/adr/0006-formal-verification-strategy/)
+- [0007 Validation and benchmark integrity](https://anulum.github.io/scpn-mif-core/adr/0007-validation-and-benchmark-integrity/)
+- [0008 Combinational fast-veto lane](https://anulum.github.io/scpn-mif-core/adr/0008-combinational-fast-veto-lane/)
+- [0009 Standards-interop seams](https://anulum.github.io/scpn-mif-core/adr/0009-standards-interop-seams/)
+- [0010 Merge-window predictor boundary](https://anulum.github.io/scpn-mif-core/adr/0010-merge-window-predictor-feature-boundary/)
+- [Functional-safety readiness mapping](https://anulum.github.io/scpn-mif-core/standards/safety_readiness_mapping/)
+- [Formal property catalogue](https://anulum.github.io/scpn-mif-core/reference/formal_property_catalogue/)
+- [Belova FRC-merge reproduction](https://anulum.github.io/scpn-mif-core/validation/belova_merge_reproduction/)
+- [Analytic LIF reference](https://anulum.github.io/scpn-mif-core/validation/lif_analytic_reference/)
+- [Polyglot benchmark dashboard](https://anulum.github.io/scpn-mif-core/validation/benchmark_dashboard/)
+- [FAIR validation bundle](https://anulum.github.io/scpn-mif-core/validation/fair_validation_bundle/)
+
+## API
+
+- [API reference](https://anulum.github.io/scpn-mif-core/api/)
+- [Merge-trigger orchestrator](https://anulum.github.io/scpn-mif-core/api/merge_trigger/)
+- [Fusion-to-Fire full chain](https://anulum.github.io/scpn-mif-core/api/full_chain/)
+- [Ecosystem compatibility](https://anulum.github.io/scpn-mif-core/api/ecosystem/)
+- [STUDIO evidence emitter](https://anulum.github.io/scpn-mif-core/api/evidence/)
+- [STUDIO capability manifest](https://anulum.github.io/scpn-mif-core/api/studio_manifest/)
+- [STUDIO vertical (optional)](https://anulum.github.io/scpn-mif-core/api/studio_vertical/)
+- [Doppler-Kuramoto](https://anulum.github.io/scpn-mif-core/api/kinematic/doppler_kuramoto/)
+- [Moving-frame UPDE](https://anulum.github.io/scpn-mif-core/api/kinematic/moving_frame_upde/)
+- [Merge-window monitor](https://anulum.github.io/scpn-mif-core/api/kinematic/merge_window/)
+- [Streaming merge trigger](https://anulum.github.io/scpn-mif-core/api/kinematic/streaming_trigger/)
+- [Probabilistic trigger propagation](https://anulum.github.io/scpn-mif-core/api/kinematic/trigger_probability/)
+- [Fire-time selection](https://anulum.github.io/scpn-mif-core/api/kinematic/fire_time/)
+- [Merge-window feature boundary](https://anulum.github.io/scpn-mif-core/api/kinematic/merge_window_features/)
+- [Merge-window predictor](https://anulum.github.io/scpn-mif-core/api/kinematic/merge_window_predictor/)
+- [Safety certificate](https://anulum.github.io/scpn-mif-core/api/kinematic/safety_certificate/)
+- [Pulsed-shot FSM](https://anulum.github.io/scpn-mif-core/api/lifecycle/pulsed_shot_fsm/)
+- [Capacitor bank](https://anulum.github.io/scpn-mif-core/api/lifecycle/capacitor_bank/)
+- [Plasmoid-merger Petri net](https://anulum.github.io/scpn-mif-core/api/lifecycle/plasmoid_merger_petri_net/)
+- [FUSION FRC contract adapter](https://anulum.github.io/scpn-mif-core/api/physics/fusion_frc_contract/)
+- [FUSION merge-window replay](https://anulum.github.io/scpn-mif-core/api/physics/fusion_merge_window_replay/)
+- [Faraday recovery](https://anulum.github.io/scpn-mif-core/api/physics/faraday_recovery/)
+- [Spike-buffer decoder](https://anulum.github.io/scpn-mif-core/api/aer/spike_buffer/)
+- [Ordered event integrity](https://anulum.github.io/scpn-mif-core/api/aer/event_integrity/)
+- [Normalisation](https://anulum.github.io/scpn-mif-core/api/diagnostics/normalisation/)
+- [Stress injection](https://anulum.github.io/scpn-mif-core/api/diagnostics/stress_inject/)
+- [Bus mock](https://anulum.github.io/scpn-mif-core/api/daq/bus_mock/)
+- [Pulsed-shot lifecycle](https://anulum.github.io/scpn-mif-core/api/formal/pulsed_shot/)
+- [Capacitor-bank energy](https://anulum.github.io/scpn-mif-core/api/formal/capacitor_bank/)
+- [Faraday recovery energy](https://anulum.github.io/scpn-mif-core/api/formal/faraday_recovery/)
+- [Kinematic safety](https://anulum.github.io/scpn-mif-core/api/formal/kinematic_safety/)
+- [Plasmoid-merger Petri net](https://anulum.github.io/scpn-mif-core/api/formal/plasmoid_merger_petri_net/)
+- [ADC-to-spike quantiser](https://anulum.github.io/scpn-mif-core/api/fpga/adc_to_spike_quantiser/)
+- [Ordered AER producer and CDC ingress](https://anulum.github.io/scpn-mif-core/api/fpga/aer_event_ingress/)
+- [Trigger timing evidence package](https://anulum.github.io/scpn-mif-core/api/fpga/timing_evidence_package/)
+- [Trigger I/O (White-Rabbit + EPICS)](https://anulum.github.io/scpn-mif-core/api/interop/trigger_io/)
+- [ITER IMAS mapping](https://anulum.github.io/scpn-mif-core/api/interop/imas_mapping/)
+
+## Papers
+
+- [Overview](https://anulum.github.io/scpn-mif-core/papers/)
+- [DYSCO latent dynamics study](https://anulum.github.io/scpn-mif-core/papers/dysco/)
+- [US12567738B1 source note](https://anulum.github.io/scpn-mif-core/papers/us12567738b1/)

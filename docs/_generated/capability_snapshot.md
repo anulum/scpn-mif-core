@@ -16,7 +16,7 @@
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 66 |
 | Optional extras | 7 |
-| Python test files | 142 |
+| Python test files | 143 |
 | Public documentation pages | 66 |
 | GitHub Actions workflows | 26 |
 

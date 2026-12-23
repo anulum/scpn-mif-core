@@ -35,7 +35,7 @@ Named properties:
 - Depth: `16` (bounded safety horizon)
 - Task: `hdl/formal/safety/mif_aer_async_fifo_safety.sby`
 
-Depth rationale: Multiclock bounded safety checking at depth 16 covers local reset synchronization, two-stage Gray-pointer crossings, full/empty transitions, destination stalls, and multiple source/destination clock interleavings for the four-entry proof instance.
+Depth rationale: Multiclock bounded safety checking at depth 16 covers local reset synchronisation, two-stage Gray-pointer crossings, full/empty transitions, destination stalls, and multiple source/destination clock interleavings for the four-entry proof instance.
 
 Named properties:
 
@@ -142,7 +142,7 @@ Named properties:
 - Depth: `32` (bounded witness horizon)
 - Task: `hdl/formal/liveness/mif_aer_async_fifo_liveness.sby`
 
-Depth rationale: Multiclock cover mode uses bounded model checking. Depth 32 spans both local reset synchronizers, a source write, pointer synchronization into the destination domain, destination presentation and acceptance, plus reachable source and destination stalls.
+Depth rationale: Multiclock cover mode uses bounded model checking. Depth 32 spans both local reset synchronisers, a source write, pointer synchronisation into the destination domain, destination presentation and acceptance, plus reachable source and destination stalls.
 
 Named properties:
 

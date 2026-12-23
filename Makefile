@@ -6,7 +6,7 @@
 # Project: SCPN-MIF-CORE — common task entry points
 .PHONY: help install install-dev test test-rust test-julia test-lean test-go test-all \
         lint fmt mypy bandit sast preflight preflight-fast \
-        docs docs-build bench bench-rust benchmark-dashboard benchmark-dashboard-check \
+        docs docs-build accessibility changelog bench bench-rust benchmark-dashboard benchmark-dashboard-check \
         fair-validation-bundle fair-validation-bundle-check bridge build \
         formal synth-zu3eg synth-zu9eg cosim contract verify-floors \
         install-hooks demo clean
@@ -37,6 +37,8 @@ help:
 	@echo ""
 	@echo "  docs            serve documentation site locally"
 	@echo "  docs-build      build documentation site (strict)"
+	@echo "  accessibility   check every built page against WCAG 2.2 AA (needs Node and Chrome)"
+	@echo "  changelog       show the release notes that the change fragments give"
 	@echo ""
 	@echo "  bench           run Python benchmarks"
 	@echo "  bench-rust      run Rust criterion benchmarks"
@@ -136,6 +138,27 @@ docs:
 
 docs-build:
 	mkdocs build --strict
+
+# Every built page against WCAG 2.2 AA with axe, served over HTTP as a reader gets it.
+WEB := build/web-checks
+CHROME ?= $(shell command -v google-chrome chromium 2>/dev/null | head -n 1)
+PORT ?= 8137
+
+accessibility: docs-build
+	mkdir -p $(WEB)/pages
+	ln -sfn $(CURDIR)/site $(WEB)/pages/scpn-mif-core
+	cp .github/web-checks/*.json $(WEB)/
+	PUPPETEER_SKIP_DOWNLOAD=1 npm ci --ignore-scripts --no-audit --no-fund --prefix $(WEB)
+	set -eu; \
+	python -m http.server $(PORT) --bind 127.0.0.1 --directory $(WEB)/pages >/dev/null 2>&1 & \
+	server=$$!; trap 'kill $$server' EXIT; \
+	curl --fail --silent --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:$(PORT)/scpn-mif-core/index.html; \
+	for page in $$(cd site && find . -name '*.html' | sort); do \
+	  PUPPETEER_EXECUTABLE_PATH="$(CHROME)" $(WEB)/node_modules/.bin/pa11y --config $(WEB)/pa11y.json "http://127.0.0.1:$(PORT)/scpn-mif-core/$${page#./}" || exit 1; \
+	done
+
+changelog:
+	towncrier build --draft --version check
 
 # ── Benchmarks ─────────────────────────────────────────────────────────
 bench:

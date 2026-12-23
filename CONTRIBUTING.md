@@ -76,6 +76,9 @@ python tools/preflight.py --formal   # required before release: SymbiYosys + Lea
 
 Do not skip the hooks with `--no-verify`.
 
+A change that a reader can notice adds a fragment in
+[`changelog.d/`](changelog.d/README.md); `make changelog` shows the result.
+
 ## Requirements for a change
 
 1. A new file starts with the seven-line SPDX header of its neighbours.

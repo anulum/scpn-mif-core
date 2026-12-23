@@ -104,6 +104,6 @@ identical. The manifest binds every other output artifact by SHA-256.
 - deterministic local replay with exact repository provenance.
 
 It does **not** establish temporal membrane integration, leak, refractory
-behavior, generated neuron RTL, hardware-in-the-loop operation, post-route FPGA
+behaviour, generated neuron RTL, hardware-in-the-loop operation, post-route FPGA
 timing, facility readiness, or a sub-50 ns physical trigger. Those remain
 separate model or hardware-gated claims.

@@ -23,6 +23,7 @@ CONTEXT_ALLOWLIST = (
     "NOTICE.md",
     "COPYRIGHT",
     "Makefile",
+    "requirements/",
     "src/",
     "examples/",
     "campaigns/",
@@ -45,8 +46,9 @@ def test_demo_runs_as_an_unprivileged_user() -> None:
     """The demo switches to the unprivileged user before running make demo."""
     instructions = _instructions()
     users = [line for line in instructions if line.startswith("USER ")]
-    assert users == ["USER mif"]
-    assert instructions.index("USER mif") > max(
+    assert users == ["USER 10001"]
+    assert any("useradd" in line and "--uid 10001" in line for line in instructions)
+    assert instructions.index("USER 10001") > max(
         index for index, line in enumerate(instructions) if line.startswith("RUN ")
     )
     assert instructions[-1] == 'CMD ["make", "demo"]'

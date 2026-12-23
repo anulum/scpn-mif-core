@@ -21,7 +21,9 @@ Gate names refer to these checks: ``ruff``, ``mypy`` (strict cohort in
 the Python reference), ``symbiyosys`` and ``lean`` (Formal workflow),
 ``formal-manifest``, ``synthesis``, ``verilator-cosim``, ``studio`` (vitest
 with coverage, tsc, eslint, prettier in Studio Product), ``mkdocs-strict``,
-``typos``, ``reuse``, ``actionlint`` and ``workflow-audit``, ``npm-audit``
+``typos``, ``vale`` (prose), ``accessibility`` (WCAG 2.2 AA of every built page),
+``documentation-site`` (navigation, reader index, change fragments), ``hadolint``,
+``reuse``, ``actionlint`` and ``workflow-audit``, ``npm-audit``
 (Security Audit), ``large-files`` (pre-commit), ``benchmark-nightly``,
 ``capability-manifest``, ``compatibility-matrix``, ``benchmark-dashboard``,
 ``paper`` (Paper workflow), ``dependency-locks`` (hash-locked installs and
@@ -178,8 +180,21 @@ SURFACES: tuple[Surface, ...] = (
             "mkdocs.yml",
             "docs/assets/*.png",
             "docs/assets/*.xmp",
+            "docs/assets/javascripts/*.js",
+            "docs/assets/stylesheets/*.css",
+            "docs/llms.txt",
         ),
-        ("mkdocs-strict", "typos", "reuse"),
+        ("mkdocs-strict", "accessibility", "typos", "vale", "reuse"),
+    ),
+    Surface(
+        "web-checks",
+        (".github/web-checks/*.json", ".github/web-checks/*.json.license"),
+        ("accessibility", "documentation-site", "reuse"),
+    ),
+    Surface(
+        "change-fragments",
+        ("changelog.d/*.md", "changelog.d/changes.md.j2"),
+        ("documentation-site", "markdownlint", "vale", "reuse"),
     ),
     Surface(
         "generated-documentation",
@@ -251,13 +266,20 @@ SURFACES: tuple[Surface, ...] = (
     ),
     Surface(
         "lint-and-scan-config",
-        (".semgrep.yml", ".yamllint.yaml", ".markdownlint-cli2.yaml", "taplo.toml"),
-        ("ci-hardening", "yamllint", "markdownlint", "taplo", "reuse"),
+        (
+            ".semgrep.yml",
+            ".yamllint.yaml",
+            ".markdownlint-cli2.yaml",
+            "taplo.toml",
+            ".vale.ini",
+            ".vale/styles/House/*.yml",
+        ),
+        ("ci-hardening", "yamllint", "markdownlint", "taplo", "vale", "reuse"),
     ),
     Surface(
         "demo-container",
         ("Dockerfile", ".dockerignore"),
-        ("demo-container",),
+        ("demo-container", "hadolint"),
     ),
     Surface(
         "legal",

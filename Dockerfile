@@ -21,7 +21,7 @@
 FROM python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends make \
+    && apt-get install -y --no-install-recommends make=4.4.1-2 \
     && rm -rf /var/lib/apt/lists/*
 
 # The demo needs no privilege: it runs as an unprivileged user that owns only
@@ -30,7 +30,8 @@ RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin mif
 WORKDIR /app
 COPY --chown=mif:mif . .
 
-RUN pip install --no-cache-dir ".[demo]"
+RUN pip install --no-cache-dir --require-hashes -r requirements/demo.txt \
+    && pip install --no-cache-dir --no-deps .
 
-USER mif
+USER 10001
 CMD ["make", "demo"]

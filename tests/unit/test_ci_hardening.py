@@ -32,6 +32,9 @@ SEMGREP_IMAGE = re.compile(r"docker\.io/semgrep/semgrep:[0-9.]+@sha256:[0-9a-f]{
 LOCKS = (
     "requirements.txt:requirements/ci.txt",
     "requirements.txt:requirements/full-chain-ci.txt",
+    "requirements.txt:requirements/docs.txt",
+    "requirements.txt:requirements/demo.txt",
+    ".github/web-checks/package-lock.json",
     "scpn-mif-rs/Cargo.lock",
     "studio-web/pnpm-lock.yaml",
 )
