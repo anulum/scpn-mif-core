@@ -35,8 +35,8 @@ code review, CI health, and release management.
 - Minor releases (`0.X.0`) ship batched module groups per the development plan.
 - Patch releases (`0.X.Y`) ship security fixes, documentation, or regression
   fixes within a minor line.
-- The compatibility matrix (`docs/internal/compatibility_matrix.md`) is
-  updated for every release with the pinned sibling-repository versions.
+- The compatibility matrix (`docs/generated/compatibility_matrix.md`) is
+  regenerated for every release from the sibling repositories.
 
 ## Code of Conduct
 

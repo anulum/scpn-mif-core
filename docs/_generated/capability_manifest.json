@@ -653,12 +653,12 @@
     "julia_reference_modules": 10,
     "lean_proof_modules": 8,
     "optional_extras": 7,
-    "public_api_exports": 230,
+    "public_api_exports": 231,
     "public_documentation_pages": 66,
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
-    "test_files": 141
+    "test_files": 142
   },
   "documentation": {
     "public_pages": [
@@ -974,6 +974,7 @@
     "recovered_power",
     "render_compatibility_matrix",
     "select_fire_time",
+    "sibling_checkout",
     "tae_descriptor_profile",
     "trigger_probabilities_from_trace",
     "validate_merge_window_features",
@@ -1131,10 +1132,10 @@
       "tests/unit/studio/test_studio_vertical.py",
       "tests/unit/test_capability_manifest.py",
       "tests/unit/test_check_readme_version_mentions.py",
-      "tests/unit/test_check_samsung_workspace.py",
       "tests/unit/test_check_secrets.py",
       "tests/unit/test_check_sync_tags.py",
       "tests/unit/test_check_wheel_contents.py",
+      "tests/unit/test_check_workspace.py",
       "tests/unit/test_ci_hardening.py",
       "tests/unit/test_ci_workflow_modularity.py",
       "tests/unit/test_claim_ledger_review.py",
@@ -1162,6 +1163,7 @@
       "tests/unit/test_paper_package.py",
       "tests/unit/test_public_api_facade.py",
       "tests/unit/test_public_interactive_surfaces.py",
+      "tests/unit/test_public_paths.py",
       "tests/unit/test_pypi_downloads.py",
       "tests/unit/test_quality_gate_contract.py",
       "tests/unit/test_readme_badges.py",

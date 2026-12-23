@@ -25,7 +25,7 @@ from typing import Any, Final, Literal, cast
 
 import numpy as np
 
-from scpn_mif_core.ecosystem import default_code_root
+from scpn_mif_core.ecosystem import default_code_root, sibling_checkout
 from scpn_mif_core.kinematic import KinematicSafetySpec, MergeWindowSpec, MovingFrameUPDESpec
 from scpn_mif_core.lifecycle import CapacitorBankSpec, PulseSpec
 from scpn_mif_core.merge_trigger import (
@@ -648,9 +648,9 @@ def run_full_chain_demo(
     mif_checkout = conventional_mif_checkout if conventional_mif_checkout.is_dir() else mif_repo
     repositories = {
         "scpn-mif-core": mif_checkout,
-        "scpn-control": selected_code_root / "SCPN-CONTROL",
-        "scpn-fusion-core": selected_code_root / "SCPN-FUSION-CORE",
-        "sc-neurocore": selected_code_root / "SC-NEUROCORE",
+        "scpn-control": sibling_checkout(selected_code_root, "SCPN-CONTROL"),
+        "scpn-fusion-core": sibling_checkout(selected_code_root, "SCPN-FUSION-CORE"),
+        "sc-neurocore": sibling_checkout(selected_code_root, "SC-NEUROCORE"),
     }
     mif_source_checkout = str(repositories["scpn-mif-core"])
     if mif_source_checkout not in sys.path:

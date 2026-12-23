@@ -6,7 +6,7 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:7e87e54ec0553a42e71a495c5e362e515a8fd866bbf1ef686ca6c8c7dadac8f9",
+      "sha256": "sha256:f97b30fd18ecd010ded61e70d36304cde8ece4181a51853e2ab277ce4be8144c",
       "size_bytes": 26776
     },
     {
@@ -41,8 +41,8 @@
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "pyproject.toml",
-      "sha256": "sha256:58d90002e45fa7ed606babdf7a39aa97e052eff190fdc85ed2a48fce90b11c16",
-      "size_bytes": 12318
+      "sha256": "sha256:e641bbb90fb10b8479f29b9c8ccc4d4aec8fbbabcc079990340119756ec32c10",
+      "size_bytes": 12251
     },
     {
       "kind": "supporting-artifact",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:bcd218810f94ae9d2bd88edaba54605d3007081e899218ecd997385e9c6ac83e",
-      "size_bytes": 41427
+      "sha256": "sha256:b329dc6199666f70b30ac72b460a6921ed60d880eab43805171a900619492354",
+      "size_bytes": 41484
     },
     {
       "kind": "generated-dashboard",

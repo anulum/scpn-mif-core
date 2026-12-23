@@ -23,7 +23,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 TRACE_ROWS = 512
 SEPARATION = [0.0018 * (0.75**idx) for idx in range(TRACE_ROWS)]
 

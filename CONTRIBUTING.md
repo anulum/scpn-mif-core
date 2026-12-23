@@ -13,16 +13,12 @@ pip install -e ".[dev]"
 pre-commit install
 ```
 
-Repository-locality requirement: this checkout is expected to live under the
-Samsung GOTM working tree at
-`/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-REACTOR-SYSTEMS/repositories/SCPN-MIF-CORE`,
-on the ext4 `/media/anulum/GOTM` mount. The local guard
-(`python tools/check_samsung_workspace.py`) runs as part of the
-pre-commit/preflight pipeline to prevent old-mirror, home-directory, symlinked
-workspace, incomplete `.venv`, or Windows-layout `.venv` states. Dependency-tree
-roots such as `.venv`, `scpn-mif-rs/target`, and `studio-web/node_modules` must
-be real directories on the GOTM disk; package-manager internals such as pnpm
-links inside a real `node_modules` directory are allowed.
+The commit hook runs `python tools/check_workspace.py`. It passes unless you
+write a location policy for your own machine: an untracked `.workspace.toml` in
+the repository root, with the allowed place of the tree, its mount and its file
+system. The module's docstring describes the format. With a policy the check also
+requires `.venv`, `scpn-mif-rs/target` and `studio-web/node_modules` to be real
+directories; links that a package manager makes inside them are allowed.
 
 Rust tool-chain (stable, edition 2024) is required for the PyO3 crates:
 
@@ -78,38 +74,29 @@ python tools/preflight.py --no-rust  # skip cargo gates
 python tools/preflight.py --formal   # required before release: SymbiYosys + Lean
 ```
 
-Do not bypass `--no-verify` unless you have a tracked issue link in the commit
-message; the commit gate enforces this.
+Do not skip the hooks with `--no-verify`.
 
-## Repository commit gate (Tier 0)
+## Requirements for a change
 
-Every commit must satisfy the repository commit gate. The critical items:
-
-1. SPDX 7-line header on every new file.
-2. Exactly one authorship line in the commit message:
+1. A new file starts with the seven-line SPDX header of its neighbours.
+2. The commit message has exactly one authorship line:
    `Authored by Anulum Fortis & Arcane Sapience (protoscience@anulum.li)`.
-3. British English throughout (`synthesisable`, `quantised`, `colour`, `behaviour`).
-4. No fabricated benchmark numbers, SHA-256 digests, CVE IDs, or version pins
-   without source-verified evidence and a `Verified:` trailer where applicable.
-5. No simplified mathematical models — every kernel matches its cited
-   publication exactly.
-6. No internal quality labels (`elite`, `superior`, `strong`, `flagship`,
-   `etalon`) in source, docs, or commit messages.
-7. New code is wired into the pipeline, exercised by multi-angle tests,
-   measured by benchmarks, and carries the Rust acceleration path where
-   applicable.
-8. Coverage at or above 95 per cent (target 100 per cent); no `# noqa`, no
-   `# type: ignore`, no `pragma: no cover`, no `@pytest.mark.skip` without a
-   tracked issue link.
-9. No credentials in the diff.
-10. Modules split by responsibility, not by line count. A 500-line
-    single-responsibility module is fine; a 150-line module mixing two
-    responsibilities is not.
-11. Scoped checks run locally (ruff, mypy, focused pytest, bandit). Full
-    preflight runs on push or in CI.
-12. `agentic-shared/FREEZE` not present.
-13. No destruction of session logs or CI workflow runs.
-14. Staged files listed explicitly; no `git add -A` or `git add .`.
+3. Prose and identifiers use British English (`synthesisable`, `quantised`,
+   `colour`, `behaviour`).
+4. A benchmark number, digest, CVE identifier or version pin comes from a source
+   that the change names.
+5. A kernel implements the equations of the publication it cites, without a
+   simplified replacement.
+6. Text describes what the code does and carries no promotional grade.
+7. New code is used by the pipeline, tested from several angles, measured by a
+   benchmark and given the Rust path where the kernel admits one.
+8. Coverage stays at 100 per cent. A new suppression (`# noqa`, `# type: ignore`,
+   `pragma: no cover`, `@pytest.mark.skip`) needs a linked issue.
+9. No credentials.
+10. A module has one responsibility; its length is not a criterion.
+11. The checks of the changed files pass locally: ruff, mypy, bandit and the
+    tests that use them. The full set runs in CI.
+12. Files are staged by name, not with `git add -A` or `git add .`.
 
 ## Multi-language acceleration chain
 
@@ -126,10 +113,8 @@ after the benchmark harness runs. One commit per back-end; no omnibus commits.
 
 ## Cross-repository sync
 
-The bidirectional sync protocol lives in
-`docs/internal/bidirectional_sync_protocol.md` (internal). Every module that
-mirrors or upstreams a sibling-repository surface carries an explicit
-ownership tag in its source header:
+Every module that mirrors or upstreams a sibling-repository surface carries an
+explicit ownership tag in its source header:
 
 ```python
 # OWNED-BY: scpn-phase-orchestrator

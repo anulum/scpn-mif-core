@@ -23,7 +23,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 EVENTS = tuple((idx % 16, idx * 10, 1 if idx % 5 else -1) for idx in range(256))
 JULIA_EVENTS = "[AERSpikeEvent(idx % 16, idx * 10, idx % 5 == 0 ? -1 : 1) for idx in 0:255]"
 
@@ -167,7 +167,7 @@ def test_bench_julia_cli_decode_rate(benchmark) -> None:
 
 # --- Mojo compiled-CLI rate-decode surface (parity-tested in tests/unit/aer) ---
 
-MOJO_BIN = shutil.which("mojo") or "/home/anulum/.pixi/bin/mojo"
+MOJO_BIN = shutil.which("mojo") or str(Path.home() / ".pixi" / "bin" / "mojo")
 MOJO_SOURCE = REPO_ROOT / "mojo" / "aer_decode_rate.mojo"
 
 

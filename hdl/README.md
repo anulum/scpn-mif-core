@@ -148,5 +148,5 @@ two traces are bit-true.
 - AMD Xilinx UG579 (UltraScale architecture DSP58).
 - IEEE 1800-2017 SystemVerilog standard.
 
-Implementation is gated by SCPN-MIF-CORE CEO question Q4 (FPGA SKU choice)
-and Q7 (formal property split). See `docs/internal/open_questions_for_ceo.md`.
+Implementation waits for two decisions: the FPGA part and the split of the formal
+properties.

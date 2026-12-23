@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # Branding assets
 
-The three canonical branding assets per `agentic-shared/SHARED_CONTEXT.md`
-§Branding are mirrored here at first release:
+The three branding assets are mirrored here at first release:
 
 | File | Purpose |
 | --- | --- |

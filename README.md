@@ -473,7 +473,7 @@ and the hardware trigger chain are still gated (see the items above).
 | Surface | Current inventory |
 | --- | ---: |
 | Package version | 0.1.1 |
-| Public API exports | 230 |
+| Public API exports | 231 |
 | Python capability source modules | 28 |
 | Python capability classes | 116 |
 | Rust workspace crates | 10 |
@@ -483,7 +483,7 @@ and the hardware trigger chain are still gated (see the items above).
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 66 |
 | Optional extras | 7 |
-| Python test files | 141 |
+| Python test files | 142 |
 | Public documentation pages | 66 |
 | GitHub Actions workflows | 26 |
 

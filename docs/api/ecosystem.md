@@ -19,6 +19,8 @@ is a thin wrapper over it.
 - `generate_ecosystem_report(...)` — inspect each sibling under the code root and
   return an `EcosystemReport` (per-sibling `SiblingReport`s, each with the
   prescribed-surface `SurfaceReport`s and the detected version).
+- `sibling_checkout(code_root, directory)` — where one sibling lies: side by side
+  in the code root, or in a group as `<group>/repositories/<directory>`.
 - `render_compatibility_matrix(report)` — a human-readable matrix.
 - `compatibility_report_json(report)` — the machine-readable form.
 
@@ -36,7 +38,8 @@ without being collapsed into one ambiguous deferred label.
 
 Sibling inspection is read-only and import-isolated: a missing or unimportable
 sibling is reported as such, never fabricated. The report reflects whatever is
-actually present on the checkout, so it stays honest across environments.
+actually present on the checkout. Both written forms give repository paths
+relative to the code root and name no directory of the inspecting machine.
 
 ## Python API
 

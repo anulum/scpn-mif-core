@@ -32,7 +32,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 N_SAMPLES = 4096
 
 TIME_S = np.linspace(0.0, 8e-6, N_SAMPLES)
@@ -155,7 +155,7 @@ def test_bench_julia_cli_waveform_batch_4096(benchmark) -> None:
 
 # --- Mojo compiled-CLI recovery-waveform surface (parity-tested in tests/unit/physics) ---
 
-MOJO_BIN = shutil.which("mojo") or "/home/anulum/.pixi/bin/mojo"
+MOJO_BIN = shutil.which("mojo") or str(Path.home() / ".pixi" / "bin" / "mojo")
 MOJO_SOURCE = REPO_ROOT / "mojo" / "faraday_recovery.mojo"
 
 

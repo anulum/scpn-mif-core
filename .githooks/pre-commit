@@ -3,8 +3,8 @@
 # SCPN-MIF-CORE — pre-commit hook for fast local quality checks.
 set -euo pipefail
 
-# Workspace-location guard (Samsung GOTM ext4 + local dependency trees).
-python tools/check_samsung_workspace.py
+# Location of the working tree, where its owner has set a policy for it.
+python tools/check_workspace.py
 
 # Sync-state tag linter (~ <1s).
 python tools/check_sync_tags.py --root .

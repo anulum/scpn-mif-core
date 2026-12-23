@@ -29,7 +29,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 
 OMEGA = [-4.0e6, 4.0e6, 0.2e6]
 COUPLING = [
@@ -246,7 +246,7 @@ def test_bench_julia_cli_affine_trace_1000(benchmark) -> None:
 
 # --- Mojo compiled-CLI derivative surface (parity-tested in tests/unit/kinematic) ---
 
-MOJO_BIN = shutil.which("mojo") or "/home/anulum/.pixi/bin/mojo"
+MOJO_BIN = shutil.which("mojo") or str(Path.home() / ".pixi" / "bin" / "mojo")
 MOJO_SOURCE = REPO_ROOT / "mojo" / "doppler_kuramoto.mojo"
 
 

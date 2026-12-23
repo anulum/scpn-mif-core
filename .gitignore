@@ -143,3 +143,4 @@ mutants.out.old/
 node_modules/
 
 docs/internal/**
+.workspace.toml

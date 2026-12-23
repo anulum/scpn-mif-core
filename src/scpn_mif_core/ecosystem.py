@@ -71,7 +71,11 @@ class SurfaceReport:
 
 @dataclass(frozen=True)
 class SiblingReport:
-    """Dynamic compatibility row for one sibling repository."""
+    """Dynamic compatibility row for one sibling repository.
+
+    ``repo_path`` is relative to the code root, so a published report names no
+    directory of the machine that made it.
+    """
 
     key: str
     package: str
@@ -140,7 +144,11 @@ class SiblingReport:
 
 @dataclass(frozen=True)
 class EcosystemReport:
-    """Aggregate dynamic compatibility report for MIF ecosystem consumers."""
+    """Aggregate dynamic compatibility report for MIF ecosystem consumers.
+
+    ``code_root`` is the directory that was inspected. It is for the caller only:
+    neither the JSON nor the Markdown form contains it.
+    """
 
     generated_at_utc: str
     code_root: str
@@ -161,7 +169,6 @@ class EcosystemReport:
         """Return a JSON-serialisable representation."""
         return {
             "generated_at_utc": self.generated_at_utc,
-            "code_root": self.code_root,
             "siblings": [row.to_dict() for row in self.siblings],
         }
 
@@ -300,16 +307,65 @@ SIBLINGS: tuple[SiblingSpec, ...] = (
 )
 
 
-def default_code_root() -> Path:
-    """Return the sibling repository root used by the live compatibility scan."""
-    env_root = os.environ.get("SCPN_MIF_ECOSYSTEM_ROOT") or os.environ.get("GOTM_CODE_ROOT")
-    if env_root:
-        return Path(env_root).expanduser().resolve()
-    repository_root = Path(__file__).resolve().parents[2]
-    for candidate in repository_root.parents:
-        if candidate.name == "03_CODE":
-            return candidate
-    return repository_root.parent
+def default_code_root(checkout: Path | None = None) -> Path:
+    """Return the directory below which the sibling repositories lie.
+
+    Parameters
+    ----------
+    checkout
+        Working tree whose siblings are wanted. Without it the environment
+        variables ``SCPN_MIF_ECOSYSTEM_ROOT`` and ``GOTM_CODE_ROOT`` are read
+        first, then the tree that holds this module is taken.
+
+    Returns
+    -------
+    Path
+        The parent of the working tree, or the parent of its group when the tree
+        lies in ``<group>/repositories/``. See :func:`sibling_checkout`.
+    """
+    if checkout is None:
+        env_root = os.environ.get("SCPN_MIF_ECOSYSTEM_ROOT") or os.environ.get("GOTM_CODE_ROOT")
+        if env_root:
+            return Path(env_root).expanduser().resolve()
+        checkout = Path(__file__).resolve().parents[2]
+    place = checkout.resolve().parent
+    return place.parent.parent if place.name == "repositories" else place
+
+
+def sibling_checkout(code_root: Path, directory: str) -> Path:
+    """Return where one sibling repository is checked out below the code root.
+
+    Siblings lie side by side in the code root, or in groups as
+    ``<group>/repositories/<directory>``. A directory with a ``pyproject.toml``
+    goes before one without it, so that a leftover of a moved repository does not
+    hide the repository. Then the side-by-side place wins. It is also the answer
+    when there is no checkout, so that callers report it as absent.
+
+    Parameters
+    ----------
+    code_root
+        Directory below which the repositories lie, see :func:`default_code_root`.
+    directory
+        Directory name of the repository.
+
+    Returns
+    -------
+    Path
+        The working tree of the repository; it exists only if there is a checkout.
+
+    Raises
+    ------
+    ValueError
+        If more than one group holds a checkout of that name.
+    """
+    beside = code_root / directory
+    places = [path for path in (beside, *sorted(code_root.glob(f"*/repositories/{directory}"))) if path.is_dir()]
+    places = [path for path in places if (path / "pyproject.toml").is_file()] or places
+    if not places or beside in places:
+        return beside
+    if len(places) > 1:
+        raise ValueError(f"{directory} is checked out in {len(places)} groups; name one with an explicit code root")
+    return places[0]
 
 
 def generate_ecosystem_report(
@@ -348,7 +404,7 @@ def render_compatibility_matrix(report: EcosystemReport) -> str:
         "that MIF consumes. Static equality pins are not the compatibility authority.",
         "",
         f"- Generated UTC: `{report.generated_at_utc}`",
-        f"- Code root: `{report.code_root}`",
+        "- Repository paths are relative to the inspected code root.",
         "- Regenerate: `python tools/generate_compatibility_matrix.py`",
         "",
         "| Sibling | Source | Runtime | Symbols present | Integration gated | Evidence blocked | Lane |",
@@ -402,13 +458,14 @@ def compatibility_report_json(report: EcosystemReport) -> str:
 
 
 def _inspect_sibling(root: Path, spec: SiblingSpec) -> SiblingReport:
-    repo_path = root / spec.repo_dir
+    repo_path = sibling_checkout(root, spec.repo_dir)
+    relative_path = repo_path.relative_to(root).as_posix()
     if not repo_path.exists():
         return SiblingReport(
             key=spec.key,
             package=spec.package,
             module=spec.module,
-            repo_path=str(repo_path),
+            repo_path=relative_path,
             role=spec.role,
             lane=spec.lane,
             current_gate=spec.current_gate,
@@ -430,7 +487,7 @@ def _inspect_sibling(root: Path, spec: SiblingSpec) -> SiblingReport:
         key=spec.key,
         package=spec.package,
         module=spec.module,
-        repo_path=str(repo_path),
+        repo_path=relative_path,
         role=spec.role,
         lane=spec.lane,
         current_gate=spec.current_gate,
@@ -633,7 +690,7 @@ def _run_python(repo_path: Path, script: str, extra_paths: Sequence[str] = ()) -
     env["PYTHONPATH"] = os.pathsep.join(paths)
     args = [sys.executable, "-c", script]
     try:
-        return subprocess.run(  # noqa: S603  # nosec B603  # fixed interpreter + script, shell=False
+        process = subprocess.run(  # noqa: S603  # nosec B603  # fixed interpreter + script, shell=False
             args,
             cwd=repo_path,
             env=env,
@@ -649,6 +706,22 @@ def _run_python(repo_path: Path, script: str, extra_paths: Sequence[str] = ()) -
             stdout="",
             stderr="isolated sibling inspection timed out after 30 seconds",
         )
+    process.stdout = _portable(process.stdout, repo_path)
+    process.stderr = _portable(process.stderr, repo_path)
+    return process
+
+
+def _portable(text: str, repo_path: Path) -> str:
+    """Name the interpreter, the checkouts and the home directory instead of locating them."""
+    places = (
+        (Path(sys.prefix), "$PYTHON_PREFIX/"),
+        (repo_path.parent, ""),
+        (Path(__file__).resolve().parents[3], ""),
+        (Path.home(), "$HOME/"),
+    )
+    for place, name in places:
+        text = text.replace(f"{place}/", name)
+    return text
 
 
 def _compact_error(text: str) -> str:
@@ -670,4 +743,5 @@ __all__ = [
     "default_code_root",
     "generate_ecosystem_report",
     "render_compatibility_matrix",
+    "sibling_checkout",
 ]

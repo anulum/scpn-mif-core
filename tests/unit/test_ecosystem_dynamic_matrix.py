@@ -9,7 +9,9 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -31,6 +33,7 @@ from scpn_mif_core.ecosystem import (
     default_code_root,
     generate_ecosystem_report,
     render_compatibility_matrix,
+    sibling_checkout,
 )
 
 
@@ -397,24 +400,75 @@ def test_render_handles_rows_without_notes() -> None:
     assert compatibility_report_json(report).strip().startswith("{")
 
 
-def test_default_code_root_finds_03_code_ancestor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """The default code root is the nearest 03_CODE ancestor."""
-    monkeypatch.delenv("SCPN_MIF_ECOSYSTEM_ROOT", raising=False)
-    monkeypatch.delenv("GOTM_CODE_ROOT", raising=False)
-    module_path = tmp_path / "03_CODE" / "portfolio" / "repositories" / "SCPN-MIF-CORE" / "src" / "scpn_mif_core"
-    monkeypatch.setattr(ecosystem_module, "__file__", str(module_path / "ecosystem.py"))
-
-    assert default_code_root() == tmp_path / "03_CODE"
+def test_code_root_of_side_by_side_and_grouped_checkouts(tmp_path: Path) -> None:
+    """The code root is the parent of the tree, or the parent of the group that holds it."""
+    assert default_code_root(tmp_path / "SCPN-MIF-CORE") == tmp_path
+    assert default_code_root(tmp_path / "reactors" / "repositories" / "SCPN-MIF-CORE") == tmp_path
 
 
-def test_default_code_root_falls_back_for_standalone_checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A standalone checkout falls back to its parent."""
-    monkeypatch.delenv("SCPN_MIF_ECOSYSTEM_ROOT", raising=False)
-    monkeypatch.delenv("GOTM_CODE_ROOT", raising=False)
-    module_path = tmp_path / "SCPN-MIF-CORE" / "src" / "scpn_mif_core"
-    monkeypatch.setattr(ecosystem_module, "__file__", str(module_path / "ecosystem.py"))
+def test_code_root_without_settings_is_that_of_this_tree() -> None:
+    """Without an argument and without the variables, the tree of the module decides."""
+    names = ("SCPN_MIF_ECOSYSTEM_ROOT", "GOTM_CODE_ROOT")
+    settings = {name: os.environ.pop(name) for name in names if name in os.environ}
+    try:
+        answer = default_code_root()
+    finally:
+        os.environ.update(settings)
+    assert answer == default_code_root(Path(ecosystem_module.__file__).resolve().parents[2])
 
-    assert default_code_root() == tmp_path
+
+def test_a_sibling_lies_beside_or_in_a_group(tmp_path: Path) -> None:
+    """The side-by-side checkout wins, a grouped one is found, and an absent one is named beside."""
+    beside = tmp_path / "SCPN-CONTROL"
+    grouped = tmp_path / "control" / "repositories" / "SCPN-CONTROL"
+    assert sibling_checkout(tmp_path, "SCPN-CONTROL") == beside
+    grouped.mkdir(parents=True)
+    assert sibling_checkout(tmp_path, "SCPN-CONTROL") == grouped
+    beside.mkdir()
+    assert sibling_checkout(tmp_path, "SCPN-CONTROL") == beside
+
+
+def test_a_leftover_directory_does_not_hide_the_moved_repository(tmp_path: Path) -> None:
+    """A directory without a project gives way to the grouped repository, until it is a project itself."""
+    beside = tmp_path / "SCPN-CONTROL"
+    grouped = tmp_path / "control" / "repositories" / "SCPN-CONTROL"
+    (beside / "studio-web").mkdir(parents=True)
+    _write_pyproject(grouped, "scpn-control", "0.25.0")
+    assert sibling_checkout(tmp_path, "SCPN-CONTROL") == grouped
+    assert generate_ecosystem_report(tmp_path).require("scpn-control").source_version == "0.25.0"
+    _write_pyproject(beside, "scpn-control", "0.26.0")
+    assert sibling_checkout(tmp_path, "SCPN-CONTROL") == beside
+
+
+def test_a_sibling_in_two_groups_is_refused(tmp_path: Path) -> None:
+    """Two grouped checkouts of one repository are never chosen between silently."""
+    for group in ("first", "second"):
+        (tmp_path / group / "repositories" / "SCPN-CONTROL").mkdir(parents=True)
+    with pytest.raises(ValueError, match="SCPN-CONTROL is checked out in 2 groups"):
+        generate_ecosystem_report(tmp_path)
+
+
+def test_a_written_report_names_no_directory_of_the_machine(tmp_path: Path) -> None:
+    """Paths are relative to the code root, also in the text of an import that failed."""
+    _write_fake_neurocore(tmp_path / "neuro" / "repositories")
+    _write_fake_control(tmp_path)
+    broken = tmp_path / "SCPN-PHASE-ORCHESTRATOR"
+    _write_fake_phase(tmp_path)
+    (broken / "src/scpn_phase_orchestrator/__init__.py").write_text("import absent_module\n", encoding="utf-8")
+
+    report = generate_ecosystem_report(tmp_path)
+    rows = report.by_key()
+
+    assert report.code_root == str(tmp_path.resolve())
+    assert rows["sc-neurocore-engine"].repo_path == "neuro/repositories/SC-NEUROCORE"
+    assert rows["sc-neurocore-engine"].import_detail == "imported from SC-NEUROCORE/src/sc_neurocore/__init__.py"
+    assert rows["scpn-control"].repo_path == "SCPN-CONTROL"
+    assert rows["scpn-phase-orchestrator"].import_status == "error"
+    assert "absent_module" in rows["scpn-phase-orchestrator"].import_detail
+    for written in (compatibility_report_json(report), render_compatibility_matrix(report)):
+        assert str(tmp_path) not in written
+        assert str(Path.home()) not in written
+        assert str(Path(sys.prefix)) not in written
 
 
 def test_non_string_project_version_falls_through_to_poetry(tmp_path: Path) -> None:

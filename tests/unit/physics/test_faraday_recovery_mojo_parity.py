@@ -30,7 +30,7 @@ from scpn_mif_core.physics.faraday_recovery import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _MOJO_SOURCE = _REPO_ROOT / "mojo" / "faraday_recovery.mojo"
-_MOJO_BIN = shutil.which("mojo") or "/home/anulum/.pixi/bin/mojo"
+_MOJO_BIN = shutil.which("mojo") or str(Path.home() / ".pixi" / "bin" / "mojo")
 
 
 def _mojo_available() -> bool:

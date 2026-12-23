@@ -30,7 +30,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 CHANNELS = ["temperature_eV", "bdot_V", "bdot_dv_dt", "phase_lock_error_rad"]
 VALUES = [500.0, 0.0, 1.0e8, 0.0]
 

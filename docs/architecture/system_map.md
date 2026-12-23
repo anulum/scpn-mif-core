@@ -16,8 +16,7 @@ STUDIO federation that renders MIF's capabilities, and engineers extending the c
 
 Counts in this document are mechanically derived from `docs/_generated/capability_manifest.json`
 (an AST/file-system inventory) and `bench/dispatch.toml`; the per-component status is
-grounded in the canonical specification (`docs/internal/development_plan.md`) and the
-architecture decision records (`docs/adr/`). Where a capability is roadmap or
+grounded in the architecture decision records (`docs/adr/`). Where a capability is roadmap or
 hardware-gated, this map says so — see [ADR 0005](../adr/0005-delivered-versus-roadmap-honesty.md).
 
 ## What MIF is
@@ -60,7 +59,7 @@ The passed cycle class has `wall_clock_claim_allowed = false`.
 
 | Surface | Count | Source |
 | --- | ---: | --- |
-| Public API exports (facade) | 230 | `package_exports` |
+| Public API exports (facade) | 231 | `package_exports` |
 | Python capability modules / classes | 28 / 116 | `python_*` |
 | Rust workspace crates | 10 | `rust_workspace_crates` |
 | Julia reference modules | 10 | `julia_reference_modules` |

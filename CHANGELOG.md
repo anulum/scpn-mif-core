@@ -21,14 +21,14 @@
   `tests/unit/test_security_insights.py` binds every fact the document states
   to the repository; the surface table enrols the new file and the generated
   capability records count the new test.
-- The documentation build checks every internal link and fragment offline
-  (Tier 0 v2): lychee 0.24.2, verified against its published sha256, over the
+- The documentation build checks every internal link and fragment offline:
+  lychee 0.24.2, verified against its published sha256, over the
   built site and every Markdown source; a broken link fails the build.
 - The README cites the Software Heritage archive of this repository: a badge
-  for the archived snapshot `swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1`
-  (Tier 0 v2), linked in its origin context.
+  for the archived snapshot `swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1`,
+  linked in its origin context.
 - `codemeta.json`, a CodeMeta 2.0 record of the citation metadata for software
-  harvesters (Tier 0 v2). Its fields come from `CITATION.cff`, `.zenodo.json`,
+  harvesters. Its fields come from `CITATION.cff`, `.zenodo.json`,
   `pyproject.toml` and the DOI the README cites, and `tests/unit/test_codemeta.py`
   checks that every shared field, the version included, agrees.
 - Supply-chain and CI hardening: every workflow job starts with the pinned
@@ -124,6 +124,23 @@
 
 ### Changed
 
+- The compatibility report finds sibling repositories side by side or in groups
+  (`<group>/repositories/<repository>`). A directory without a project no longer
+  hides the repository. `sibling_checkout` is public, the version-floor check
+  and the full-chain run use it, and `default_code_root` accepts a working tree.
+- The compatibility report and its generated files name paths relative to the
+  code root. Their JSON form no longer has the field `code_root`. The matrix is
+  regenerated from the present sibling repositories.
+- `tools/check_workspace.py` replaces the location guard for one workstation. It
+  reads an untracked policy file and passes where there is none, so the commit
+  hook works in every clone. `MIF_ALLOW_NON_SAMSUNG` and `--allow-non-samsung`
+  are gone with it.
+- Benchmarks and parity tests look for Julia and Mojo in the home directory of
+  the user who runs them.
+- The contributing guide, the governance page and the pull-request template
+  state the requirements without references to documents outside the repository.
+  `tests/unit/test_public_paths.py` refuses a tracked file that names a directory
+  of one machine.
 - The Studio development tools move to prettier 3.10.2, @vitejs/plugin-react
   6.3.1, @types/react 19.3.3 and typescript-eslint 8.74.0, the dependency
   graphs of the four Dependabot updates merged into one lock that keeps its

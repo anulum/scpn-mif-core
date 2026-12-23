@@ -296,6 +296,9 @@ from scpn_mif_core.ecosystem import (
 from scpn_mif_core.ecosystem import (
     render_compatibility_matrix as render_compatibility_matrix,
 )
+from scpn_mif_core.ecosystem import (
+    sibling_checkout as sibling_checkout,
+)
 
 # Standards-interop seams — White-Rabbit/EPICS trigger I/O + ITER IMAS mapping
 from scpn_mif_core.interop import (
@@ -940,6 +943,7 @@ __all__ = [
     "recovered_power",
     "render_compatibility_matrix",
     "select_fire_time",
+    "sibling_checkout",
     "tae_descriptor_profile",
     "trigger_probabilities_from_trace",
     "validate_merge_window_features",

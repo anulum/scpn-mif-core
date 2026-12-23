@@ -29,7 +29,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 
 OMEGA = [-4.0e6, 4.0e6]
 COUPLING = [[0.0, 25.0e6], [25.0e6, 0.0]]

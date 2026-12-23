@@ -28,7 +28,7 @@ rust = pytest.importorskip(
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-JULIA_BIN = shutil.which("julia") or "/home/anulum/.juliaup/bin/julia"
+JULIA_BIN = shutil.which("julia") or str(Path.home() / ".juliaup" / "bin" / "julia")
 PHASE_TOLERANCE_RAD = 0.01
 SPATIAL_TOLERANCE_M = 0.002
 CONSECUTIVE_SAMPLES = 3

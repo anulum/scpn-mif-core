@@ -5,7 +5,7 @@
 
 ## Module ID
 
-<!-- e.g. MIF-001, NEU-C.1; reference the must-develop TODO if applicable. -->
+<!-- e.g. MIF-001, NEU-C.1 -->
 
 ## Type
 
@@ -15,7 +15,6 @@
 - [ ] refactor (internal change; no behaviour change)
 - [ ] test (test-only change)
 - [ ] chore (build, CI, tooling)
-- [ ] hygiene (banned-name / quality-label cleanup)
 
 ## Sync-state intent
 
@@ -28,24 +27,18 @@ sibling-repository surface, declare the SYNC-STATE here:
 - [ ] divergent (INCIDENT-REPORT: …)
 - [ ] not applicable
 
-## Tier 0 commit-gate self-check
+## Checks
 
-- [ ] SPDX 7-line header on every new source file
-- [ ] Authorship line in every commit message
+- [ ] SPDX header on every new source file, authorship line in every commit message
 - [ ] British English throughout
-- [ ] No fabricated benchmarks / digests / CVE IDs / version pins
-- [ ] No simplified mathematical models
-- [ ] No internal quality labels (elite / superior / strong / flagship / etalon)
-- [ ] No agent names in public tracked files
-- [ ] New code is wired into the pipeline
-- [ ] Multi-angle sophisticated tests (≥ 3 edge + ≥ 1 error + ≥ 1 property)
-- [ ] Rust path measured if applicable
-- [ ] Benchmark JSON committed
+- [ ] Every benchmark, digest, CVE identifier and version pin comes from a named source
+- [ ] Kernels follow the cited publication without simplification
+- [ ] New code is used by the pipeline and tested from several angles, error cases included
+- [ ] Rust path measured and benchmark JSON committed, where applicable
 - [ ] Documentation page added or updated
-- [ ] Coverage ≥ 95 per cent
-- [ ] No `# noqa` / `# type: ignore` / `pragma: no cover` / `@pytest.mark.skip`
+- [ ] Coverage stays at 100 per cent, without a new suppression
 - [ ] No credentials in the diff
-- [ ] Scoped local checks pass (`make preflight`)
+- [ ] Local checks of the changed files pass
 
 ## Test evidence
 

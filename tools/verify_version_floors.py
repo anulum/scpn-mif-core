@@ -39,7 +39,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from scpn_mif_core.ecosystem import SIBLINGS, default_code_root
+from scpn_mif_core.ecosystem import SIBLINGS, default_code_root, sibling_checkout
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
@@ -146,7 +146,7 @@ def verify_floors(
     for spec in SIBLINGS:
         seen.add(spec.package)
         floor = floors.get(spec.package)
-        repo_path = root / spec.repo_dir
+        repo_path = sibling_checkout(root, spec.repo_dir)
         if floor is None:
             status = STATUS_NO_DECLARED_FLOOR if spec.current_gate else STATUS_SIBLING_ABSENT
             detail = (

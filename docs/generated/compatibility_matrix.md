@@ -12,25 +12,25 @@ This file is generated from the live sibling repository check. It records
 source versions, optional runtime import status, and the contract surfaces
 that MIF consumes. Static equality pins are not the compatibility authority.
 
-- Generated UTC: `2026-08-30T21:25:45+00:00`
-- Code root: `/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE`
+- Generated UTC: `2026-12-23T02:54:09+00:00`
+- Repository paths are relative to the inspected code root.
 - Regenerate: `python tools/generate_compatibility_matrix.py`
 
 | Sibling | Source | Runtime | Symbols present | Integration gated | Evidence blocked | Lane |
 |---|---:|---:|---|---|---|---|
-| `sc-neurocore` | `3.16.0` | `3.16.0` | yes | no | yes | NEU-C.5 / MIF-007 hardware ingress |
-| `scpn-phase-orchestrator` | `1.3.1` | `1.3.1` | yes | no | no | PHA-C / MIF-001..MIF-003 |
-| `scpn-control` | `0.23.0` | `0.23.0` | yes | no | no | CON-C / MIF-004, MIF-005, MIF-012, MIF-018 |
-| `scpn-fusion` | `4.0.0` | `4.0.0` | yes | no | yes | FUS-C / B-lane FRC solver ownership |
-| `scpn-quantum-control` | `1.1.0` | `error` | yes | yes | no | QUA-C deferred for current MIF gate |
+| `sc-neurocore` | `4.3.0` | `4.3.0` | yes | no | yes | NEU-C.5 / MIF-007 hardware ingress |
+| `scpn-phase-orchestrator` | `1.7.0` | `1.7.0` | yes | no | no | PHA-C / MIF-001..MIF-003 |
+| `scpn-control` | `0.25.0` | `0.23.0` | yes | no | no | CON-C / MIF-004, MIF-005, MIF-012, MIF-018 |
+| `scpn-fusion` | `4.1.0` | `4.1.0` | yes | no | yes | FUS-C / B-lane FRC solver ownership |
+| `scpn-quantum-control` | `1.4.1` | `0.0.0+local` | yes | yes | no | QUA-C deferred for current MIF gate |
 
 ## Surface Details
 
 ### `sc-neurocore`
 
 - Role: SNN to SystemVerilog, Q8.8 ingress, AER HDL, UltraScale+ target contract
-- Repository: `/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SC-NEUROCORE`
-- Import: `ok` — imported from /media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SC-NEUROCORE/src/sc_neurocore/__init__.py
+- Repository: `SC-NEUROMORPHIC-COMPUTING-SYSTEMS/repositories/SC-NEUROCORE`
+- Import: `ok` — imported from SC-NEUROCORE/src/sc_neurocore/__init__.py
 - Legacy summary: `ready_with_hardware_gate`
 - Compatibility state: symbols present = `yes`; integration gated = `no`; evidence blocked = `yes`
 
@@ -45,8 +45,8 @@ Notes:
 ### `scpn-phase-orchestrator`
 
 - Role: Kuramoto, Doppler, moving-frame UPDE, merge-window monitor
-- Repository: `/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-PHASE-ORCHESTRATOR`
-- Import: `ok` — imported from /media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-PHASE-ORCHESTRATOR/src/scpn_phase_orchestrator/__init__.py
+- Repository: `SCPN-SYSTEMS-INTEGRATION-AND-CONTROL/repositories/SCPN-PHASE-ORCHESTRATOR`
+- Import: `ok` — imported from SCPN-PHASE-ORCHESTRATOR/src/scpn_phase_orchestrator/__init__.py
 - Legacy summary: `ready`
 - Compatibility state: symbols present = `yes`; integration gated = `no`; evidence blocked = `no`
 
@@ -62,8 +62,8 @@ Notes:
 ### `scpn-control`
 
 - Role: Pulsed-shot lifecycle, Petri-net runtime, capacitor bank, replay
-- Repository: `/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-CONTROL`
-- Import: `ok` — imported from /media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-CONTROL/src/scpn_control/__init__.py
+- Repository: `SCPN-SYSTEMS-INTEGRATION-AND-CONTROL/repositories/SCPN-CONTROL`
+- Import: `ok` — imported from SCPN-CONTROL/src/scpn_control/__init__.py
 - Legacy summary: `ready`
 - Compatibility state: symbols present = `yes`; integration gated = `no`; evidence blocked = `no`
 
@@ -73,12 +73,13 @@ Notes:
 
 Notes:
 - SCPN-CONTROL claims the pulsed-control lane completed at its current source version.
+- Runtime package metadata reports 0.23.0; sibling source declares 0.25.0.
 
 ### `scpn-fusion`
 
 - Role: Canonical FRC physics solver laboratory consumed by MIF
-- Repository: `/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-FUSION-CORE`
-- Import: `ok` — imported from /media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-FUSION-CORE/src/scpn_fusion/__init__.py
+- Repository: `SCPN-REACTOR-SYSTEMS/repositories/SCPN-FUSION-CORE`
+- Import: `ok` — imported from SCPN-FUSION-CORE/src/scpn_fusion/__init__.py
 - Legacy summary: `ready_with_external_blockers`
 - Compatibility state: symbols present = `yes`; integration gated = `no`; evidence blocked = `yes`
 
@@ -92,8 +93,8 @@ Notes:
 ### `scpn-quantum-control`
 
 - Role: QAOA-MPC and future MIF-specific quantum-control bridge
-- Repository: `/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-QUANTUM-CONTROL`
-- Import: `error` — File "/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-QUANTUM-CONTROL/src/scpn_quantum_control/bridge/knm_hamiltonian.py", line 22, in <module> | from qiskit.circuit import ParameterVector, QuantumCircuit | ModuleNotFoundError: No module named 'qiskit'
+- Repository: `SCPN-QUANTUM-COMPUTING-SYSTEMS/repositories/SCPN-QUANTUM-CONTROL`
+- Import: `ok` — imported from SCPN-QUANTUM-CONTROL/src/scpn_quantum_control/__init__.py
 - Legacy summary: `deferred_not_required_for_current_gate`
 - Compatibility state: symbols present = `yes`; integration gated = `yes`; evidence blocked = `no`
 
@@ -104,4 +105,4 @@ Notes:
 
 Notes:
 - MIF-lane crypto, entropy, QAOA-cost and HLS surfaces are owned by and delivered in scpn-quantum-control; MIF consumes them as its release gate advances.
-- Runtime import is non-authoritative for this row and currently reports: File "/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SCPN-QUANTUM-CONTROL/src/scpn_quantum_control/bridge/knm_hamiltonian.py", line 22, in <module> | from qiskit.circuit import ParameterVector, QuantumCircuit | ModuleNotFoundError: No module named 'qiskit'.
+- Runtime package metadata reports 0.0.0+local; sibling source declares 1.4.1.

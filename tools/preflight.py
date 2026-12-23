@@ -12,7 +12,7 @@ Gates (in order):
 
  1. `tools/check_sync_tags.py` — cross-repository sync-state validation.
  2. `tools/check_secrets.py` — basic secret-pattern scan.
- 3. `tools/check_samsung_workspace.py` — Samsung GOTM workspace validation.
+ 3. `tools/check_workspace.py` — location policy of this working tree, if it has one.
  4. CI workflow ownership, size, parity, and fail-closed aggregation audit.
  5. Actionlint validation of every GitHub Actions workflow.
  6. `ruff check` and `ruff format --check`.
@@ -149,12 +149,9 @@ def gate_aer_ingress_cosim() -> GateResult:
     return _run("aer-ingress-cosim", [sys.executable, "-m", "tools.aer_event_ingress_cosim", "--events", "4096"])
 
 
-def gate_samsung_workspace() -> GateResult:
-    """Validate the Samsung GOTM workspace layout."""
-    return _run(
-        "samsung-workspace",
-        [sys.executable, str(REPO / "tools" / "check_samsung_workspace.py")],
-    )
+def gate_workspace() -> GateResult:
+    """Check the working tree against its owner's location policy."""
+    return _run("workspace", [sys.executable, str(REPO / "tools" / "check_workspace.py")])
 
 
 def gate_ci_workflow_modularity() -> GateResult:
@@ -326,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
 
     gates.append(gate_sync_tags())
     gates.append(gate_secrets())
-    gates.append(gate_samsung_workspace())
+    gates.append(gate_workspace())
     gates.append(gate_ci_workflow_modularity())
     gates.append(
         gate_actionlint() if shutil.which("actionlint") is not None else gate_missing_tool("actionlint", "actionlint")
