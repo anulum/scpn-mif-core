@@ -93,7 +93,8 @@ jobs:
           # requests and crashed). They do not pollute the audited set because the
           # requirements were captured in the step above, before this install.
           python -m pip install pip-audit
-          pip-audit -r artifacts/pip-audit-requirements.txt --desc --format json --output artifacts/pip-audit.json
+          # Pillow has no fixed release; osv-scanner.toml holds the reason and the review date.
+          pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r artifacts/pip-audit-requirements.txt --desc --format json --output artifacts/pip-audit.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
@@ -147,6 +148,7 @@ jobs:
       - name: Known-vulnerability scan of every lock (OSV)
         run: >-
           "$(go env GOPATH)/bin/osv-scanner" scan source
+          --config osv-scanner.toml
           -L requirements.txt:requirements/ci.txt
           -L requirements.txt:requirements/full-chain-ci.txt
           -L requirements.txt:requirements/docs.txt

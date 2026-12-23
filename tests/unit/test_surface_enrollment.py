@@ -268,7 +268,9 @@ SURFACES: tuple[Surface, ...] = (
     Surface(
         "lint-and-scan-config",
         (
+            ".gitleaks.toml",
             ".semgrep.yml",
+            "osv-scanner.toml",
             ".yamllint.yaml",
             ".markdownlint-cli2.yaml",
             "taplo.toml",

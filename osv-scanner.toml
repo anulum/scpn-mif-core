@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN MIF Core — accepted advisories of the known-vulnerability scan
+#
+# Each entry names one advisory, equals an --ignore-vuln option of pip-audit in the
+# workflows and expires on its review-by date.
+
+# Pillow up to 13.0.0 (GHSA-rr9w-vmjp-9cg9, CVE-2026-137940): an ImageMath division of
+# INT32_MIN by -1 stops the process. No release holds the fix; 13.1.0 is planned
+# for 2027-01-02. Nothing here calls ImageMath; other packages bring Pillow into
+# the locks. Review by 2027-01-05: raise Pillow in every lock, then remove this
+# entry and the option.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-05T00:00:00Z
+reason = "pillow 13.0.0: a crash in ImageMath integer division, which this repository does not call. No fixed release exists; 13.1.0 is planned for 2027-01-02."
