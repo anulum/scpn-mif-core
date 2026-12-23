@@ -65,7 +65,7 @@ jobs:
           target: ${{ matrix.target }}
           working-directory: scpn-mif-rs/crates/mif-ffi
           command: build
-          args: --release --strip --out ../../../dist --interpreter 3.12
+          args: --locked --release --strip --out ../../../dist --interpreter 3.12
       - name: Upload wheel
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:

@@ -37,6 +37,12 @@ Contact <protoscience@anulum.li> for terms.
 
 All other files are the project's own work.
 
+## Rust crates in the native wheels
+
+The wheels of `scpn-mif-core-rs` contain compiled code of further Rust crates.
+`scpn-mif-rs/crates/mif-ffi/licenses/THIRD-PARTY-RUST.txt` names each one with
+its version and carries its copyright and licence texts; the wheels ship that file.
+
 ## Third-Party Components
 
 | Component | License | Role |

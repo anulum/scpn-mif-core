@@ -86,9 +86,13 @@ def test_a_package_states_and_ships_the_licences_of_its_content(root: Path) -> N
 
 
 def test_the_native_package_ships_the_same_texts() -> None:
-    """The copies beside the native package equal the texts of the repository."""
-    copies = sorted((NATIVE / "licenses").iterdir())
-    assert copies
+    """The copies beside the native package equal the texts of the repository.
+
+    The notices of the linked crates are no copy; ``test_rust_notices.py`` checks them.
+    """
+    notices = NATIVE / "licenses" / "THIRD-PARTY-RUST.txt"
+    copies = sorted(path for path in (NATIVE / "licenses").iterdir() if path != notices)
+    assert len(copies) == 3
     for copy in copies:
         assert copy.read_bytes() == (REPO / "LICENSES" / copy.name).read_bytes(), copy.name
 

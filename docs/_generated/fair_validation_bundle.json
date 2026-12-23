@@ -6,7 +6,7 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:8395cd083e156c3b37e35c70591b282d136f2ad4056857041f86832a82052d84",
+      "sha256": "sha256:4e052dd52c741741c7a624bc6c3d417c54e2f219fc119b77e656c2312fc1bc72",
       "size_bytes": 27728
     },
     {
@@ -20,8 +20,8 @@
       "kind": "license",
       "media_type": "text/markdown",
       "path": "NOTICE.md",
-      "sha256": "sha256:748d3b86169d30a4ac611e05c21de55e751dcd6eed020e79ffc3457d397d54d7",
-      "size_bytes": 3684
+      "sha256": "sha256:9fa487088acbbbb8ca3ba2ce7a82cc9d67d12a584784a43c599a995cc71a1c33",
+      "size_bytes": 3964
     },
     {
       "kind": "citation-metadata",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:dfccedfe2dfb982b4bea47512f16afef10ead2c757fa31ea4a6756813003846d",
-      "size_bytes": 41666
+      "sha256": "sha256:c022f609f866c548e7574a540bd5914a784a5698abedb1aa4fd4b8431e440165",
+      "size_bytes": 41707
     },
     {
       "kind": "generated-dashboard",
