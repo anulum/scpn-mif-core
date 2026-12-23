@@ -13,6 +13,8 @@ build-backend = "maturin"
 name = "scpn-mif-core-rs"
 description = "Native PyO3 acceleration extension for SCPN-MIF-CORE (module scpn_mif_core_rs)"
 requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-or-later AND MIT AND SunPro"
+license-files = ["licenses/*.txt"]
 dynamic = ["version"]
 
 [tool.maturin]

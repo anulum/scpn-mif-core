@@ -29,3 +29,35 @@ path = ["docs/external_sources/US12567738B1.pdf"]
 precedence = "override"
 SPDX-FileCopyrightText = "No copyright claimed by this project: United States Patent and Trademark Office publication US 12,567,738 B1"
 SPDX-License-Identifier = "LicenseRef-USPTO-Public-Record"
+
+# The complementary error function is a port of rust-lang/libm 0.2.16, itself a
+# port of FreeBSD's s_erf.c. The licences of both sources apply beside the one
+# in the header of the files; see NOTICE.md.
+[[annotations]]
+path = [
+    "src/scpn_mif_core/kinematic/_erfc.py",
+    "scpn-mif-rs/crates/mif-kinematic/src/erfc.rs",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "1993 Sun Microsystems, Inc. All rights reserved.",
+    "the rust-lang/libm contributors",
+]
+SPDX-License-Identifier = "MIT AND SunPro"
+
+# Images and documents that this project made. Each one is named, so that a new
+# file needs a decision about its origin.
+[[annotations]]
+path = [
+    "campaigns/results/faraday_compression_recovery.png",
+    "campaigns/results/merge_preemption.png",
+    "docs/assets/scpn_mif_core_landing.png",
+    "docs/assets/scpn_mif_core_landing.xmp",
+    "papers/submissions/001_formally_verified_deterministic_trigger_interlock/manuscript.pdf",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "Concepts 1996-2026 Miroslav Šotek. All rights reserved.",
+    "Code 2020-2026 Miroslav Šotek. All rights reserved.",
+]
+SPDX-License-Identifier = "AGPL-3.0-or-later"

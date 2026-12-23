@@ -23,6 +23,7 @@ the Python reference), ``symbiyosys`` and ``lean`` (Formal workflow),
 with coverage, tsc, eslint, prettier in Studio Product), ``mkdocs-strict``,
 ``typos``, ``vale`` (prose), ``accessibility`` (WCAG 2.2 AA of every built page),
 ``documentation-site`` (navigation, reader index, change fragments), ``hadolint``,
+``external-material`` (origin and licence of ported code and media),
 ``reuse``, ``actionlint`` and ``workflow-audit``, ``npm-audit``
 (Security Audit), ``large-files`` (pre-commit), ``benchmark-nightly``,
 ``capability-manifest``, ``compatibility-matrix``, ``benchmark-dashboard``,
@@ -283,8 +284,8 @@ SURFACES: tuple[Surface, ...] = (
     ),
     Surface(
         "legal",
-        ("LICENSE", "LICENSES/*.txt", "COPYRIGHT"),
-        ("reuse",),
+        ("LICENSE", "LICENSES/*.txt", "COPYRIGHT", "scpn-mif-rs/crates/mif-ffi/licenses/*.txt"),
+        ("reuse", "external-material"),
     ),
     Surface(
         "citation",

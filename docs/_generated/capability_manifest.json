@@ -658,7 +658,7 @@
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
-    "test_files": 143
+    "test_files": 144
   },
   "documentation": {
     "public_pages": [
@@ -997,9 +997,7 @@
     ]
   },
   "project": {
-    "license": {
-      "text": "AGPL-3.0-or-later"
-    },
+    "license": "AGPL-3.0-or-later AND MIT AND SunPro",
     "name": "scpn-mif-core",
     "readme": "README.md",
     "requires_python": ">=3.12,<3.13",
@@ -1151,6 +1149,7 @@
       "tests/unit/test_emit_studio_formal_claim.py",
       "tests/unit/test_emit_studio_manifest.py",
       "tests/unit/test_evidence.py",
+      "tests/unit/test_external_material.py",
       "tests/unit/test_fair_validation_bundle.py",
       "tests/unit/test_generate_compatibility_matrix.py",
       "tests/unit/test_lean_capacitor_bank.py",

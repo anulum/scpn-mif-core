@@ -23,6 +23,20 @@ Contact <protoscience@anulum.li> for terms.
 | Embedded in closed-source product | Commercial licence required |
 | Commercial support / custom builds | Contact <protoscience@anulum.li> |
 
+## Material from other sources in this repository
+
+- **Complementary error function.** `src/scpn_mif_core/kinematic/_erfc.py` and
+  `scpn-mif-rs/crates/mif-kinematic/src/erfc.rs` are ports of `erf.rs` from
+  [rust-lang/libm](https://github.com/rust-lang/libm) 0.2.16, which is a port of
+  `s_erf.c` from FreeBSD's `msun`. The source is under the
+  [MIT licence](LICENSES/MIT.txt); the original is © 1993 Sun Microsystems, Inc.,
+  under [Sun's notice](LICENSES/SunPro.txt), which both files keep.
+- **Reference patent.** `docs/external_sources/US12567738B1.pdf` is a publication
+  of the United States Patent and Trademark Office, see its
+  [terms](LICENSES/LicenseRef-USPTO-Public-Record.txt).
+
+All other files are the project's own work.
+
 ## Third-Party Components
 
 | Component | License | Role |

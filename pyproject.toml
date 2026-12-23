@@ -7,7 +7,7 @@
 # SCPN-MIF-CORE — Python project metadata.
 
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -29,7 +29,16 @@ keywords = [
     "ultrascale-plus",
     "q8-8",
 ]
-license = { text = "AGPL-3.0-or-later" }
+# The ported error function keeps the licences of its sources; see NOTICE.md.
+license = "AGPL-3.0-or-later AND MIT AND SunPro"
+license-files = [
+    "LICENSE",
+    "NOTICE.md",
+    "COPYRIGHT",
+    "LICENSES/AGPL-3.0-or-later.txt",
+    "LICENSES/MIT.txt",
+    "LICENSES/SunPro.txt",
+]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",
