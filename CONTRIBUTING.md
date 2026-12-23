@@ -128,7 +128,10 @@ explicit ownership tag in its source header:
 # LAST-SYNCED: 2026-06-03T1852
 ```
 
-The `tools/check_sync_tags.py` linter verifies these tags on every PR.
+A part that waits for a sibling project is `upstream-pending` and names a section
+of [Upstream contracts](docs/reference/upstream_contracts.md) or a public issue as
+`TRACKED-ISSUE`. The `tools/check_sync_tags.py` linter verifies these tags on every
+PR.
 
 ## Reporting issues
 

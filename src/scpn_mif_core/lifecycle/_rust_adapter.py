@@ -13,9 +13,9 @@
 # CONTRACT-TEST: tests/unit/lifecycle/test_rust_adapter.py
 # CONTRACT-TEST: tests/unit/lifecycle/test_pulsed_shot_fsm_rust_parity.py
 # CONTRACT-TEST: tests/unit/lifecycle/test_plasmoid_merger_petri_net_rust_parity.py
-# TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#con-c1-pulsedscenarioscheduler-v2
-# TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#con-c2-capacitorbank-state-model
-# TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#c-control-petri-net-runtime
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#pulsed-shot-scheduler
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#capacitor-bank-state-model
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#plasmoid-merger-petri-net
 # LAST-SYNCED: 2026-06-04T0000
 """Rust-backed lifecycle adapters.
 

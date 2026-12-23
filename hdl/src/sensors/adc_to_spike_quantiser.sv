@@ -11,7 +11,7 @@
 // SYNC-STATE: upstream-pending
 // UPSTREAM-PIN: sc-neurocore-engine@3.15.7
 // CONTRACT-TEST: tests/unit/fpga/test_adc_to_spike_quantiser_hdl.py
-// TRACKED-ISSUE: docs/internal/upstream_contracts/01_sc_neurocore.md#c5-sensor-side-adc-spike-quantiser-hdl
+// TRACKED-ISSUE: docs/reference/upstream_contracts.md#adc-to-spike-quantiser
 // LAST-SYNCED: 2026-06-04T0000
 
 `default_nettype none

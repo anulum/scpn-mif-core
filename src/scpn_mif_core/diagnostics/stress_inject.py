@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: tests/unit/diagnostics/test_stress_inject.py
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-017--synthetic-noise-dropout-and-jitter-ingestion-hardening
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#diagnostic-stress-injection
 # LAST-SYNCED: 2026-06-04T0000
 """Deterministic dirty-diagnostic stress injection (MIF-017)."""
 

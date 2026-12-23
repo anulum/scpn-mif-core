@@ -63,6 +63,7 @@
       "docs/papers/index.md",
       "docs/papers/us12567738b1.md",
       "docs/reference/formal_property_catalogue.md",
+      "docs/reference/upstream_contracts.md",
       "docs/standards/safety_readiness_mapping.md",
       "docs/validation/belova_merge_reproduction.md",
       "docs/validation/benchmark_dashboard.md",
@@ -646,7 +647,7 @@
     ]
   },
   "counts": {
-    "capability_documentation_pages": 66,
+    "capability_documentation_pages": 67,
     "github_workflows": 26,
     "go_parity_sources": 4,
     "hdl_rtl_modules": 7,
@@ -654,7 +655,7 @@
     "lean_proof_modules": 8,
     "optional_extras": 7,
     "public_api_exports": 231,
-    "public_documentation_pages": 66,
+    "public_documentation_pages": 67,
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
@@ -723,6 +724,7 @@
       "docs/papers/index.md",
       "docs/papers/us12567738b1.md",
       "docs/reference/formal_property_catalogue.md",
+      "docs/reference/upstream_contracts.md",
       "docs/standards/safety_readiness_mapping.md",
       "docs/validation/belova_merge_reproduction.md",
       "docs/validation/benchmark_dashboard.md",

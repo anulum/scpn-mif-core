@@ -16,7 +16,7 @@ name: Upstream nightly compatibility
 # visibility change without a `SIBLING_CHECKOUT_TOKEN` — is skipped, not failed;
 # a genuine contract regression fails the job and reports it in one drift issue
 # per sibling: a later failing night comments on the open issue.
-# See `docs/internal/bidirectional_sync_protocol.md`.
+# See `docs/reference/upstream_contracts.md`.
 
 on:
   schedule:

@@ -11,7 +11,7 @@
 // SYNC-STATE: upstream-pending
 // UPSTREAM-PIN: scpn-mif-core@0.0.1
 // CONTRACT-TEST: tests/unit/kinematic/test_safety_certificate_rust_parity.py
-// TRACKED-ISSUE: docs/internal/development_plan.md#mif-011--lean-4-kinematic-safety-invariant
+// TRACKED-ISSUE: docs/reference/upstream_contracts.md#kinematic-safety-certificate
 // LAST-SYNCED: 2026-06-04T0000
 //!
 //! Runtime certificate for the sampled MIF-011 kinematic safety envelope.

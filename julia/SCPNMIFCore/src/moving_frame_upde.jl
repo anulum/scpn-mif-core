@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: julia/SCPNMIFCore/test/runtests.jl
-# TRACKED-ISSUE: docs/internal/upstream_contracts/02_scpn_phase_orchestrator.md#c3-movingframeupdeengine-vysoka
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#moving-frame-engine
 # LAST-SYNCED: 2026-06-04T0000
 
 """Moving-frame UPDE parameter set for MIF-002."""

@@ -304,12 +304,11 @@ omit = [
     "*/scpn_mif_core/aer/exact_current_lif_bridge.py",
     # Operational / environment entry-point scripts: their bodies are subprocess,
     # filesystem, and git orchestration (a CI/preflight harness,
-    # a secret scanner, a sync-tag check). Their logic is the orchestration
+    # a secret scanner). Their logic is the orchestration
     # itself, so unit coverage would be mock theatre; CI exercises them by running
     # them, not by assertion. Consciously excluded from the coverage gate.
     "*/tools/preflight.py",
     "*/tools/check_secrets.py",
-    "*/tools/check_sync_tags.py",
 ]
 
 [tool.coverage.report]

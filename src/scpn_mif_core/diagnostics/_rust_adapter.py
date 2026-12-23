@@ -12,8 +12,8 @@
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: tests/unit/diagnostics/test_normalisation_rust_parity.py
 # CONTRACT-TEST: tests/unit/diagnostics/test_stress_inject_rust_parity.py
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-016--io-normalisation-layer-for-dirty-diagnostics
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-017--synthetic-noise-dropout-and-jitter-ingestion-hardening
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#diagnostic-normalisation
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#diagnostic-stress-injection
 # LAST-SYNCED: 2026-06-04T0000
 """Rust-backed adapters for MIF-016/MIF-017 diagnostic kernels."""
 

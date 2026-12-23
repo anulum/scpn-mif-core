@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: julia/SCPNMIFCore/test/runtests.jl
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-016--io-normalisation-layer-for-dirty-diagnostics
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#diagnostic-normalisation
 # LAST-SYNCED: 2026-06-04T0000
 
 """Calibration record for one diagnostic channel with finite affine coefficients."""

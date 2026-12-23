@@ -11,7 +11,7 @@
 // SYNC-STATE: upstream-pending
 // UPSTREAM-PIN: scpn-mif-core@0.0.1
 // CONTRACT-TEST: tests/unit/kinematic/test_doppler_kuramoto_rust_parity.py
-// TRACKED-ISSUE: docs/internal/upstream_contracts/02_scpn_phase_orchestrator.md#c2-dopplerengine-kriticke
+// TRACKED-ISSUE: docs/reference/upstream_contracts.md#doppler-kuramoto-engine
 // LAST-SYNCED: 2026-06-04T0000
 //!
 //! MIF-001 axial Doppler-Kuramoto carrier.

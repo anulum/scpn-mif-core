@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: tests/unit/kinematic/test_merge_window.py
-# TRACKED-ISSUE: docs/internal/upstream_contracts/02_scpn_phase_orchestrator.md#c4-mergewindowmonitor-vysoka
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#merge-window-monitor
 # LAST-SYNCED: 2026-06-04T0000
 """Spatial + phase merge-window monitor for MIF-003.
 

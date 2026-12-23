@@ -124,6 +124,7 @@ nav:
       - System architecture map: architecture/system_map.md
       - Threat model: THREAT_MODEL.md
       - Dynamic compatibility matrix: generated/compatibility_matrix.md
+      - Upstream contracts: reference/upstream_contracts.md
       - Capability snapshot: _generated/capability_snapshot.md
       - Decision records:
           - adr/index.md

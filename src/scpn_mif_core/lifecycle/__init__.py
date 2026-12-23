@@ -11,7 +11,7 @@ Hosts the eight-state pulsed-shot finite-state machine (MIF-004), the
 series RLC capacitor-bank energy model (MIF-005), and the FRC
 plasmoid-merger Petri net (MIF-012). These modules are ``SYNC-STATE:
 upstream-pending`` for SCPN-CONTROL v0.21.0; see
-``docs/internal/upstream_contracts/03_scpn_control.md`` §C.
+``docs/reference/upstream_contracts.md``.
 
 The Rust acceleration path is optional. Consumers that want the
 fastest-measured backend (per :file:`bench/dispatch.toml`) should call

@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: tests/unit/diagnostics/test_normalisation.py
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-016--io-normalisation-layer-for-dirty-diagnostics
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#diagnostic-normalisation
 # LAST-SYNCED: 2026-06-04T0000
 r"""Bound physical diagnostic channels before AER encoding (MIF-016).
 

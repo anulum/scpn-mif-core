@@ -11,7 +11,7 @@
 // SYNC-STATE: upstream-pending
 // UPSTREAM-PIN: scpn-mif-core@0.0.1
 // CONTRACT-TEST: tests/unit/lifecycle/test_plasmoid_merger_petri_net_rust_parity.py
-// TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#c-control-petri-net-runtime
+// TRACKED-ISSUE: docs/reference/upstream_contracts.md#plasmoid-merger-petri-net
 // LAST-SYNCED: 2026-06-04T0000
 //!
 //! One-safe stochastic Petri net for MIF FRC plasmoid merger dynamics.

@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: julia/SCPNMIFCore/test/runtests.jl
-# TRACKED-ISSUE: docs/internal/upstream_contracts/04_scpn_fusion_core.md#c7-p1-post-poc-faraday-induction-back-emf-model
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#faraday-recovery-model
 # LAST-SYNCED: 2026-06-04T0000
 """
 SCPNMIFCore — Julia acceleration paths and physics-prototype host.

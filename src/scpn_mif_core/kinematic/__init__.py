@@ -13,7 +13,7 @@ engine (MIF-001), moving-frame UPDE (MIF-002), and merge-window monitor
 MIF-011 Lean proof surface. These are upstream-pending for SCPN-PHASE-ORCHESTRATOR
 ``scpn.upde.doppler``, ``scpn.upde.moving_frame``, and
 ``scpn.monitor.merge_window``; see
-``docs/internal/upstream_contracts/02_scpn_phase_orchestrator.md`` §C.2-C.4.
+``docs/reference/upstream_contracts.md``.
 """
 
 from __future__ import annotations

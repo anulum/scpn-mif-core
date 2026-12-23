@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: tests/unit/lifecycle/test_capacitor_bank.py
-# TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#con-c2-capacitorbank-state-model
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#capacitor-bank-state-model
 # LAST-SYNCED: 2026-06-04T0000
 """Series RLC capacitor-bank energy state model (MIF-005).
 
@@ -47,7 +47,7 @@ Status
 ``SYNC-STATE: upstream-pending`` — this module is the temporary MIF-CORE
 home of the canonical implementation; it is planned to upstream to
 SCPN-CONTROL as ``CON-C.2`` in ``scpn-control == 0.21.0``. See
-``docs/internal/upstream_contracts/03_scpn_control.md`` §C.2.
+``docs/reference/upstream_contracts.md``.
 """
 
 from __future__ import annotations

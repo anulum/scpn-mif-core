@@ -9,7 +9,7 @@
 
 Hosts the local MIF-006 spike-buffer and ControlObservation adapter surfaces.
 These are upstream-pending for SCPN-CONTROL ``AERControlObservation``; see
-``docs/internal/upstream_contracts/03_scpn_control.md`` §C.3.
+``docs/reference/upstream_contracts.md``.
 """
 
 from __future__ import annotations

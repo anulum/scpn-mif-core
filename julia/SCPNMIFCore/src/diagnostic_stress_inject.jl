@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: julia/SCPNMIFCore/test/runtests.jl
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-017--synthetic-noise-dropout-and-jitter-ingestion-hardening
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#diagnostic-stress-injection
 # LAST-SYNCED: 2026-06-04T0000
 
 const _STRESS_GOLDEN_GAMMA = UInt64(0x9e3779b97f4a7c15)

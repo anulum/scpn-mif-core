@@ -14,10 +14,10 @@
 | Go parity sources | 4 |
 | Lean 4 proof modules | 8 |
 | Synthesisable HDL RTL modules | 7 |
-| Capability documentation pages | 66 |
+| Capability documentation pages | 67 |
 | Optional extras | 7 |
 | Python test files | 144 |
-| Public documentation pages | 66 |
+| Public documentation pages | 67 |
 | GitHub Actions workflows | 26 |
 
 Evidence boundary: this snapshot is a static inventory. Performance, coverage, hardware, and scientific-fidelity claims require their own committed evidence artifacts.

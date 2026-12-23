@@ -20,6 +20,7 @@ The rightsholder reserves text and data mining, including training and evaluatio
 - [System architecture map](https://anulum.github.io/scpn-mif-core/architecture/system_map/)
 - [Threat model](https://anulum.github.io/scpn-mif-core/THREAT_MODEL/)
 - [Dynamic compatibility matrix](https://anulum.github.io/scpn-mif-core/generated/compatibility_matrix/)
+- [Upstream contracts](https://anulum.github.io/scpn-mif-core/reference/upstream_contracts/)
 - [Capability snapshot](https://anulum.github.io/scpn-mif-core/_generated/capability_snapshot/)
 - [Architecture decision records](https://anulum.github.io/scpn-mif-core/adr/)
 - [0001 Repository scope and ownership](https://anulum.github.io/scpn-mif-core/adr/0001-repository-scope-and-ownership-boundaries/)

@@ -11,7 +11,7 @@
 // SYNC-STATE: upstream-pending
 // UPSTREAM-PIN: scpn-mif-core@0.0.1
 // CONTRACT-TEST: tests/unit/lifecycle/test_capacitor_bank_rust_parity.py
-// TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#con-c2-capacitorbank-state-model
+// TRACKED-ISSUE: docs/reference/upstream_contracts.md#capacitor-bank-state-model
 // LAST-SYNCED: 2026-06-04T0000
 
 //! Pulsed-shot lifecycle finite-state machine (MIF-004), the series RLC

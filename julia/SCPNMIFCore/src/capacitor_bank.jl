@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: julia/SCPNMIFCore/test/runtests.jl
-# TRACKED-ISSUE: docs/internal/upstream_contracts/03_scpn_control.md#con-c2-capacitorbank-state-model
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#capacitor-bank-state-model
 # LAST-SYNCED: 2026-06-04T0000
 
 """Series RLC natural-response classification."""

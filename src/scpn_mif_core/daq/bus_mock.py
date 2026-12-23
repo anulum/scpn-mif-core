@@ -11,7 +11,7 @@
 # SYNC-STATE: upstream-pending
 # UPSTREAM-PIN: scpn-mif-core@0.0.1
 # CONTRACT-TEST: tests/unit/daq/test_bus_mock.py
-# TRACKED-ISSUE: docs/internal/development_plan.md#mif-018--standardised-daq-bus-mock-udp-multicast--pcie-dma-ring
+# TRACKED-ISSUE: docs/reference/upstream_contracts.md#daq-bus-mock
 # LAST-SYNCED: 2026-06-04T0000
 """Standardised DAQ bus mock for UDP multicast and PCIe DMA replay (MIF-018)."""
 

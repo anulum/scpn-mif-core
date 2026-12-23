@@ -18,14 +18,15 @@ the canonical block in its source header:
     # CONTRACT-TEST: tests/contract/test_phase_orch_kuramoto_contract.py
     # LAST-SYNCED: 2026-06-03T1852
 
-See `docs/internal/bidirectional_sync_protocol.md` §9.
+See `docs/reference/upstream_contracts.md`.
 
 Usage:
     python tools/check_sync_tags.py [--root .] [--strict]
 
 Exits non-zero when:
     * a `mirror` module lacks a valid `UPSTREAM-PIN`;
-    * an `upstream-pending` module lacks a tracked issue link;
+    * an `upstream-pending` module lacks a tracked issue link, or the link is
+      neither an issue on GitHub nor a heading of a tracked document;
     * a `divergent` module has no incident report under
       `docs/internal/incidents/divergence_*.md`;
     * `LAST-SYNCED` is older than 90 days (mirror drift).
@@ -51,6 +52,9 @@ VALID_STATES = {"canonical", "mirror", "upstream-pending", "divergent"}
 TAG_RE = re.compile(r"^(?:#|//!?|--|;)\s*([A-Z][A-Z-]+):\s*(.+?)\s*$")
 PIN_RE = re.compile(r"^[a-z][a-z0-9\-]*@[0-9]+\.[0-9]+\.[0-9]+(?:-?[a-z0-9.]+)?$")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{4}$")
+ISSUE_RE = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+/issues/\d+$")
+HEADING_RE = re.compile(r"^#{1,6} +(.+?) *$", re.MULTILINE)
+FENCE_RE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 
 
 class SyncTagError(Exception):
@@ -71,6 +75,22 @@ def _extract_tags(head_lines: list[str]) -> dict[str, str]:
     return tags
 
 
+def _anchors(text: str) -> set[str]:
+    """Return the link targets of a Markdown document, one for each heading outside code."""
+    headings = HEADING_RE.findall(FENCE_RE.sub("", text))
+    return {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
+
+
+def _validate_tracked_issue(value: str, repo_root: Path, tracked: frozenset[str]) -> None:
+    if ISSUE_RE.match(value):
+        return
+    name, _, anchor = value.partition("#")
+    if name not in tracked or not (repo_root / name).is_file():
+        raise SyncTagError(f"TRACKED-ISSUE names no public issue and no tracked document: {value}")
+    if anchor not in _anchors((repo_root / name).read_text(encoding="utf-8")):
+        raise SyncTagError(f"TRACKED-ISSUE names no heading of {name}: {value}")
+
+
 def _validate_pin(value: str) -> None:
     if not PIN_RE.match(value):
         raise SyncTagError(f"UPSTREAM-PIN does not match `name@semver` form: {value!r}")
@@ -84,8 +104,23 @@ def _validate_last_synced(value: str, *, check_freshness: bool) -> None:
         raise SyncTagError(f"LAST-SYNCED is older than 90 days: {value}")
 
 
-def validate_file(path: Path, repo_root: Path) -> list[str]:
-    """Return a list of human-readable errors for one file. Empty == OK."""
+def validate_file(path: Path, repo_root: Path, tracked: frozenset[str]) -> list[str]:
+    """Return the violations of one file, none when its tags are valid.
+
+    Parameters
+    ----------
+    path
+        Source file to read.
+    repo_root
+        Root of the repository.
+    tracked
+        Names of all tracked files, relative to the root.
+
+    Returns
+    -------
+    list[str]
+        One readable line for each violation.
+    """
     errors: list[str] = []
     head = _read_head(path)
     tags = _extract_tags(head)
@@ -116,6 +151,14 @@ def validate_file(path: Path, repo_root: Path) -> list[str]:
         if not incidents:
             errors.append(f"{path}: divergent state requires an incident report under docs/internal/incidents/")
 
+    for line in head:
+        match = TAG_RE.match(line.rstrip("\r\n"))
+        if match and match.group(1) == "TRACKED-ISSUE":
+            try:
+                _validate_tracked_issue(match.group(2), repo_root, tracked)
+            except SyncTagError as exc:
+                errors.append(f"{path}: {exc}")
+
     last_synced = tags.get("LAST-SYNCED")
     if last_synced:
         try:
@@ -126,8 +169,24 @@ def validate_file(path: Path, repo_root: Path) -> list[str]:
     return errors
 
 
-def iter_candidate_files(repo_root: Path) -> list[Path]:
-    """Return the tracked source files to check for sync tags, outside build and environment directories."""
+def tracked_names(repo_root: Path) -> list[str]:
+    """Return the names of all tracked files relative to the repository root.
+
+    Parameters
+    ----------
+    repo_root
+        Root of the repository.
+
+    Returns
+    -------
+    list[str]
+        Tracked names in the order of the Git index.
+
+    Raises
+    ------
+    SyncTagError
+        If Git is missing or cannot list the files.
+    """
     git = shutil.which("git")
     if git is None:
         raise SyncTagError("cannot enumerate tracked files: git executable not found")
@@ -140,13 +199,28 @@ def iter_candidate_files(repo_root: Path) -> list[Path]:
         detail = result.stderr.decode("utf-8", errors="replace").strip()
         raise SyncTagError(f"cannot enumerate tracked files: {detail or 'git ls-files failed'}")
 
+    return [name for name in result.stdout.decode("utf-8", errors="surrogateescape").split("\0") if name]
+
+
+def iter_candidate_files(repo_root: Path, tracked: list[str]) -> list[Path]:
+    """Return the tracked source files to check for sync tags, outside build and environment directories.
+
+    Parameters
+    ----------
+    repo_root
+        Root of the repository.
+    tracked
+        Names of all tracked files, relative to the root.
+
+    Returns
+    -------
+    list[Path]
+        Existing source files in the order of the names.
+    """
     extensions = {".py", ".rs", ".jl", ".lean", ".go", ".sv", ".svh"}
     excluded_parents = {"target", "build", "dist", "site", ".venv", "__pycache__"}
     out: list[Path] = []
-    tracked_paths = result.stdout.decode("utf-8", errors="surrogateescape").split("\0")
-    for relative in tracked_paths:
-        if not relative:
-            continue
+    for relative in tracked:
         path = repo_root / relative
         if not path.is_file() or path.suffix not in extensions:
             continue
@@ -166,12 +240,12 @@ def main(argv: list[str] | None = None) -> int:
     repo_root = Path(args.root).resolve()
     all_errors: list[str] = []
     try:
-        candidates = iter_candidate_files(repo_root)
+        tracked = tracked_names(repo_root)
     except SyncTagError as exc:
         print(f"sync-tag check cannot start: {exc}", file=sys.stderr)
         return 2
-    for path in candidates:
-        all_errors.extend(validate_file(path, repo_root))
+    for path in iter_candidate_files(repo_root, tracked):
+        all_errors.extend(validate_file(path, repo_root, frozenset(tracked)))
 
     if all_errors:
         for line in all_errors:
