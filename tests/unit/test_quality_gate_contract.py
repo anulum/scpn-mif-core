@@ -101,6 +101,7 @@ def test_generated_dependency_locks_preserve_license_headers() -> None:
     for path in (
         "requirements/ci.txt",
         "requirements/full-chain-ci.txt",
+        "requirements/tools.txt",
         "studio-web/pnpm-lock.yaml",
     ):
         # REUSE-IgnoreStart

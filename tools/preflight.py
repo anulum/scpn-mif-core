@@ -20,7 +20,8 @@ Gates (in order):
  8. `pytest tests/` (full coverage gate), then the Verilator cosimulation
     suite and the AER ingress replay (a missing Verilator fails the gate).
  9. `bandit` security lint.
-10. `cargo fmt`, warning-denied Clippy, and strict `cargo doc` (if Rust available).
+10. `cargo fmt`, warning-denied Clippy, strict `cargo doc` and the licence
+    notices of the linked crates (if Rust available).
 11. `cargo test --workspace` (if Rust available).
 12. Go documentation coverage and native `go doc` rendering (if Go available).
 13. Strict Julia `Documenter.jl` API build (if Julia is available).
@@ -197,6 +198,11 @@ def gate_cargo_doc() -> GateResult:
     )
 
 
+def gate_rust_notices() -> GateResult:
+    """Check the licence notices of the crates that the native wheel links."""
+    return _run("rust-notices", ["python3", "../tools/rust_notices.py", "--check"], cwd=REPO / "scpn-mif-rs")
+
+
 def gate_cargo_test() -> GateResult:
     """Run the Rust workspace tests with all features."""
     return _run("cargo-test", ["cargo", "test", "--workspace", "--all-features"], cwd=REPO / "scpn-mif-rs")
@@ -347,6 +353,7 @@ def main(argv: list[str] | None = None) -> int:
         gates.append(gate_cargo_fmt())
         gates.append(gate_cargo_clippy())
         gates.append(gate_cargo_doc())
+        gates.append(gate_rust_notices())
         if not args.no_tests:
             gates.append(gate_cargo_test())
 

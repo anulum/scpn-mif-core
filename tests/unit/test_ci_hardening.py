@@ -29,7 +29,8 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOWS = REPO / ".github" / "workflows"
 HARDEN = re.compile(r"^step-security/harden-runner@[0-9a-f]{40}$")
-PIP_AUDIT = re.compile(r"(?:python -m pip_audit|pip-audit) -.+$", re.MULTILINE)
+PIP_INSTALL = re.compile(r"\bpip install\b")
+PIP_AUDIT = re.compile(r"(?:python -m pip_audit|pip-audit)\"? -.+$", re.MULTILINE)
 IGNORED_ADVISORY = re.compile(r"--ignore-vuln[ =](\S+)")
 DEPENDENCY_REVIEW = re.compile(r"^actions/dependency-review-action@[0-9a-f]{40}$")
 SEMGREP_IMAGE = re.compile(r"docker\.io/semgrep/semgrep:[0-9.]+@sha256:[0-9a-f]{64}")
@@ -38,6 +39,7 @@ LOCKS = (
     "requirements.txt:requirements/full-chain-ci.txt",
     "requirements.txt:requirements/docs.txt",
     "requirements.txt:requirements/demo.txt",
+    "requirements.txt:requirements/tools.txt",
     ".github/web-checks/package-lock.json",
     "scpn-mif-rs/Cargo.lock",
     "studio-web/pnpm-lock.yaml",
@@ -119,6 +121,20 @@ def test_scan_job_go_meets_osv_scanner_minimum() -> None:
     assert len(go) == 1
     version = tuple(int(part) for part in str(go[0]["with"]["go-version"]).split("."))
     assert version >= OSV_SCANNER_MIN_GO
+
+
+def test_every_python_installation_is_pinned() -> None:
+    """Each pip installation takes a hash-locked file or one local source without dependencies."""
+    installs = [
+        (workflow, line.strip())
+        for workflow, _, steps in runner_jobs()
+        for step in steps
+        for line in str(step.get("run", "")).splitlines()
+        if PIP_INSTALL.search(line)
+    ]
+    assert installs
+    for workflow, line in installs:
+        assert "--require-hashes -r requirements/" in line or "--no-deps" in line, f"{workflow}: {line}"
 
 
 def test_osv_exceptions_mirror_pip_audit_and_expire() -> None:

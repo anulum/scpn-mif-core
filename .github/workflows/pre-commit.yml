@@ -34,11 +34,11 @@ jobs:
       - name: Install project, dev tools, and pre-commit
         # The `mypy-strict`, `sync-tag linter`, and `secret-pattern scan` local
         # hooks run with `language: system`; they need mypy, numpy, and the
-        # importable package on PATH, so install the dev extra alongside
-        # pre-commit rather than pre-commit alone.
+        # importable package on PATH, so install the locked development set,
+        # which holds pre-commit too, rather than pre-commit alone.
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]" pre-commit
+          python -m pip install --require-hashes -r requirements/ci.txt
+          python -m pip install --no-deps --no-build-isolation -e .
       - name: Install hadolint (verified digest)
         run: |
           curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
