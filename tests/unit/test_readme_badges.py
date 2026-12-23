@@ -46,6 +46,7 @@ AUDITED_BADGES = (
     "[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20768029.svg)](https://doi.org/10.5281/zenodo.20768029)",
     "[![Software Heritage](https://archive.softwareheritage.org/badge/swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1/)](https://archive.softwareheritage.org/swh:1:snp:92104ed45965bd766a1d5fbcf8466a329dd2d3b1;origin=https://github.com/anulum/scpn-mif-core)",
     "[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)",
+    "[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)",
     "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anulum/scpn-mif-core/blob/main/notebooks/merge_trigger_quickstart.ipynb)",
     "[![Launch Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/anulum/scpn-mif-core/main?labpath=notebooks%2Fmerge_trigger_quickstart.ipynb)",
 )

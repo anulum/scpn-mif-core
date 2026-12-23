@@ -103,3 +103,15 @@ def test_every_media_file_has_a_record_of_its_own() -> None:
 def test_a_media_file_without_a_record_is_detected() -> None:
     """The entry for all files is not a record of a single one."""
     assert record("docs/assets/unknown.png") == {}
+
+
+def test_the_readme_ends_with_the_reservation_that_the_notice_carries() -> None:
+    """Both documents carry the same dated reservation for text and data mining."""
+    heading = "## Text and data mining reservation\n"
+    readme, notice = ((REPO / name).read_text(encoding="utf-8") for name in ("README.md", "NOTICE.md"))
+    assert readme.count(heading) == notice.count(heading) == 1
+    section = readme.split(heading)[1]
+    assert section == notice.split(heading)[1]
+    assert "\n## " not in section
+    assert "Article 4(3) of\nDirective (EU) 2019/790" in section
+    assert "Reservation made on 2026-10-19." in section

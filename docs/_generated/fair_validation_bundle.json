@@ -6,8 +6,8 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:7faaa0e23c876de9a2b3091db9b4ecac0daaf95feaebeb54724c1f6677a987d9",
-      "size_bytes": 26776
+      "sha256": "sha256:8395cd083e156c3b37e35c70591b282d136f2ad4056857041f86832a82052d84",
+      "size_bytes": 27728
     },
     {
       "kind": "license",
@@ -20,8 +20,8 @@
       "kind": "license",
       "media_type": "text/markdown",
       "path": "NOTICE.md",
-      "sha256": "sha256:6216db2680ae3af902505ee2218611fad5be98de12f01582c24d75adaacd6966",
-      "size_bytes": 2886
+      "sha256": "sha256:748d3b86169d30a4ac611e05c21de55e751dcd6eed020e79ffc3457d397d54d7",
+      "size_bytes": 3684
     },
     {
       "kind": "citation-metadata",
