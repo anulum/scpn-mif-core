@@ -52,7 +52,7 @@ its version and carries its copyright and licence texts; the wheels ship that fi
 | JAX | Apache-2.0 | Differentiable kernels |
 | PyO3 | MIT/Apache-2.0 | Rust-Python bindings |
 | ndarray | MIT/Apache-2.0 | Rust numerical arrays |
-| faer | MIT/Apache-2.0 | Rust linear algebra |
+| nalgebra | Apache-2.0 | Rust linear algebra |
 | Verilator | LGPL-3.0 | SystemVerilog simulator (test-only) |
 | Yosys / SymbiYosys | ISC | Formal-verification tool-chain (test-only) |
 | nuXmv | non-commercial research | Timed-automata back-end (test-only) |

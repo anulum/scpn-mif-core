@@ -38,14 +38,15 @@ REFERENCE_JOBS = (
     ("ci-studio-product.yml", "studio-web"),
     ("ci-repository-governance.yml", "sync-tags"),
 )
-SETUP_PROGRAMS = frozenset({"sudo", "corepack", "rustup", "rustc"})
+SETUP_PROGRAMS = frozenset({"sudo", "rustup", "rustc"})
+SETUP_SCRIPTS = frozenset({"../tools/setup_pnpm.sh"})
 
 Command = tuple[str, tuple[str, ...]]
 
 
 def is_setup(argv: tuple[str, ...]) -> bool:
     """Return whether a hosted command prepares the runner instead of checking."""
-    if argv[0] in SETUP_PROGRAMS:
+    if argv[0] in SETUP_PROGRAMS or (argv[0] == "bash" and argv[1] in SETUP_SCRIPTS):
         return True
     return "install" in argv[:4] and argv[0] in {"python", "pip", "pnpm"}
 
@@ -161,5 +162,7 @@ def test_setup_steps_are_not_gates() -> None:
     assert is_setup(("python", "-m", "pip", "install", "-e", "."))
     assert is_setup(("pnpm", "install", "--frozen-lockfile"))
     assert is_setup(("sudo", "apt-get", "update"))
+    assert is_setup(("bash", "../tools/setup_pnpm.sh", "$RUNNER_TEMP"))
+    assert not is_setup(("bash", "tools/other.sh"))
     assert not is_setup(("pnpm", "lint"))
     assert not is_setup(("python", "tools/check_secrets.py", "--tree", "."))

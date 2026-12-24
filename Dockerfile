@@ -17,8 +17,8 @@
 # PNG artifacts into campaigns/results/ inside the container.
 
 # python:3.14-slim, pinned to its multi-architecture index digest
-# (resolved 2026-12-23); Dependabot's docker ecosystem proposes digest updates.
-FROM python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+# (resolved 2026-12-24); Dependabot's docker ecosystem proposes digest updates.
+FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends make=4.4.1-2 \

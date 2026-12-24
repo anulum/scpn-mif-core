@@ -10,5 +10,4 @@ SCPN MIF Core — change fragment
 
 Every workflow now installs its Python tools from a hash-locked file, also the
 release, inventory and audit jobs. The dependency audit and the inventory run in
-an environment of their own, so the inventory lists the project only. The Studio
-jobs run on Node.js 24.
+an environment of their own, so the inventory lists the project only.

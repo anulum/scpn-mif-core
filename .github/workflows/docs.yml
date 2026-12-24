@@ -55,7 +55,7 @@ jobs:
             --root-dir "$RUNNER_TEMP/pages" site './**/*.md'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          node-version: "24"
+          node-version: "26"
       - name: Accessibility of every built page (WCAG 2.2 AA)
         run: make accessibility
       - name: Change fragments render into release notes
