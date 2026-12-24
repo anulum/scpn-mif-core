@@ -32,7 +32,7 @@ Result data: [`results/merge_preemption.json`](results/merge_preemption.json).
 Reproduce (deterministic for the committed seed):
 
 ```bash
-python campaigns/merge_preemption_campaign.py
+python -m campaigns.merge_preemption_campaign
 ```
 
 Scope: this is a software-level kinematic Monte-Carlo over the MIF-owned
@@ -56,7 +56,7 @@ Result data: [`results/faraday_compression_recovery.json`](results/faraday_compr
 Reproduce (deterministic — the trajectory is analytic):
 
 ```bash
-python campaigns/faraday_compression_recovery.py
+python -m campaigns.faraday_compression_recovery
 ```
 
 Scope: the compression trajectory is a **prescribed input**, not a self-consistent

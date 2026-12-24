@@ -29,7 +29,7 @@ quadrature.
 
 Run with::
 
-    python campaigns/faraday_compression_recovery.py
+    python -m campaigns.faraday_compression_recovery
 """
 
 from __future__ import annotations
@@ -37,12 +37,14 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
 
+from campaigns.figures import write_figure
 from scpn_mif_core import (
     FaradayRecoveryReport,
     FaradayRecoverySpec,
@@ -54,23 +56,11 @@ FloatArray = NDArray[np.float64]
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 RESULT_PATH = RESULTS_DIR / "faraday_compression_recovery.json"
 FIGURE_PATH = RESULTS_DIR / "faraday_compression_recovery.png"
-# House PNG metadata of the figure (no tool name; ``Software: None`` drops
-# the entry matplotlib would add).
-FIGURE_METADATA: dict[str, str | None] = {
-    "Title": "SCPN-MIF-CORE — Faraday recovery over a prescribed compression stroke",
-    "Author": "Miroslav Šotek, ANULUM",
-    "Description": (
-        "Flux, back-EMF and recovered-power waveforms of the Faraday-recovery carrier "
-        "evaluated on a prescribed FRC compression stroke."
-    ),
-    "Copyright": (
-        "Concepts 1996-2026 Miroslav Šotek. All rights reserved.; Code 2020-2026 "
-        "Miroslav Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial "
-        "licensing: protoscience@anulum.li."
-    ),
-    "Comment": "SCPN Reactor Systems figure. Repository: https://github.com/anulum/scpn-mif-core",
-    "Software": None,
-}
+FIGURE_TITLE = "Faraday recovery over a prescribed compression stroke"
+FIGURE_DESCRIPTION = (
+    "Flux, back-EMF and recovered-power waveforms of the Faraday-recovery carrier "
+    "evaluated on a prescribed FRC compression stroke."
+)
 
 # Prescribed compression stroke in the Slough 2011 merging-and-compression
 # regime: decimetre-to-centimetre separatrix radius, microsecond stroke,
@@ -277,7 +267,7 @@ def write_result(result: RecoveryCampaignResult, path: Path = RESULT_PATH) -> Pa
     return path
 
 
-def render_figure(result: RecoveryCampaignResult, path: Path = FIGURE_PATH) -> Path:
+def render_figure(result: RecoveryCampaignResult, path: Path = FIGURE_PATH, today: date | None = None) -> Path:
     """Render the flux, back-EMF, and recovered-power waveforms to a PNG."""
     import matplotlib
 
@@ -287,7 +277,6 @@ def render_figure(result: RecoveryCampaignResult, path: Path = FIGURE_PATH) -> P
     report = result.report
     time_us = report.time_s * 1.0e6
 
-    path.parent.mkdir(parents=True, exist_ok=True)
     figure, (top, bottom) = plt.subplots(2, 1, figsize=(7.0, 6.0), sharex=True)
 
     top.plot(time_us, report.flux_Wb * 1.0e3, color="tab:blue", label="flux Φ")
@@ -308,7 +297,8 @@ def render_figure(result: RecoveryCampaignResult, path: Path = FIGURE_PATH) -> P
     bottom.grid(visible=True, alpha=0.3)
 
     figure.tight_layout()
-    figure.savefig(path, dpi=150, metadata=FIGURE_METADATA)
+    day = today if today is not None else datetime.now(UTC).date()
+    write_figure(figure, path, FIGURE_TITLE, FIGURE_DESCRIPTION, day)
     plt.close(figure)
     return path
 

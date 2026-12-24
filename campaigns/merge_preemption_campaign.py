@@ -21,19 +21,21 @@ operates. Results are deterministic for a fixed seed.
 
 Run with::
 
-    python campaigns/merge_preemption_campaign.py
+    python -m campaigns.merge_preemption_campaign
 """
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from campaigns.figures import write_figure
 from scpn_mif_core import (
     CapacitorBankSpec,
     KinematicSafetySpec,
@@ -46,24 +48,12 @@ from scpn_mif_core.merge_trigger import MergeTriggerOutcome, MergeTriggerScenari
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 RESULT_PATH = RESULTS_DIR / "merge_preemption.json"
 FIGURE_PATH = RESULTS_DIR / "merge_preemption.png"
-# House PNG metadata of the figure (no tool name; ``Software: None`` drops
-# the entry matplotlib would add).
-FIGURE_METADATA: dict[str, str | None] = {
-    "Title": "SCPN-MIF-CORE — Merge-trigger preemption boundary",
-    "Author": "Miroslav Šotek, ANULUM",
-    "Description": (
-        "Fire and unsafe-abort fractions of a seeded Monte-Carlo over the FRC "
-        "merge-trigger decision boundary, against the nominal half-separation of the "
-        "two plasmoids."
-    ),
-    "Copyright": (
-        "Concepts 1996-2026 Miroslav Šotek. All rights reserved.; Code 2020-2026 "
-        "Miroslav Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial "
-        "licensing: protoscience@anulum.li."
-    ),
-    "Comment": "SCPN Reactor Systems figure. Repository: https://github.com/anulum/scpn-mif-core",
-    "Software": None,
-}
+FIGURE_TITLE = "Merge-trigger preemption boundary"
+FIGURE_DESCRIPTION = (
+    "Fire and unsafe-abort fractions of a seeded Monte-Carlo over the FRC "
+    "merge-trigger decision boundary, against the nominal half-separation of the "
+    "two plasmoids."
+)
 
 DEFAULT_SEED = 20260620
 DEFAULT_TRIALS = 200
@@ -229,7 +219,7 @@ def write_result(result: CampaignResult, path: Path = RESULT_PATH) -> Path:
     return path
 
 
-def render_figure(result: CampaignResult, path: Path = FIGURE_PATH) -> Path:
+def render_figure(result: CampaignResult, path: Path = FIGURE_PATH, today: date | None = None) -> Path:
     """Render the outcome-fraction curves to a PNG and return the path."""
     import matplotlib
 
@@ -240,7 +230,6 @@ def render_figure(result: CampaignResult, path: Path = FIGURE_PATH) -> Path:
     fire = [point.fire_fraction for point in result.points]
     abort = [point.abort_unsafe_fraction for point in result.points]
 
-    path.parent.mkdir(parents=True, exist_ok=True)
     figure, axis = plt.subplots(figsize=(7.0, 4.0))
     axis.plot(separations_mm, fire, marker="o", label="fire")
     axis.plot(separations_mm, abort, marker="s", label="abort (unsafe)")
@@ -253,7 +242,8 @@ def render_figure(result: CampaignResult, path: Path = FIGURE_PATH) -> Path:
     axis.legend()
     axis.grid(visible=True, alpha=0.3)
     figure.tight_layout()
-    figure.savefig(path, dpi=150, metadata=FIGURE_METADATA)
+    day = today if today is not None else datetime.now(UTC).date()
+    write_figure(figure, path, FIGURE_TITLE, FIGURE_DESCRIPTION, day)
     plt.close(figure)
     return path
 

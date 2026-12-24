@@ -82,9 +82,9 @@ demo:
 	@echo "[2/4] FRC merge-trigger decision (locked fire vs diverging preemption)"
 	python examples/frc_merge_trigger.py
 	@echo "[3/4] merge-preemption campaign (seeded Monte-Carlo -> fire/abort boundary + figure)"
-	python campaigns/merge_preemption_campaign.py
+	python -m campaigns.merge_preemption_campaign
 	@echo "[4/4] Faraday compression-recovery campaign (recovered energy + figure)"
-	python campaigns/faraday_compression_recovery.py
+	python -m campaigns.faraday_compression_recovery
 	@echo "────────────────────────────────────────────────────────────────────"
 	@echo "Artifacts written to campaigns/results/:"
 	@echo "  merge_preemption.{json,png}, faraday_compression_recovery.{json,png}"
