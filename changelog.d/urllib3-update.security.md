@@ -8,5 +8,5 @@ Contact: www.anulum.li | protoscience@anulum.li
 SCPN MIF Core — change fragment
 -->
 
-The locks move urllib3 to 2.8.1, which repairs the vulnerabilities that its
-maintainers published for 2.8.0 and earlier.
+Every indirect dependency in the locks moves to its newest release. Several of
+them, urllib3 2.8.1 first, repair vulnerabilities that their maintainers published.
