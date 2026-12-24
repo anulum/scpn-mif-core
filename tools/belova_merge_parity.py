@@ -12,9 +12,8 @@ Anchors the MIF kinematic merge model to Belova et al., "Hybrid simulations of
 FRC merging and compression" (arXiv:2501.03425, HYM code, Helion). Every case
 constant is bound to the printed page it comes from (section III.A, pp. 6-9,
 and III.B, pp. 10-14); the compression case's initial state is read from the
-text and Fig. 8 (p. 12). See
-``.coordination/research/SCPN-MIF-CORE/belova_2501.03425_verified_constants_2026-06-20.md``
-and its 2026-10-31 correction.
+text and Fig. 8 (p. 12). ``docs/validation/belova_merge_reproduction.md`` holds
+the table and the correction of 2026-10-31.
 
 Scope (deliberately bounded by ADR 0001 — MIF owns kinematics, not reconnection):
 

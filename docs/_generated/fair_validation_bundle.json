@@ -48,8 +48,8 @@
       "kind": "supporting-artifact",
       "media_type": "text/markdown",
       "path": "bench/README.md",
-      "sha256": "sha256:b6baac1889a27953f4a13c88519bc0f2470ee1123e1b4fd889bb92cc7faeaf8b",
-      "size_bytes": 12940
+      "sha256": "sha256:eb21ad683a8b21bf7f1d3870e8d1f790ee74758c99365748a16d1e9805651275",
+      "size_bytes": 13233
     },
     {
       "kind": "supporting-artifact",
@@ -125,8 +125,8 @@
       "kind": "reproduction-tool",
       "media_type": "text/x-python",
       "path": "tools/belova_merge_parity.py",
-      "sha256": "sha256:d71beade0c4fa6f474d68d9541a3c321d1079695fffa76f30c7260e1eb115704",
-      "size_bytes": 15235
+      "sha256": "sha256:0e4a271bbe67a25d44e528a08b3f3fc0faeda321201c0e51dce051bec6316711",
+      "size_bytes": 15207
     },
     {
       "kind": "reproduction-tool",

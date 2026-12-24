@@ -182,24 +182,28 @@ python -m tools.belova_merge_parity           # rewrite the JSON
 python -m tools.belova_merge_parity --check    # fail on drift
 ```
 
-All Belova constants are verified at source (text-stated in §3.1–3.2, not figure
-digitised). The study claims only what MIF's reduced kinematics genuinely
-reproduces, within the ADR 0001 ownership boundary:
+Every Belova constant is bound to the printed page it comes from (§III.A, pp. 6–9;
+§III.B, pp. 10–14). The no-compression constants are stated in the text; the
+starting state of the compression case is read from the text on p. 10 and Fig. 8 on
+p. 12. The study claims only what MIF's reduced kinematics reproduces, within the
+ADR 0001 ownership boundary:
 
 - **Merge / no-merge classification.** The real MIF `MergeWindowMonitor`, driven
   by each no-compression Belova case as a two-plasmoid constant-velocity approach
   in Belova-normalized units, reproduces every reported outcome (5/5) when locked
   within a calibrated availability window; the data bound that window to an
   explicit interval recorded in the artifact.
-- **Ballistic closure as an upper bound.** The constant-velocity closure
-  over-predicts Belova's measured merge time (Fig 1: ~12.1 tA vs ~5 tA, factor
-  ~2.4). That gap is the reconnection-driven acceleration, FUSION-owned physics
-  (FUS-C.6); MIF reports the bound and the factor and does not model the speedup.
+- **Ballistic closure as a reference, not a bound.** The constant-velocity closure
+  over-predicts the printed time scales of Fig. 1 (~12.1 tA against peak
+  reconnection at ~5 tA, factor ~2.4), Figs 3–4 (~1.5) and Fig. 5 at ΔZ = 110
+  (~1.6), and under-predicts Fig. 5 at ΔZ = 125 (33.1 tA against ~36 tA, ~0.92).
+  The acceleration and the drag behind these gaps are FUSION-owned physics
+  (FUS-C.6); MIF reports each ratio and models neither.
 
 Compression (mirror-field) cases are excluded from the kinematic classification —
 they are FUSION physics, not MIF kinematics. The drift gate lives in
-`tests/physics_parity/test_belova_merge_parity.py`; the verified-source register
-is in `.coordination/research/SCPN-MIF-CORE/`.
+`tests/physics_parity/test_belova_merge_parity.py`;
+`docs/validation/belova_merge_reproduction.md` lists each constant with its page.
 
 ## Polyglot benchmark dashboard
 
