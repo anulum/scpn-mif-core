@@ -27,18 +27,18 @@ repos:
       - id: gitleaks
 
   - repo: https://github.com/fsfe/reuse-tool
-    rev: v6.2.0
+    rev: v6.3.0
     hooks:
       - id: reuse
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-check
       - id: ruff-format
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1.51.1
+    rev: v1.53.0
     hooks:
       - id: typos
         files: '^(src|bench|tests|tools|docs)/'
@@ -49,15 +49,15 @@ repos:
       - id: yamllint
         args: [--strict]
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
   - repo: https://github.com/ComPWA/taplo-pre-commit
     rev: v0.9.3
     hooks:
       - id: taplo-format
-  - repo: https://github.com/errata-ai/vale
-    rev: v3.30.0
+  - repo: https://github.com/vale-cli/vale
+    rev: v3.33.1
     hooks:
       - id: vale
         types: [markdown]

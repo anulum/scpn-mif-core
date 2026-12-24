@@ -36,7 +36,8 @@ def _sha256(path: Path) -> str:
 
 def _task() -> dict[str, Any]:
     document = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    return next(task for task in document["tasks"] if task["name"] == TASK_NAME)
+    task: dict[str, Any] = next(task for task in document["tasks"] if task["name"] == TASK_NAME)
+    return task
 
 
 def _payload(*, issued_utc: str, checker_version: str) -> dict[str, Any]:
