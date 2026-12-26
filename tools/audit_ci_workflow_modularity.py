@@ -16,7 +16,7 @@ from typing import Any
 
 import yaml
 
-if __package__ in {None, ""}:  # pragma: no cover - direct-script import bootstrap
+if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.ci_workflow_inventory import (
@@ -285,7 +285,7 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":  # pragma: no cover - exercised by the preflight subprocess
+if __name__ == "__main__":
     raise SystemExit(main())
 
 

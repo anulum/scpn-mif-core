@@ -7,18 +7,18 @@
 # SCPN-MIF-CORE — full-chain Verilator build adapter.
 """Build the tracked MIF trigger fabric into a real Verilator executable.
 
-All subprocess calls are shell-free and use a validated executable with fixed
-arguments; the narrow Bandit suppressions document that boundary.
+The executable is checked before use and every call hands over a fixed list of
+arguments; no shell reads a command.
 """
 
 from __future__ import annotations
 
 import os
 import shutil
-import subprocess  # nosec B404
-from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from scpn_mif_core._process import run_program
 
 
 @dataclass(frozen=True)
@@ -30,22 +30,6 @@ class TriggerFabricBuild:
     fixture_source: Path
     command: tuple[str, ...]
     verilator_version: str
-
-
-def _run_command(
-    command: Sequence[str],
-    *,
-    cwd: Path | None = None,
-    check: bool,
-) -> subprocess.CompletedProcess[str]:
-    """Run one validated, shell-free tool command and capture its output."""
-    return subprocess.run(  # noqa: S603  # nosec B603
-        command,
-        cwd=cwd,
-        check=check,
-        capture_output=True,
-        text=True,
-    )
 
 
 def build_trigger_fabric(
@@ -82,7 +66,7 @@ def build_trigger_fabric(
         "-CFLAGS",
         "-std=c++17",
     )
-    completed = _run_command(
+    completed = run_program(
         command,
         cwd=repo_root,
         check=False,
@@ -93,7 +77,7 @@ def build_trigger_fabric(
     binary = build_dir / "Vmif_trigger_fabric"
     if not binary.is_file():
         raise RuntimeError("Verilator reported success but emitted no trigger-fabric binary")
-    version = _run_command(
+    version = run_program(
         [str(executable_path), "--version"],
         check=True,
     ).stdout.strip()

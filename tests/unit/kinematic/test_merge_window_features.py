@@ -127,10 +127,11 @@ class TestFeatureVector:
         validate_merge_window_features(mapping)
 
     def test_vector_is_frozen(self) -> None:
-        """The vector cannot be changed."""
+        """No field of the vector can be changed."""
         vector = MergeWindowFeatureVector(0.0, 0.0, 0.0, 0, 1.0)
-        with pytest.raises(dataclasses.FrozenInstanceError):
-            setattr(vector, "order_parameter", 0.5)  # noqa: B010 - the frozen guard is the subject
+        for field in dataclasses.fields(vector):
+            with pytest.raises(dataclasses.FrozenInstanceError):
+                setattr(vector, field.name, 0.5)
 
 
 class TestExtraction:

@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import json
+import runpy
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -142,6 +144,22 @@ def test_cli_emit_and_check_round_trip(tmp_path: Path) -> None:
         )
         == 0
     )
+
+
+def test_receipt_is_written_by_the_script_the_release_calls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Started by its path, the tool finds the package by itself and writes a valid receipt."""
+    root = Path(claim_ledger_review.__file__).resolve().parents[1]
+    receipt = tmp_path / "receipt.json"
+    script = root / "tools" / "claim_ledger_review.py"
+    monkeypatch.setattr(sys, "path", [entry for entry in sys.path if entry != str(root)])
+    monkeypatch.setattr(
+        sys, "argv", [str(script), "emit", str(_ledger(tmp_path)), str(receipt), "--repo", str(tmp_path)]
+    )
+    with pytest.raises(SystemExit) as end:
+        runpy.run_path(str(script), run_name="__main__")
+    assert end.value.code == 0
+    assert sys.path[0] == str(root)
+    assert main(["check", str(receipt), "--expected-reviewed-commit", "a" * 40, "--max-age-days", "365"]) == 0
 
 
 def test_build_receipt_counts_public_unblocked_claim(tmp_path: Path) -> None:

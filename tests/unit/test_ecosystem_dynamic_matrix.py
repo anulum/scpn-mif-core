@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -37,9 +36,10 @@ from scpn_mif_core.ecosystem import (
 )
 
 
-def _completed(stdout: str = "", stderr: str = "", returncode: int = 0) -> subprocess.CompletedProcess[str]:
-    """Build a fake subprocess result for the ``_run_python`` boundary."""
-    return subprocess.CompletedProcess(args=["python"], returncode=returncode, stdout=stdout, stderr=stderr)
+def _prepend_to_package(repo: Path, package: str, code: str) -> None:
+    """Let the package of a written sibling run ``code`` first when it is imported."""
+    source = repo / "src" / package / "__init__.py"
+    source.write_text(code + source.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def test_dynamic_ecosystem_report_reads_versions_and_surfaces(tmp_path: Path) -> None:
@@ -361,19 +361,14 @@ def test_runtime_import_preserves_existing_pythonpath(tmp_path: Path, monkeypatc
     assert row.import_status == "ok"
 
 
-def test_isolated_sibling_timeout_is_reported_instead_of_crashing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A sibling import that times out returns code 124 with a timeout message."""
-
-    def timeout(*_args: object, **_kwargs: object) -> None:
-        raise subprocess.TimeoutExpired(cmd="python", timeout=30.0)
-
-    monkeypatch.setattr(subprocess, "run", timeout)
-    result = ecosystem_module._run_python(tmp_path, "print('never')")
-    assert result.returncode == 124
-    assert result.stdout == ""
-    assert "timed out after 30 seconds" in result.stderr
+def test_isolated_sibling_timeout_is_reported_instead_of_crashing(tmp_path: Path) -> None:
+    """A sibling whose import does not come back is ended and reported as a failed import."""
+    _write_fake_control(tmp_path)
+    _prepend_to_package(tmp_path / "SCPN-CONTROL", "scpn_control", "import time\ntime.sleep(600)\n")
+    row = generate_ecosystem_report(tmp_path, inspection_timeout_s=0.5).require("scpn-control")
+    assert row.import_status == "error"
+    assert row.import_detail == "isolated sibling inspection timed out after 0.5 seconds"
+    assert row.status == STATUS_BLOCKED_RUNTIME
 
 
 def test_render_handles_rows_without_notes() -> None:
@@ -540,7 +535,7 @@ def test_runtime_import_without_existing_pythonpath(tmp_path: Path, monkeypatch:
 def test_generic_surface_without_module_or_file_is_ready(tmp_path: Path) -> None:
     """A surface with neither module nor file is declared ready."""
     surface = SurfaceSpec(name="freeform", detail="declared ready with neither module nor file")
-    report = ecosystem_module._generic_surface_report(tmp_path, surface)
+    report = ecosystem_module._generic_surface_report(tmp_path, surface, 1.0)
     assert report.status == STATUS_READY
     assert report.detail == "declared ready with neither module nor file"
 
@@ -574,38 +569,40 @@ def test_quantum_all_future_symbols_present_marks_lane_surface_ready(tmp_path: P
     assert row.evidence_blocked is False
 
 
-def test_runtime_import_non_json_output_is_recorded_as_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Non-JSON import output is recorded as an error."""
-    monkeypatch.setattr(ecosystem_module, "_run_python", lambda *a, **k: _completed(stdout="not json"))
+def test_runtime_import_non_json_output_is_recorded_as_error(tmp_path: Path) -> None:
+    """A sibling that prints after the answer leaves no JSON on the last line: an error."""
     _write_fake_control(tmp_path)
+    _prepend_to_package(
+        tmp_path / "SCPN-CONTROL", "scpn_control", "import atexit\natexit.register(print, 'not json')\n"
+    )
     row = generate_ecosystem_report(tmp_path).require("scpn-control")
     assert row.import_status == "error"
     assert "did not return JSON" in row.import_detail
     assert any("did not return JSON" in surface.detail for surface in row.surfaces)
 
 
-def test_runtime_error_with_empty_streams_uses_fallback_detail(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """An import error without output gets the fallback detail."""
-    monkeypatch.setattr(ecosystem_module, "_run_python", lambda *a, **k: _completed(returncode=1))
+def test_runtime_error_with_empty_streams_uses_fallback_detail(tmp_path: Path) -> None:
+    """A sibling that ends the interpreter without a word gets the fallback detail."""
     _write_fake_control(tmp_path)
+    _prepend_to_package(tmp_path / "SCPN-CONTROL", "scpn_control", "raise SystemExit(1)\n")
     assert generate_ecosystem_report(tmp_path).require("scpn-control").import_detail == "import failed"
 
 
-def test_fusion_subprocess_failure_blocks_runtime(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A failing FUSION probe blocks the runtime surface."""
-    monkeypatch.setattr(
-        ecosystem_module, "_run_python", lambda *a, **k: _completed(stderr="ImportError: boom", returncode=1)
-    )
+def test_fusion_subprocess_failure_blocks_runtime(tmp_path: Path) -> None:
+    """A FUSION checkout that cannot be imported blocks the runtime surface."""
     _write_fake_fusion(tmp_path)
+    _prepend_to_package(tmp_path / "SCPN-FUSION-CORE", "scpn_fusion", "raise ImportError('boom')\n")
     row = generate_ecosystem_report(tmp_path).require("scpn-fusion-core")
     assert row.surfaces[0].status == STATUS_BLOCKED_RUNTIME
     assert "boom" in row.surfaces[0].detail
 
 
-def test_fusion_non_json_output_blocks_runtime(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Non-JSON FUSION probe output blocks the runtime surface."""
-    monkeypatch.setattr(ecosystem_module, "_run_python", lambda *a, **k: _completed(stdout="garbage line"))
+def test_fusion_non_json_output_blocks_runtime(tmp_path: Path) -> None:
+    """A FUSION checkout that prints after the answer blocks the runtime surface."""
     _write_fake_fusion(tmp_path)
+    _prepend_to_package(
+        tmp_path / "SCPN-FUSION-CORE", "scpn_fusion", "import atexit\natexit.register(print, 'garbage line')\n"
+    )
     row = generate_ecosystem_report(tmp_path).require("scpn-fusion-core")
     assert row.surfaces[0].status == STATUS_BLOCKED_RUNTIME
     assert "did not return JSON" in row.surfaces[0].detail

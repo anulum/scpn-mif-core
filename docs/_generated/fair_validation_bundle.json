@@ -6,7 +6,7 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:75ebd26f5e34182ef9bb69744017dd3cfaf25d217200b93358d488d26ad928b0",
+      "sha256": "sha256:2bc819b71cb1da69ca2c64834f1ef6ecd8ad25d869fcc7e7f0cc30ad1a2fce58",
       "size_bytes": 27737
     },
     {
@@ -41,8 +41,8 @@
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "pyproject.toml",
-      "sha256": "sha256:3e94546d7003f81aedbcaeaec18f5f7c02cef01e90e2e3bf20e17e94791b912e",
-      "size_bytes": 13253
+      "sha256": "sha256:920afb78f7d3d184d507de978d1a0def67b1d500b8a8f0031b7a06ab96b9bbdc",
+      "size_bytes": 13724
     },
     {
       "kind": "supporting-artifact",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:fdf0715abfe2bc3b094baa308a070df68211c668f2db48cfbdd99abccbba21bb",
-      "size_bytes": 41792
+      "sha256": "sha256:8cc0db406f930551147ec17f7ae63ab040d0b5d2cc9d0417a7c1091a5d92239d",
+      "size_bytes": 41837
     },
     {
       "kind": "generated-dashboard",
@@ -139,15 +139,15 @@
       "kind": "reproduction-tool",
       "media_type": "text/x-python",
       "path": "tools/claim_ledger_review.py",
-      "sha256": "sha256:f5d7afe5549c0e26a9cfa48b86af0a2b46a726ed7b540e86cb19e248edd5943a",
-      "size_bytes": 10874
+      "sha256": "sha256:380e5a8d6f111db5df8e1d701708c1c9f63167be1dca007d4c9ff579c4bc895f",
+      "size_bytes": 10821
     },
     {
       "kind": "reproduction-tool",
       "media_type": "text/x-python",
       "path": "tools/fair_validation_bundle.py",
-      "sha256": "sha256:8510f72199dd2340eea788af63791c30afdc10dd8a832dca196da87f1d7f4830",
-      "size_bytes": 17057
+      "sha256": "sha256:9fb4202f78a577133f04dbb5ab133d5a473dd4f616c12fef78a1b7c614a8da59",
+      "size_bytes": 17037
     },
     {
       "kind": "reproduction-tool",
@@ -195,8 +195,8 @@
       "kind": "verification-test",
       "media_type": "text/x-python",
       "path": "tests/unit/test_claim_ledger_review.py",
-      "sha256": "sha256:cc8738f9d37f950601d42beaad6ebaa04a9fac2d3b8e7555e2e2144a258d8f25",
-      "size_bytes": 10170
+      "sha256": "sha256:ba2662f2f1c55d29110eab9c0b1ca729b94e8902fbd3342143e7ca9755fb4ac7",
+      "size_bytes": 11077
     },
     {
       "kind": "verification-test",

@@ -41,7 +41,7 @@ import argparse
 import datetime as dt
 import re
 import shutil
-import subprocess  # nosec B404  # fixed-argument Git tracked-file inventory
+import subprocess
 import sys
 from pathlib import Path
 
@@ -194,7 +194,7 @@ def tracked_names(repo_root: Path) -> list[str]:
         [git, "-C", str(repo_root), "ls-files", "-z"],
         check=False,
         capture_output=True,
-    )  # nosec B603  # executable is resolved locally; arguments are not interpreted by a shell
+    )
     if result.returncode != 0:
         detail = result.stderr.decode("utf-8", errors="replace").strip()
         raise SyncTagError(f"cannot enumerate tracked files: {detail or 'git ls-files failed'}")

@@ -7,8 +7,8 @@
 # SCPN-MIF-CORE — causal Fusion-to-Fire runtime.
 """Execute the real Fusion, CONTROL, stochastic and RTL demonstration chain.
 
-Git provenance is read with shell-free calls to the ``shutil``-resolved binary
-and fixed arguments; the narrow Bandit suppressions document that boundary.
+Git provenance is read with calls to the ``shutil``-resolved binary and fixed
+lists of arguments; no shell reads a command.
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from __future__ import annotations
 import importlib
 import importlib.metadata
 import shutil
-import subprocess  # nosec B404
 import sys
 import tempfile
 from collections.abc import Sequence
@@ -25,6 +24,7 @@ from typing import Any, Final, Literal, cast
 
 import numpy as np
 
+from scpn_mif_core._process import run_program
 from scpn_mif_core.ecosystem import default_code_root, sibling_checkout
 from scpn_mif_core.kinematic import KinematicSafetySpec, MergeWindowSpec, MovingFrameUPDESpec
 from scpn_mif_core.lifecycle import CapacitorBankSpec, PulseSpec
@@ -581,13 +581,7 @@ def _git_metadata(repo: Path) -> dict[str, JsonValue]:
         raise FullChainError("Git is required to bind repository provenance")
 
     def git_output(*arguments: str) -> str:
-        return subprocess.run(  # noqa: S603  # nosec B603
-            [git, *arguments],
-            cwd=repo,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
+        return run_program([git, *arguments], cwd=repo, check=True).stdout
 
     sha = git_output("rev-parse", "HEAD").strip()
     status = git_output("status", "--porcelain")

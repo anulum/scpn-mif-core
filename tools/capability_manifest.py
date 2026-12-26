@@ -681,10 +681,10 @@ def _tracked(repo: Path) -> frozenset[str] | None:
         return None
     top = subprocess.run(
         [git, "-C", str(repo), "rev-parse", "--show-toplevel"], check=False, capture_output=True, text=True
-    )  # nosec B603  # executable resolved locally; fixed arguments, no shell
+    )
     if top.returncode != 0 or Path(top.stdout.strip()).resolve() != repo.resolve():
         return None
-    listed = subprocess.run([git, "-C", str(repo), "ls-files", "-z"], check=True, capture_output=True)  # nosec B603  # executable resolved locally; fixed arguments, no shell
+    listed = subprocess.run([git, "-C", str(repo), "ls-files", "-z"], check=True, capture_output=True)
     return frozenset(path for path in listed.stdout.decode("utf-8", errors="surrogateescape").split("\0") if path)
 
 

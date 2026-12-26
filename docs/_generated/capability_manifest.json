@@ -659,7 +659,7 @@
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
-    "test_files": 147
+    "test_files": 148
   },
   "documentation": {
     "public_pages": [
@@ -1164,6 +1164,7 @@
       "tests/unit/test_makefile_roadmap_targets.py",
       "tests/unit/test_merge_trigger.py",
       "tests/unit/test_paper_package.py",
+      "tests/unit/test_process_boundary.py",
       "tests/unit/test_public_api_facade.py",
       "tests/unit/test_public_interactive_surfaces.py",
       "tests/unit/test_public_paths.py",

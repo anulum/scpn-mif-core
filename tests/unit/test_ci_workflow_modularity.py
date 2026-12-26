@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import json
+import runpy
+import sys
 from pathlib import Path
 
 import pytest
@@ -107,6 +109,19 @@ def test_live_inventory_is_complete_unique_bounded_and_byte_identical() -> None:
     assert set(policy["legacy_job_sha256"]) == set(jobs) - {"workflow-modularity", "versions"}
     assert modularity.audit_ci_workflow_modularity(policy) == []
     assert modularity.main() == 0
+
+
+def test_audit_runs_as_the_script_the_workflow_calls(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Started by its path, the audit finds the package by itself and passes on this repository."""
+    script = inventory.REPOSITORY_ROOT / "tools" / "audit_ci_workflow_modularity.py"
+    monkeypatch.setattr(sys, "path", [entry for entry in sys.path if entry != str(inventory.REPOSITORY_ROOT)])
+    with pytest.raises(SystemExit) as end:
+        runpy.run_path(str(script), run_name="__main__")
+    assert end.value.code == 0
+    assert sys.path[0] == str(inventory.REPOSITORY_ROOT)
+    assert capsys.readouterr().err == ""
 
 
 def test_inventory_reconstructs_real_jobs_and_resolves_owners() -> None:

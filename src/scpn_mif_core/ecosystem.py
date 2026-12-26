@@ -11,14 +11,16 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess  # nosec B404  # controlled fixed-arg sibling inspection, never shell
+import subprocess
 import sys
 import tomllib
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
+
+from scpn_mif_core._process import run_program
 
 STATUS_READY = "ready"
 STATUS_READY_WITH_BLOCKERS = "ready_with_external_blockers"
@@ -27,6 +29,9 @@ STATUS_BLOCKED_RUNTIME = "blocked_runtime_dependency"
 STATUS_BLOCKED_SURFACE = "blocked_surface"
 STATUS_DEFERRED = "deferred_not_required_for_current_gate"
 STATUS_MISSING_REPO = "missing_repo"
+
+INSPECTION_TIMEOUT_S: Final = 30.0
+"""Seconds one isolated look into a sibling checkout may take."""
 
 
 @dataclass(frozen=True)
@@ -372,10 +377,27 @@ def generate_ecosystem_report(
     code_root: Path | str | None = None,
     *,
     generated_at_utc: str | None = None,
+    inspection_timeout_s: float = INSPECTION_TIMEOUT_S,
 ) -> EcosystemReport:
-    """Inspect sibling source trees and optional runtime imports."""
+    """Inspect sibling source trees and optional runtime imports.
+
+    Parameters
+    ----------
+    code_root : Path, str or None
+        Directory that holds the sibling checkouts; None looks it up.
+    generated_at_utc : str or None
+        Time written into the report; None takes the current one.
+    inspection_timeout_s : float
+        Seconds one isolated import of a sibling may take. A slower import is
+        reported as a failed one.
+
+    Returns
+    -------
+    EcosystemReport
+        One row for every sibling, present or not.
+    """
     root = Path(code_root).expanduser().resolve() if code_root is not None else default_code_root()
-    siblings = tuple(_inspect_sibling(root, spec) for spec in SIBLINGS)
+    siblings = tuple(_inspect_sibling(root, spec, inspection_timeout_s) for spec in SIBLINGS)
     return EcosystemReport(
         generated_at_utc=generated_at_utc or datetime.now(UTC).replace(microsecond=0).isoformat(),
         code_root=str(root),
@@ -457,7 +479,7 @@ def compatibility_report_json(report: EcosystemReport) -> str:
     return json.dumps(report.to_dict(), indent=2, sort_keys=True) + "\n"
 
 
-def _inspect_sibling(root: Path, spec: SiblingSpec) -> SiblingReport:
+def _inspect_sibling(root: Path, spec: SiblingSpec, timeout_s: float) -> SiblingReport:
     repo_path = sibling_checkout(root, spec.repo_dir)
     relative_path = repo_path.relative_to(root).as_posix()
     if not repo_path.exists():
@@ -479,8 +501,8 @@ def _inspect_sibling(root: Path, spec: SiblingSpec) -> SiblingReport:
         )
 
     source_version = _pyproject_version(repo_path)
-    import_status, import_detail, import_version = _runtime_import(repo_path, spec.module)
-    surfaces = _surface_reports(repo_path, spec)
+    import_status, import_detail, import_version = _runtime_import(repo_path, spec.module, timeout_s)
+    surfaces = _surface_reports(repo_path, spec, timeout_s)
     status = _sibling_status(spec, import_status, surfaces)
     notes = _notes(spec, import_status, import_detail, import_version, source_version)
     return SiblingReport(
@@ -522,14 +544,14 @@ def _pyproject_version(repo_path: Path) -> str | None:
     return None
 
 
-def _runtime_import(repo_path: Path, module_name: str) -> tuple[str, str, str | None]:
+def _runtime_import(repo_path: Path, module_name: str, timeout_s: float) -> tuple[str, str, str | None]:
     script = (
         "import importlib,json\n"
         f"module=importlib.import_module({module_name!r})\n"
         "print(json.dumps({'version': getattr(module, '__version__', None), "
         "'file': getattr(module, '__file__', None)}))\n"
     )
-    process = _run_python(repo_path, script)
+    process = _run_python(repo_path, script, timeout_s)
     if process.returncode != 0:
         detail = _compact_error(process.stderr) or _compact_error(process.stdout) or "import failed"
         return "error", detail, None
@@ -543,17 +565,17 @@ def _runtime_import(repo_path: Path, module_name: str) -> tuple[str, str, str | 
     return "ok", detail, version if isinstance(version, str) else None
 
 
-def _surface_reports(repo_path: Path, spec: SiblingSpec) -> tuple[SurfaceReport, ...]:
+def _surface_reports(repo_path: Path, spec: SiblingSpec, timeout_s: float) -> tuple[SurfaceReport, ...]:
     if spec.key == "scpn-fusion-core":
-        return (_fusion_frc_surface_report(repo_path),)
+        return (_fusion_frc_surface_report(repo_path, timeout_s),)
     if spec.key == "scpn-quantum-control":
-        return _quantum_surface_reports(repo_path, spec.surfaces)
-    return tuple(_generic_surface_report(repo_path, surface) for surface in spec.surfaces)
+        return _quantum_surface_reports(repo_path, spec.surfaces, timeout_s)
+    return tuple(_generic_surface_report(repo_path, surface, timeout_s) for surface in spec.surfaces)
 
 
-def _generic_surface_report(repo_path: Path, surface: SurfaceSpec) -> SurfaceReport:
+def _generic_surface_report(repo_path: Path, surface: SurfaceSpec, timeout_s: float) -> SurfaceReport:
     if surface.module:
-        return _module_symbol_report(repo_path, surface)
+        return _module_symbol_report(repo_path, surface, timeout_s)
     if surface.file_path:
         target = repo_path / surface.file_path
         if not target.exists():
@@ -566,14 +588,14 @@ def _generic_surface_report(repo_path: Path, surface: SurfaceSpec) -> SurfaceRep
     return SurfaceReport(surface.name, STATUS_READY, surface.detail)
 
 
-def _module_symbol_report(repo_path: Path, surface: SurfaceSpec) -> SurfaceReport:
+def _module_symbol_report(repo_path: Path, surface: SurfaceSpec, timeout_s: float) -> SurfaceReport:
     script = (
         "import importlib,json\n"
         f"module=importlib.import_module({surface.module!r})\n"
         f"symbols={list(surface.symbols)!r}\n"
         "print(json.dumps({'missing': [name for name in symbols if not hasattr(module, name)]}))\n"
     )
-    process = _run_python(repo_path, script)
+    process = _run_python(repo_path, script, timeout_s)
     if process.returncode != 0:
         detail = _compact_error(process.stderr) or _compact_error(process.stdout) or "surface import failed"
         return SurfaceReport(surface.name, STATUS_BLOCKED_RUNTIME, detail)
@@ -587,7 +609,7 @@ def _module_symbol_report(repo_path: Path, surface: SurfaceSpec) -> SurfaceRepor
     return SurfaceReport(surface.name, STATUS_READY, surface.detail)
 
 
-def _fusion_frc_surface_report(repo_path: Path) -> SurfaceReport:
+def _fusion_frc_surface_report(repo_path: Path, timeout_s: float) -> SurfaceReport:
     mif_src = str(Path(__file__).resolve().parents[1])
     fusion_src = str(repo_path / "src")
     script = (
@@ -598,7 +620,7 @@ def _fusion_frc_surface_report(repo_path: Path) -> SurfaceReport:
         "print(json.dumps({'ready': report.ready_for_mif_integration, "
         "'missing': report.missing_required_symbols, 'blocked': report.blocked_claim_boundaries}))\n"
     )
-    process = _run_python(repo_path, script, extra_paths=(mif_src, fusion_src))
+    process = _run_python(repo_path, script, timeout_s, extra_paths=(mif_src, fusion_src))
     if process.returncode != 0:
         detail = _compact_error(process.stderr) or _compact_error(process.stdout) or "FUSION FRC import failed"
         return SurfaceReport("FUSION FRC public contract", STATUS_BLOCKED_RUNTIME, detail)
@@ -619,12 +641,14 @@ def _fusion_frc_surface_report(repo_path: Path) -> SurfaceReport:
     return SurfaceReport("FUSION FRC public contract", STATUS_READY, "FUS-C.1..FUS-C.7 public symbols present")
 
 
-def _quantum_surface_reports(repo_path: Path, surfaces: Sequence[SurfaceSpec]) -> tuple[SurfaceReport, ...]:
+def _quantum_surface_reports(
+    repo_path: Path, surfaces: Sequence[SurfaceSpec], timeout_s: float
+) -> tuple[SurfaceReport, ...]:
     reports: list[SurfaceReport] = []
     all_source = _repo_python_text(repo_path)
     for surface in surfaces:
         if surface.file_path:
-            reports.append(_generic_surface_report(repo_path, surface))
+            reports.append(_generic_surface_report(repo_path, surface, timeout_s))
             continue
         found = tuple(token for token in surface.tokens if token in all_source)
         missing = tuple(token for token in surface.tokens if token not in all_source)
@@ -680,7 +704,9 @@ def _notes(
     return tuple(notes)
 
 
-def _run_python(repo_path: Path, script: str, extra_paths: Sequence[str] = ()) -> subprocess.CompletedProcess[str]:
+def _run_python(
+    repo_path: Path, script: str, timeout_s: float, extra_paths: Sequence[str] = ()
+) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env.pop("PYTHONWARNINGS", None)
     paths = [str(repo_path / "src"), *extra_paths]
@@ -690,21 +716,13 @@ def _run_python(repo_path: Path, script: str, extra_paths: Sequence[str] = ()) -
     env["PYTHONPATH"] = os.pathsep.join(paths)
     args = [sys.executable, "-c", script]
     try:
-        process = subprocess.run(  # noqa: S603  # nosec B603  # fixed interpreter + script, shell=False
-            args,
-            cwd=repo_path,
-            env=env,
-            text=True,
-            capture_output=True,
-            timeout=30.0,
-            check=False,
-        )
+        process = run_program(args, cwd=repo_path, env=env, timeout=timeout_s, check=False)
     except subprocess.TimeoutExpired:
         return subprocess.CompletedProcess(
             args=args,
             returncode=124,
             stdout="",
-            stderr="isolated sibling inspection timed out after 30 seconds",
+            stderr=f"isolated sibling inspection timed out after {timeout_s:g} seconds",
         )
     process.stdout = _portable(process.stdout, repo_path)
     process.stderr = _portable(process.stderr, repo_path)
@@ -733,6 +751,7 @@ def _compact_error(text: str) -> str:
 
 
 __all__ = [
+    "INSPECTION_TIMEOUT_S",
     "SIBLINGS",
     "EcosystemReport",
     "SiblingReport",

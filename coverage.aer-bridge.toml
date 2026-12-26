@@ -12,7 +12,7 @@ branch = true
 
 [report]
 include = ["*/aer/exact_current_lif_bridge.py"]
-exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
+exclude_lines = ["if TYPE_CHECKING:"]
 show_missing = true
 skip_covered = false
 fail_under = 100

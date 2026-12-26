@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
@@ -29,6 +30,7 @@ from scpn_mif_core.aer.exact_current_lif_bridge import (
     AER_EXACT_CURRENT_EXECUTION_SCHEMA,
     AER_EXACT_CURRENT_PROJECTION_SCHEMA,
     AER_EXACT_CURRENT_TRACE_SCHEMA,
+    AerExactCurrentLIFBridge,
     AerExactCurrentProjectionError,
     AerExactCurrentProjectionSpec,
     AerProjectedTick,
@@ -297,3 +299,12 @@ def test_projection_refuses_wrong_public_inputs_and_out_of_interval_events() -> 
     wider_channel = replace(stream, events=tuple(replace(event, channel=1) for event in stream.events))
     with pytest.raises(AerExactCurrentProjectionError, match="channel exceeds"):
         project_aer_events(wider_channel, telemetry, _spec(), start_ns=0, stop_ns=8)
+
+
+def test_bridge_refuses_to_start_without_an_installed_control(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Where CONTROL cannot be imported, the bridge names the missing runtime."""
+    monkeypatch.setitem(sys.modules, "scpn_control", None)
+    monkeypatch.setitem(sys.modules, "scpn_control.scpn", None)
+    with pytest.raises(AerExactCurrentProjectionError, match="exact-current runtime is unavailable") as refusal:
+        AerExactCurrentLIFBridge.from_installed_control(_spec(), shot_id="shot-without-control")
+    assert isinstance(refusal.value.__cause__, ImportError)

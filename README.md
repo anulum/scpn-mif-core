@@ -484,7 +484,7 @@ and the hardware trigger chain are still gated (see the items above).
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 67 |
 | Optional extras | 7 |
-| Python test files | 147 |
+| Python test files | 148 |
 | Public documentation pages | 67 |
 | GitHub Actions workflows | 26 |
 

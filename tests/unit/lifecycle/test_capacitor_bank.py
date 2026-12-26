@@ -16,6 +16,7 @@ the natural-response dynamics.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from collections.abc import Callable
 from typing import Any, cast
@@ -86,10 +87,11 @@ def overdamped_spec() -> CapacitorBankSpec:
 
 
 def test_spec_is_immutable() -> None:
-    """A bank specification cannot be changed after construction."""
+    """No field of a bank specification can be changed after construction."""
     spec = underdamped_spec()
-    with pytest.raises(AttributeError):
-        setattr(spec, "capacitance_F", 1.0)  # noqa: B010 - the frozen guard is the subject
+    for field in dataclasses.fields(spec):
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            setattr(spec, field.name, 1.0)
 
 
 def test_bank_spec_property_exposes_validated_spec() -> None:
@@ -435,11 +437,12 @@ def test_state_energy_includes_capacitor_and_inductor_storage_after_current_buil
 
 
 def test_state_is_immutable() -> None:
-    """A bank state cannot be changed."""
+    """No field of a bank state can be changed."""
     bank = CapacitorBank(underdamped_spec(), initial_voltage_V=5000.0)
     state = bank.state
-    with pytest.raises(AttributeError):
-        setattr(state, "voltage_V", 0.0)  # noqa: B010 - the frozen guard is the subject
+    for field in dataclasses.fields(state):
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            setattr(state, field.name, 0.0)
 
 
 def test_state_is_a_capacitor_bank_state_instance() -> None:

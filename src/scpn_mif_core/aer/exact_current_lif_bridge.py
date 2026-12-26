@@ -22,7 +22,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from itertools import pairwise
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import TYPE_CHECKING, Any, Final, Protocol, cast
 
 from scpn_mif_core.aer.event_integrity import AerEventStream, AerLossTelemetry, MappedAerEvent
 
@@ -57,6 +57,19 @@ if TYPE_CHECKING:
         def execute(self, ticks: Sequence[object]) -> _ControlExecution: ...
 
         def reset_shot(self, shot_id: str) -> None: ...
+
+
+def _installed_control() -> tuple[Any, Any, Any]:
+    """Return CONTROL's public profile binding, runtime and transition tick classes."""
+    try:
+        from scpn_control.scpn import (
+            ExactCurrentLIFProfileBinding,
+            ExactCurrentLIFRuntime,
+            ExactCurrentLIFTransitionTick,
+        )
+    except ImportError as exc:
+        raise AerExactCurrentProjectionError("scpn-control exact-current runtime is unavailable") from exc
+    return ExactCurrentLIFProfileBinding, ExactCurrentLIFRuntime, ExactCurrentLIFTransitionTick
 
 
 def _require_u64(name: str, value: int, *, positive: bool = False) -> int:
@@ -490,12 +503,9 @@ class AerExactCurrentLIFBridge:
         AerExactCurrentProjectionError
             If the identity, sequence origin, or optional runtime is invalid.
         """
-        try:
-            from scpn_control.scpn import ExactCurrentLIFProfileBinding, ExactCurrentLIFRuntime
-        except ImportError as exc:  # pragma: no cover - optional dependency guard
-            raise AerExactCurrentProjectionError("scpn-control exact-current runtime is unavailable") from exc
-        binding = ExactCurrentLIFProfileBinding.from_installed_reference()
-        runtime = ExactCurrentLIFRuntime(spec.transition_names, binding, shot_id=shot_id)
+        profile_binding, control_runtime, _ = _installed_control()
+        binding = profile_binding.from_installed_reference()
+        runtime = control_runtime(spec.transition_names, binding, shot_id=shot_id)
         return cls(cast("_ControlRuntime", runtime), spec, shot_id=shot_id, sequence_start=sequence_start)
 
     @property
@@ -533,13 +543,8 @@ class AerExactCurrentLIFBridge:
             start_ns=self._next_start_ns,
             stop_ns=stop_ns,
         )
-        try:
-            from scpn_control.scpn import ExactCurrentLIFTransitionTick
-        except ImportError as exc:  # pragma: no cover - optional dependency guard
-            raise AerExactCurrentProjectionError("scpn-control exact-current tick API is unavailable") from exc
-        control_ticks = tuple(
-            ExactCurrentLIFTransitionTick(tick.duration_ms, tick.transition_currents) for tick in projection.ticks
-        )
+        _, _, transition_tick = _installed_control()
+        control_ticks = tuple(transition_tick(tick.duration_ms, tick.transition_currents) for tick in projection.ticks)
         execution = self.runtime.execute(control_ticks)
         self._next_start_ns = stop_ns
         next_sequence = self._next_sequence + len(stream.events)

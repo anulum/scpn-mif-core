@@ -172,6 +172,10 @@ ignore = [
 "examples/**/*.py" = ["S"]
 "campaigns/**/*.py" = ["S"]
 "tools/**/*.py" = ["S"]
+# S603 asks for a look at every process call whose arguments are not literals. The
+# package has one such call, without a shell; tests/unit/test_process_boundary.py
+# keeps every other module free of process calls.
+"src/scpn_mif_core/_process.py" = ["S603"]
 # Cosimulation harnesses and their tests drive external simulators by subprocess
 # (scope of S); docstrings are enforced there like in src/ and tools/.
 "cosim/**/*.py" = ["S"]
@@ -283,7 +287,11 @@ filterwarnings = [
 
 [tool.bandit]
 exclude_dirs = ["tests", "bench", "examples", "campaigns", "lean", "go", "scpn-mif-rs", "hdl"]
-skips = ["B101"]                                                                               # assert is fine
+# B101 is about assert. B404 and B603 report every import of subprocess and every
+# call without a shell, whatever it runs; the package makes one such call, in
+# src/scpn_mif_core/_process.py, and tests/unit/test_process_boundary.py keeps it
+# the only one. A call with a shell (B602, B604, B605) is still reported.
+skips = ["B101", "B404", "B603"]
 
 [tool.coverage.run]
 source = ["src/scpn_mif_core", "tools"]
@@ -311,7 +319,6 @@ omit = [
 
 [tool.coverage.report]
 exclude_lines = [
-    "pragma: no cover",
     "raise NotImplementedError",
     "if TYPE_CHECKING:",
     "@overload",
