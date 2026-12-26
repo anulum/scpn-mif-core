@@ -11,15 +11,14 @@ The reference cohort is every single-line gate command of the hosted Python
 Quality, Rust Quality, Secret Assurance, Studio Product and sync-tag jobs,
 with the directory it runs in. Setup steps (package installs, toolchain
 preparation) are not gates. The Full-Chain job needs sibling checkouts and
-stays a hosted-only gate. ``tools/preflight.py`` is run with its command
-runner replaced by a recorder, so the comparison is against the commands the
-preflight would really execute.
+stays a hosted-only gate. ``tools/preflight.py`` runs with a PATH whose programs
+only write down how they were called, so the comparison is against the commands
+that the preflight really starts.
 """
 
 from __future__ import annotations
 
 import shlex
-import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -80,31 +79,55 @@ def hosted_commands(workflow_texts: dict[str, str]) -> set[Command]:
     return commands
 
 
-def preflight_commands(monkeypatch: pytest.MonkeyPatch) -> set[Command]:
-    """Run the full preflight with every tool present and record its commands."""
-    recorded: set[Command] = set()
+PROGRAMS = (
+    "actionlint",
+    "bandit",
+    "cargo",
+    "git",
+    "go",
+    "julia",
+    "lake",
+    "mkdocs",
+    "mypy",
+    "pnpm",
+    "pytest",
+    "python",
+    "python3",
+    "ruff",
+    "sby",
+    "verilator",
+)
+RECORDER = """#!/bin/sh
+{ printf '%s\\037' "$(pwd -P)" "${0##*/}" "$@"; echo; } >> "$PREFLIGHT_CALLS"
+case "${0##*/} $1" in
+  "go list") echo example.org/package ;;
+  "git log") echo "Authored by Anulum Fortis & Arcane Sapience" ;;
+esac
+"""
 
-    def record(
-        name: str, cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
-    ) -> preflight.GateResult:
-        directory = (cwd or preflight.REPO).relative_to(preflight.REPO).as_posix()
-        root = str(preflight.REPO)
-        argv = tuple(
-            "python" if word == sys.executable else "." if word == root else word.removeprefix(root + "/")
-            for word in cmd
-        )
-        recorded.add((directory, argv))
-        return preflight.GateResult(name=name, ok=True, duration_s=0.0, output="")
 
-    def passing(name: str) -> preflight.GateResult:
-        return preflight.GateResult(name=name, ok=True, duration_s=0.0, output="")
+@pytest.fixture
+def local_commands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> set[Command]:
+    """Run the full preflight with programs that record their calls, and return these."""
+    programs = tmp_path / "bin"
+    programs.mkdir()
+    for name in PROGRAMS:
+        (programs / name).write_text(RECORDER, encoding="utf-8")
+        (programs / name).chmod(0o755)
+    calls = tmp_path / "calls"
+    monkeypatch.setenv("PATH", str(programs))
+    monkeypatch.setenv("PREFLIGHT_CALLS", str(calls))
+    monkeypatch.setattr(sys, "executable", str(programs / "python"))
 
-    monkeypatch.setattr(preflight, "_run", record)
-    monkeypatch.setattr(shutil, "which", lambda executable: f"/usr/bin/{executable}")
-    monkeypatch.setattr(preflight, "gate_go_doc", lambda: passing("go-doc"))
-    monkeypatch.setattr(preflight, "gate_authorship", lambda: passing("authorship-line"))
     assert preflight.main(["--formal"]) == 0
-    return recorded
+
+    root = str(preflight.REPO)
+    commands: set[Command] = set()
+    for line in calls.read_text(encoding="utf-8").splitlines():
+        directory, *argv = line.removesuffix("\037").split("\037")
+        words = tuple("." if word == root else word.removeprefix(root + "/") for word in argv)
+        commands.add((Path(directory).relative_to(preflight.REPO).as_posix(), words))
+    return commands
 
 
 def uncovered(reference: set[Command], local: set[Command]) -> set[Command]:
@@ -135,19 +158,17 @@ def test_reference_cohort_holds_every_hosted_gate_kind() -> None:
     assert not any(is_setup(argv) for _cwd, argv in reference)
 
 
-def test_preflight_runs_every_hosted_gate(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_preflight_runs_every_hosted_gate(local_commands: set[Command]) -> None:
     """The preflight runs every hosted gate command."""
-    missing = uncovered(_reference(), preflight_commands(monkeypatch))
-    assert missing == set()
+    assert uncovered(_reference(), local_commands) == set()
 
 
-def test_a_dropped_gate_is_detected(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_dropped_gate_is_detected(local_commands: set[Command]) -> None:
     """Removing any one gate from the preflight is detected."""
-    local = preflight_commands(monkeypatch)
     for dropped in sorted(_reference()):
         if dropped[1][:2] == ("pytest", "tests/"):
             continue
-        assert uncovered(_reference(), local - {dropped}) == {dropped}
+        assert uncovered(_reference(), local_commands - {dropped}) == {dropped}
 
 
 def test_a_marker_filtered_local_suite_does_not_cover_the_hosted_suite() -> None:
