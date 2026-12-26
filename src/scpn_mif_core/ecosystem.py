@@ -378,6 +378,7 @@ def generate_ecosystem_report(
     *,
     generated_at_utc: str | None = None,
     inspection_timeout_s: float = INSPECTION_TIMEOUT_S,
+    siblings: Sequence[SiblingSpec] = SIBLINGS,
 ) -> EcosystemReport:
     """Inspect sibling source trees and optional runtime imports.
 
@@ -390,6 +391,8 @@ def generate_ecosystem_report(
     inspection_timeout_s : float
         Seconds one isolated import of a sibling may take. A slower import is
         reported as a failed one.
+    siblings : sequence of SiblingSpec
+        Contracts to inspect; by default those of this project.
 
     Returns
     -------
@@ -397,11 +400,11 @@ def generate_ecosystem_report(
         One row for every sibling, present or not.
     """
     root = Path(code_root).expanduser().resolve() if code_root is not None else default_code_root()
-    siblings = tuple(_inspect_sibling(root, spec, inspection_timeout_s) for spec in SIBLINGS)
+    rows = tuple(_inspect_sibling(root, spec, inspection_timeout_s) for spec in siblings)
     return EcosystemReport(
         generated_at_utc=generated_at_utc or datetime.now(UTC).replace(microsecond=0).isoformat(),
         code_root=str(root),
-        siblings=siblings,
+        siblings=rows,
     )
 
 
@@ -585,7 +588,7 @@ def _generic_surface_report(repo_path: Path, surface: SurfaceSpec, timeout_s: fl
         if missing:
             return SurfaceReport(surface.name, STATUS_BLOCKED_SURFACE, f"missing tokens: {', '.join(missing)}")
         return SurfaceReport(surface.name, STATUS_READY, surface.detail)
-    return SurfaceReport(surface.name, STATUS_READY, surface.detail)
+    return SurfaceReport(surface.name, STATUS_BLOCKED_SURFACE, "the surface names no module and no file")
 
 
 def _module_symbol_report(repo_path: Path, surface: SurfaceSpec, timeout_s: float) -> SurfaceReport:

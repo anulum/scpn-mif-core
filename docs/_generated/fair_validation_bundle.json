@@ -181,8 +181,8 @@
       "kind": "verification-test",
       "media_type": "text/x-python",
       "path": "tests/unit/bench/test_benchmark_dashboard.py",
-      "sha256": "sha256:3f480b871220bb5cb40b455e5f6f838346508cc5079be5615cb281ffcdbd414c",
-      "size_bytes": 21586
+      "sha256": "sha256:6bda33f711f16b3010fb410e037867aaa2e237d682c330c594bd6a80bd049fac",
+      "size_bytes": 21919
     },
     {
       "kind": "verification-test",
@@ -195,15 +195,15 @@
       "kind": "verification-test",
       "media_type": "text/x-python",
       "path": "tests/unit/test_claim_ledger_review.py",
-      "sha256": "sha256:3175734ab3de6dc0ed95d0e36b2ccdeac479f77027c7cb9b601efb7dbd6e2ddc",
-      "size_bytes": 10938
+      "sha256": "sha256:4c13c00d4f509849e98022ec18e93aaaf94ee8b05c34aa7fbae75c0c568ee8ee",
+      "size_bytes": 10999
     },
     {
       "kind": "verification-test",
       "media_type": "text/x-python",
       "path": "tests/unit/test_fair_validation_bundle.py",
-      "sha256": "sha256:ec2f411c9cef5d3863169b16c8def342a58f8e8d4aa53026114027309a8ffbe0",
-      "size_bytes": 9698
+      "sha256": "sha256:99798e43a6cafbfabe5870df825c5384330dc4c51b3dadf5b8ade9c8904939ce",
+      "size_bytes": 9811
     },
     {
       "kind": "benchmark-result",

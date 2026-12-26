@@ -9,7 +9,10 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
+
+import pytest
 
 from tools import generate_compatibility_matrix as gen
 
@@ -50,27 +53,21 @@ def test_main_check_reports_stale_when_markdown_diverges(tmp_path: Path) -> None
     assert gen.main([*_args(tmp_path), "--check"]) == 1
 
 
-def test_existing_timestamp_none_for_missing(tmp_path: Path) -> None:
-    """A missing JSON matrix has no timestamp."""
-    assert gen._existing_timestamp(tmp_path / "absent.json") is None
+def test_main_check_keeps_the_time_of_the_tracked_matrix(tmp_path: Path) -> None:
+    """The check renders with the time stored in the JSON matrix, not with the present one."""
+    assert gen.main(_args(tmp_path)) == 0
+    now = json.loads((tmp_path / "matrix.json").read_text(encoding="utf-8"))["generated_at_utc"]
+    for name in ("matrix.md", "matrix.json"):
+        path = tmp_path / name
+        text = path.read_text(encoding="utf-8")
+        assert now in text
+        path.write_text(text.replace(now, "2026-06-22T13:00:00+00:00"), encoding="utf-8")
+    assert gen.main([*_args(tmp_path), "--check"]) == 0
 
 
-def test_existing_timestamp_none_for_invalid_json(tmp_path: Path) -> None:
-    """An invalid JSON matrix has no timestamp."""
-    path = tmp_path / "bad.json"
-    path.write_text("{not json", encoding="utf-8")
-    assert gen._existing_timestamp(path) is None
-
-
-def test_existing_timestamp_reads_field(tmp_path: Path) -> None:
-    """The timestamp field is read."""
-    path = tmp_path / "ok.json"
-    path.write_text('{"generated_at_utc": "2026-06-22T1300"}', encoding="utf-8")
-    assert gen._existing_timestamp(path) == "2026-06-22T1300"
-
-
-def test_existing_timestamp_none_when_field_absent_or_nonstring(tmp_path: Path) -> None:
-    """A missing or non-string timestamp gives none."""
-    path = tmp_path / "noisy.json"
-    path.write_text('{"generated_at_utc": 123}', encoding="utf-8")
-    assert gen._existing_timestamp(path) is None
+@pytest.mark.parametrize("text", ["{not json", '{"generated_at_utc": 123}', "{}"])
+def test_main_check_reports_a_json_matrix_without_a_usable_time(tmp_path: Path, text: str) -> None:
+    """An unreadable JSON matrix or one without a time is stale."""
+    assert gen.main(_args(tmp_path)) == 0
+    (tmp_path / "matrix.json").write_text(text, encoding="utf-8")
+    assert gen.main([*_args(tmp_path), "--check"]) == 1

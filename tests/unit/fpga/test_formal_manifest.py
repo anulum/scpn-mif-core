@@ -70,34 +70,33 @@ def test_manifest_records_mode_depth_catalogue_and_input_digests() -> None:
     assert {prop["kind"] for prop in liveness["named_properties"]} == {"cover"}
 
 
+_DEMO_TASK = {
+    "depth_rationale": "Depth four spans reset, observation, and induction closure.",
+    "properties": [{"id": "demo.safety", "kind": "assertion", "statement": "The demo stays safe."}],
+}
+
+
+def _demo_tree(root: Path, *, options: str = "mode prove\ndepth 4\n", catalogue: object | None = None) -> Path:
+    """Write a source tree with one proof task called demo and return its formal root."""
+    formal_root = root / "hdl" / "formal"
+    (formal_root / "safety").mkdir(parents=True)
+    source = root / "hdl" / "src" / "triggers"
+    source.mkdir(parents=True)
+    (source / "fabric.sv").write_text("module fabric; endmodule\n", encoding="utf-8")
+    (formal_root / "safety" / "demo.sby").write_text(
+        f"[options]\n{options}\n[engines]\nsmtbmc z3\n\n[script]\nread_verilog -sv fabric.sv\n\n"
+        "[files]\n../../src/triggers/fabric.sv\n",
+        encoding="utf-8",
+    )
+    document = {"schema_version": "1.0.0", "tasks": {"demo": _DEMO_TASK}} if catalogue is None else catalogue
+    (formal_root / "property_catalogue.json").write_text(json.dumps(document), encoding="utf-8")
+    return formal_root
+
+
 def test_check_detects_input_drift(tmp_path: Path) -> None:
     """Changing an RTL input after generation makes the check report drift."""
-    # Mirror a minimal formal tree into a temp repo, generate a manifest, then
-    # mutate the RTL and confirm the drift gate fires.
-    formal_root = tmp_path / "hdl" / "formal"
-    (formal_root / "safety").mkdir(parents=True)
+    formal_root = _demo_tree(tmp_path)
     src = tmp_path / "hdl" / "src" / "triggers"
-    src.mkdir(parents=True)
-    (src / "fabric.sv").write_text("module fabric; endmodule\n", encoding="utf-8")
-    sby = formal_root / "safety" / "demo.sby"
-    sby.write_text(
-        "[options]\nmode prove\ndepth 4\n\n[engines]\nsmtbmc z3\n\n[script]\nread_verilog -sv fabric.sv\n\n[files]\n../../src/triggers/fabric.sv\n",
-        encoding="utf-8",
-    )
-    (formal_root / "property_catalogue.json").write_text(
-        json.dumps(
-            {
-                "schema_version": "1.0.0",
-                "tasks": {
-                    "demo": {
-                        "depth_rationale": "Depth four spans reset, observation, and induction closure.",
-                        "properties": [{"id": "demo.safety", "kind": "assertion", "statement": "The demo stays safe."}],
-                    }
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
     manifest_path = tmp_path / "docs" / "_generated" / "formal_manifest.json"
     kwargs = {"manifest_path": manifest_path, "formal_root": formal_root, "repo": tmp_path}
 
@@ -135,13 +134,15 @@ def test_check_reports_missing_and_stale_catalogue_document(tmp_path: Path) -> N
     ]
 
 
-def test_catalogue_validation_fails_closed(tmp_path: Path) -> None:
-    """A missing catalogue, duplicate ids and empty statements are refused."""
-    path = tmp_path / "property_catalogue.json"
+def test_missing_catalogue_is_refused(tmp_path: Path) -> None:
+    """Without the property catalogue no manifest is built."""
     with pytest.raises(ValueError, match="missing formal property catalogue"):
-        formal_manifest._load_catalogue(path, {"demo"})
+        build_manifest(formal_root=_demo_tree(tmp_path), repo=tmp_path, catalogue_path=tmp_path / "absent.json")
 
-    invalid_catalogues = [
+
+@pytest.mark.parametrize(
+    ("document", "match"),
+    [
         ({"schema_version": "0", "tasks": {}}, "expected catalogue schema_version"),
         ({"schema_version": "1.0.0", "tasks": {}}, "task mismatch"),
         (
@@ -198,19 +199,21 @@ def test_catalogue_validation_fails_closed(tmp_path: Path) -> None:
             },
             "has no statement",
         ),
-    ]
-    for document, match in invalid_catalogues:
-        path.write_text(json.dumps(document), encoding="utf-8")
-        with pytest.raises(ValueError, match=match):
-            formal_manifest._load_catalogue(path, {"demo"})
+    ],
+)
+def test_malformed_catalogue_is_refused(tmp_path: Path, document: dict[str, object], match: str) -> None:
+    """A catalogue with another schema, other tasks or a malformed property is refused."""
+    formal_root = _demo_tree(tmp_path, catalogue=document)
+    with pytest.raises(ValueError, match=match):
+        build_manifest(formal_root=formal_root, repo=tmp_path, catalogue_path=formal_root / "property_catalogue.json")
 
 
-def test_parse_sby_requires_mode_and_depth(tmp_path: Path) -> None:
+@pytest.mark.parametrize("options", ["mode prove\n", "depth 4\n"])
+def test_task_without_mode_or_depth_is_refused(tmp_path: Path, options: str) -> None:
     """A .sby file without mode or depth is refused."""
-    path = tmp_path / "bad.sby"
-    path.write_text("[options]\nmode prove\n", encoding="utf-8")
+    formal_root = _demo_tree(tmp_path, options=options)
     with pytest.raises(ValueError, match="must declare mode and depth"):
-        formal_manifest._parse_sby(path)
+        build_manifest(formal_root=formal_root, repo=tmp_path, catalogue_path=formal_root / "property_catalogue.json")
 
 
 def test_catalogue_mode_mismatch_fails_closed(tmp_path: Path) -> None:

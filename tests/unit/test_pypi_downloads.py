@@ -162,9 +162,6 @@ def test_package_endpoint_encodes_path_characters() -> None:
     assert downloads.package_endpoint_path("package/name") == ("/api/packages/package%2Fname/overall")
     with pytest.raises(ValueError, match="must not be empty"):
         downloads.package_endpoint_path("  ")
-    assert downloads._valid_date(None) is None
-    assert downloads._valid_date(" 2026-07-17") is None
-    assert downloads._valid_date("20260717") is None
 
 
 def test_connection_goes_to_the_fixed_host_over_https_with_a_time_limit() -> None:
@@ -270,6 +267,9 @@ def test_duplicate_remote_object_names_fail_before_csv_write(
             "invalid category",
         ),
         (lambda payload: payload["data"][0].update(date="bad"), "invalid date"),
+        (lambda payload: payload["data"][0].update(date=None), "invalid date"),
+        (lambda payload: payload["data"][0].update(date=" 2026-07-17"), "invalid date"),
+        (lambda payload: payload["data"][0].update(date="20260717"), "invalid date"),
         (
             lambda payload: payload["data"][0].update(downloads="11"),
             "invalid downloads",

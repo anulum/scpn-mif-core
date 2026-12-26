@@ -60,16 +60,6 @@ def _extract_backend(test_name: str) -> str | None:
     return match.group("backend") if match else None
 
 
-def _kernel_from_group(group: str) -> str:
-    """Map ``capacitor_bank.step_single`` to ``lifecycle.capacitor_bank``.
-
-    The dispatch table is keyed by domain-qualified kernel name; benchmark
-    groups are keyed by short kernel name. We re-derive the qualified name
-    from the JSON's ``kernel`` field rather than the group string.
-    """
-    return group  # placeholder; the qualified name comes from the file metadata
-
-
 def _rank_backends(test_records: list[dict[str, object]]) -> list[str]:
     """Return backends ordered fastest-first by total mean step time."""
     sums: dict[str, float] = defaultdict(float)

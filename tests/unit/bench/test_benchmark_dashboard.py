@@ -226,8 +226,12 @@ def test_is_comparison_result_variants() -> None:
     assert is_comparison_result({"tests": [{}]}) is False
 
 
-def test_dispatch_keys_parses_only_the_kernels_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Dispatch keys are read only from the kernels table, ignoring comments; no table gives none."""
+def test_dispatch_key_comes_only_from_the_kernels_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A kernel gets a key only from the kernels table; without the file it has none."""
+    results = tmp_path / "results"
+    results.mkdir()
+    for kernel in ("merge_window", "key"):
+        _write(results, f"{kernel}.json", _comparison_result(kernel=kernel))
     dispatch = tmp_path / "dispatch.toml"
     dispatch.write_text(
         "\n".join(
@@ -245,10 +249,12 @@ def test_dispatch_keys_parses_only_the_kernels_table(tmp_path: Path, monkeypatch
         encoding="utf-8",
     )
     monkeypatch.setattr(benchmark_dashboard, "DISPATCH_PATH", dispatch)
-    assert benchmark_dashboard._dispatch_keys() == ("kinematic.merge_window",)
+    dashboard = build_dashboard(results_dir=results)
+    assert _kernel(dashboard, "merge_window")["dispatch_key"] == "kinematic.merge_window"
+    assert _kernel(dashboard, "key")["dispatch_key"] is None
 
     monkeypatch.setattr(benchmark_dashboard, "DISPATCH_PATH", tmp_path / "absent.toml")
-    assert benchmark_dashboard._dispatch_keys() == ()
+    assert _kernel(build_dashboard(results_dir=results), "merge_window")["dispatch_key"] is None
 
 
 # --------------------------------------------------------------------------- #

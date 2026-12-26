@@ -404,41 +404,68 @@ def test_audit_fails_loudly_on_non_mapping_workflows_and_cli_failure(
     assert "lines exceed" in capsys.readouterr().out
 
 
-def test_audit_helpers_fail_closed_on_malformed_yaml_surfaces(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Exercise malformed action, trigger, secret, job, and reader surfaces."""
-    assert modularity._needs({"needs": "one"}) == ["one"]
-    assert modularity._workflow_call_secrets({"on": "push"}) == set()
-    with pytest.raises(ValueError, match="workflow_call must be a mapping"):
-        modularity._workflow_call_secrets({"on": {"workflow_call": "bad"}})
-    with pytest.raises(ValueError, match="secrets must be a mapping"):
-        modularity._workflow_call_secrets({"on": {"workflow_call": {"secrets": []}}})
+_COORDINATOR = ".github/workflows/ci.yml"
+_CATEGORY = ".github/workflows/ci-unit-quality.yml"
+_OTHER = ".github/workflows/other.yml"
+_OTHER_JOBS = """name: Other
+jobs:
+  scalar: bad
+  local:
+    uses: ./.github/workflows/local.yml
+    steps: bad
+  mixed:
+    steps:
+      - bad
+      - run: "true"
+"""
 
-    errors: list[str] = []
-    modularity._check_action_pins({"jobs": []}, tmp_path / "bad.yml", errors)
-    modularity._check_action_pins(
-        {
-            "jobs": {
-                "scalar": "bad",
-                "local": {"uses": "./.github/workflows/local.yml", "steps": "bad"},
-                "mixed": {"steps": ["bad", {"run": "true"}]},
-            }
-        },
-        tmp_path / "mixed.yml",
-        errors,
-    )
-    assert any("jobs must be a mapping" in error for error in errors)
 
-    empty = tmp_path / "empty.yml"
-    empty.write_text("name: Empty\njobs:\n")
-    with pytest.raises(ValueError, match="workflow job not found"):
-        modularity._job_text(empty, "absent")
-
+@pytest.mark.parametrize(
+    ("name", "old", "new", "expected"),
+    [
+        (_COORDINATOR, "needs: [unit-quality]", "needs: unit-quality", None),
+        (_CATEGORY, "  workflow_call:\n", "  push:\n", "must expose only workflow_call"),
+        (_CATEGORY, "on:\n  workflow_call:\n", "on: push\n", "must expose only workflow_call"),
+        (_CATEGORY, "  workflow_call:\n", "  workflow_call: bad\n", "workflow_call must be a mapping"),
+        (_CATEGORY, "  workflow_call:\n", "  workflow_call:\n    secrets: []\n", "secrets must be a mapping"),
+        (_OTHER, "", "name: Other\njobs: []\n", "jobs must be a mapping"),
+        (_OTHER, "", _OTHER_JOBS, None),
+        ("tests/unit/test_capability_manifest.py", "", 'Path(".github/workflows/ci.yml")\n', None),
+        ("tests/unit/test_reader.py", "", 'Path(".github/workflows/ci.yml")\n', "use the distributed CI inventory"),
+    ],
+)
+def test_audit_judges_each_yaml_surface(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, old: str, new: str, expected: str | None
+) -> None:
+    """One changed trigger, secret, job or reader gives its message; an allowed form gives none."""
+    policy = _policy()
+    _write_fixture(tmp_path, policy)
     monkeypatch.setattr(modularity, "REPOSITORY_ROOT", tmp_path)
-    (tmp_path / "tests/unit").mkdir(parents=True)
-    (tmp_path / "tests/unit/test_capability_manifest.py").write_text('Path(".github/workflows/ci.yml")\n')
-    reader_errors: list[str] = []
-    modularity._check_no_direct_coordinator_readers(reader_errors)
-    assert reader_errors == []
+    path = tmp_path / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = path.read_text(encoding="utf-8") if old else ""
+    assert old in text
+    path.write_text(text.replace(old, new) if old else new, encoding="utf-8")
+
+    errors = modularity.audit_ci_workflow_modularity(policy)
+
+    if expected is None:
+        assert errors == []
+    else:
+        assert any(expected in error for error in errors)
+
+
+def test_audit_refuses_a_job_whose_text_block_cannot_be_found(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A job in flow style has no block of its own, so its digest cannot be compared."""
+    policy = _policy()
+    _write_fixture(tmp_path, policy)
+    monkeypatch.setattr(modularity, "REPOSITORY_ROOT", tmp_path)
+    category = tmp_path / _CATEGORY
+    text = category.read_text(encoding="utf-8")
+    category.write_text(text[: text.index("jobs:")] + "jobs:\n  {unit: {runs-on: ubuntu-latest}}\n", encoding="utf-8")
+    policy["legacy_job_sha256"] = {"unit": "0" * 64}
+    with pytest.raises(ValueError, match="workflow job not found: unit"):
+        modularity.audit_ci_workflow_modularity(policy)
 
 
 def test_audit_reports_non_mapping_jobs_missing_calls_and_dependency_drift(

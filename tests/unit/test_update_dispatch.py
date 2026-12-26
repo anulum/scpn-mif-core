@@ -36,44 +36,6 @@ def test_rewrite_dispatch_preserves_last_updated_when_timestamp_is_none() -> Non
     assert after == text
 
 
-def test_extract_backend_matches_and_rejects() -> None:
-    """The backend is read from a benchmark name, or None without one."""
-    assert update_dispatch._extract_backend("test_bench_rust_capacitor_step") == "rust"
-    assert update_dispatch._extract_backend("test_capacitor_step") is None
-
-
-def test_kernel_from_group_returns_input() -> None:
-    """The kernel name is the benchmark group."""
-    assert update_dispatch._kernel_from_group("capacitor_bank.step_single") == "capacitor_bank.step_single"
-
-
-def test_rank_backends_orders_fastest_first() -> None:
-    """Backends are ranked by mean, fastest first."""
-    records: list[dict[str, object]] = [
-        {"name": "test_bench_rust_step", "mean_ns": 10.0},
-        {"name": "test_bench_python_step", "mean_ns": 30.0},
-        {"name": "test_bench_julia_step", "mean_ns": 20.0},
-    ]
-    assert update_dispatch._rank_backends(records) == ["rust", "julia", "python"]
-
-
-def test_rank_backends_skips_unbacked_and_non_numeric() -> None:
-    """Records without a backend or a numeric mean are skipped."""
-    records: list[dict[str, object]] = [
-        {"name": "not_a_bench", "mean_ns": 1.0},
-        {"name": "test_bench_rust_step", "mean_ns": "slow"},
-        {"name": "test_bench_python_step", "mean_ns": 5.0},
-    ]
-    assert update_dispatch._rank_backends(records) == ["python"]
-
-
-def test_kernel_qualified_name_maps_known_and_passes_unknown() -> None:
-    """Known kernels get their domain prefix and unknown names pass through."""
-    assert update_dispatch._kernel_qualified_name({"kernel": "capacitor_bank"}, "x") == "lifecycle.capacitor_bank"
-    assert update_dispatch._kernel_qualified_name({"kernel": "mystery"}, "x") == "mystery"
-    assert update_dispatch._kernel_qualified_name({}, "fallback") == "fallback"
-
-
 def _write_result(directory: Path, stem: str, kernel: str, ordering: list[tuple[str, float]]) -> None:
     tests = [{"name": f"test_bench_{backend}_step", "mean_ns": mean} for backend, mean in ordering]
     (directory / f"{stem}.json").write_text(json.dumps({"kernel": kernel, "tests": tests}), encoding="utf-8")
@@ -87,12 +49,40 @@ def _measured_rust_before_python(directory: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(update_dispatch, "RESULTS_DIR", results)
 
 
-def test_collect_backend_orderings_reads_results(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Rankings are read from the results directory."""
+def test_collect_backend_orderings_ranks_the_fastest_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Backends are ranked by the sum of their means, fastest first."""
     monkeypatch.setattr(update_dispatch, "RESULTS_DIR", tmp_path)
-    _write_result(tmp_path, "capacitor_bank", "capacitor_bank", [("python", 30.0), ("rust", 10.0)])
-    rankings = update_dispatch.collect_backend_orderings()
-    assert rankings == {"lifecycle.capacitor_bank": ["rust", "python"]}
+    _write_result(
+        tmp_path,
+        "capacitor_bank",
+        "capacitor_bank",
+        [("python", 30.0), ("rust", 10.0), ("julia", 5.0), ("julia", 15.0)],
+    )
+    assert update_dispatch.collect_backend_orderings() == {"lifecycle.capacitor_bank": ["rust", "julia", "python"]}
+
+
+def test_collect_backend_orderings_names_the_kernel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A known kernel gets its domain, an unknown one keeps its name, a missing name is that of the file."""
+    monkeypatch.setattr(update_dispatch, "RESULTS_DIR", tmp_path)
+    _write_result(tmp_path, "a", "merge_window", [("rust", 1.0)])
+    _write_result(tmp_path, "b", "mystery", [("rust", 1.0)])
+    tests = [{"name": "test_bench_rust_step", "mean_ns": 1.0}]
+    (tmp_path / "file_name.json").write_text(json.dumps({"tests": tests}), encoding="utf-8")
+    assert set(update_dispatch.collect_backend_orderings()) == {"kinematic.merge_window", "mystery", "file_name"}
+
+
+def test_collect_backend_orderings_skips_records_without_backend_or_mean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Records without a backend in their name or a numeric mean do not rank."""
+    monkeypatch.setattr(update_dispatch, "RESULTS_DIR", tmp_path)
+    tests = [
+        {"name": "test_capacitor_step", "mean_ns": 1.0},
+        {"name": "test_bench_rust_step", "mean_ns": "slow"},
+        {"name": "test_bench_python_step", "mean_ns": 5.0},
+    ]
+    (tmp_path / "a.json").write_text(json.dumps({"kernel": "merge_window", "tests": tests}), encoding="utf-8")
+    assert update_dispatch.collect_backend_orderings() == {"kinematic.merge_window": ["python"]}
 
 
 def test_collect_backend_orderings_missing_dir_is_empty(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -137,23 +127,22 @@ def test_rewrite_dispatch_preserves_absent_trailing_newline() -> None:
     assert not after.endswith("\n")
 
 
-def test_merge_ordering_keeps_unmeasured_parity_surfaces_in_place() -> None:
-    """Unmeasured backends keep their slots while measured ones re-rank."""
-    # Mojo has no promoted JSON rows; it must keep its curated slot while the
-    # measured backends re-rank among their own positions.
-    existing = ["rust", "python", "mojo", "julia"]
-    assert update_dispatch._merge_ordering(existing, ["rust", "python", "julia"]) == existing
-    assert update_dispatch._merge_ordering(existing, ["python", "rust", "julia"]) == [
-        "python",
-        "rust",
-        "mojo",
-        "julia",
-    ]
-
-
-def test_merge_ordering_appends_newly_measured_backends() -> None:
-    """A newly measured backend is appended."""
-    assert update_dispatch._merge_ordering(["python"], ["rust", "python"]) == ["python", "rust"]
+@pytest.mark.parametrize(
+    ("existing", "measured", "expected"),
+    [
+        (["rust", "python", "mojo", "julia"], ["rust", "python", "julia"], ["rust", "python", "mojo", "julia"]),
+        (["rust", "python", "mojo", "julia"], ["python", "rust", "julia"], ["python", "rust", "mojo", "julia"]),
+        (["python"], ["rust", "python"], ["python", "rust"]),
+    ],
+)
+def test_rewrite_dispatch_keeps_the_slot_of_an_unmeasured_backend(
+    existing: list[str], measured: list[str], expected: list[str]
+) -> None:
+    """Measured backends re-rank among their own slots; one that is new to the line is appended."""
+    # Mojo has no promoted result rows, so it must keep its curated slot.
+    line = f'"kinematic.merge_window" = {json.dumps(existing)}'
+    after = update_dispatch.rewrite_dispatch(line, {"kinematic.merge_window": measured}, new_last_updated=None)
+    assert after == f'"kinematic.merge_window" = {json.dumps(expected)}'
 
 
 def test_main_check_reports_stale(

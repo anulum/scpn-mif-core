@@ -20,6 +20,8 @@ is a thin wrapper over it.
   return an `EcosystemReport` (per-sibling `SiblingReport`s, each with the
   prescribed-surface `SurfaceReport`s and the detected version). An import that takes
   longer than `inspection_timeout_s`, 30 seconds unless given, counts as failed.
+  `siblings` takes other contracts than `SIBLINGS`. A surface that names neither a
+  module nor a file is reported as blocked, because nothing was inspected.
 - `sibling_checkout(code_root, directory)` — where one sibling lies: side by side
   in the code root, or in a group as `<group>/repositories/<directory>`.
 - `render_compatibility_matrix(report)` — a human-readable matrix.

@@ -53,13 +53,15 @@ def _configure(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, P
     return manifest, status, artifact
 
 
-def test_helpers_bind_payload_to_live_inputs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """The emitter hashes the live manifest and builds a reference-validated claim with the checker version."""
-    manifest, _, _ = _configure(monkeypatch, tmp_path)
+def test_claim_is_bound_to_the_live_manifest(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The written claim holds the digest of the manifest, the task and the version of the checker."""
+    manifest, _, artifact = _configure(monkeypatch, tmp_path)
 
-    assert emitter._sha256(manifest) == hashlib.sha256(manifest.read_bytes()).hexdigest()
-    assert emitter._task()["name"] == emitter.TASK_NAME
-    payload = emitter._payload(issued_utc="2026-07-26T00:00:00Z", checker_version="Yosys 1; Z3 2")
+    assert emitter.main(["--issued-utc", "2026-07-26T00:00:00Z", "--checker-version", "Yosys 1; Z3 2"]) == 0
+
+    payload = json.loads(artifact.read_text(encoding="utf-8"))
+    assert payload["provenance"]["formal_manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+    assert emitter.TASK_NAME in artifact.read_text(encoding="utf-8")
     assert payload["claim"]["claim_status"] == "reference-validated"
     assert payload["claim"]["checker_version"] == "Yosys 1; Z3 2"
 

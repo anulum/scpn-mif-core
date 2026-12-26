@@ -157,22 +157,24 @@ def test_artifact_kind_classifies_public_surfaces(path: str, expected: str) -> N
     assert artifact_kind(path) == expected
 
 
-def test_load_json_rejects_non_object(tmp_path: Path) -> None:
+def test_bundle_refuses_deposit_metadata_that_is_no_object(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """JSON inputs that are not objects fail loudly."""
-    path = tmp_path / "array.json"
+    path = tmp_path / ".zenodo.json"
     path.write_text("[]\n", encoding="utf-8")
+    monkeypatch.setattr(fair_validation_bundle, "ZENODO_PATH", path)
 
     with pytest.raises(ValueError, match="must contain a JSON object"):
-        fair_validation_bundle._load_json(path)
+        build_bundle()
 
 
-def test_unique_existing_skips_missing_and_duplicates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_inventory_skips_missing_and_duplicate_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The public inventory de-duplicates paths and ignores missing optional files."""
-    monkeypatch.setattr(fair_validation_bundle, "REPO_ROOT", tmp_path)
     present = tmp_path / "README.md"
     present.write_text("# Project\n", encoding="utf-8")
+    monkeypatch.setattr(fair_validation_bundle, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(fair_validation_bundle, "CORE_ARTIFACTS", ("README.md", "missing.md", "README.md"))
 
-    assert fair_validation_bundle._unique_existing((present, tmp_path / "missing.md", present)) == (present,)
+    assert fair_validation_bundle.public_artifact_paths() == (present,)
 
 
 def test_cff_parser_ignores_non_doi_identifier_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -185,21 +187,20 @@ def test_cff_parser_ignores_non_doi_identifier_values(tmp_path: Path, monkeypatc
                 'doi: "10.5281/example"',
                 'version: "1.0.0"',
                 'date-released: "2026-07-02"',
-                'license: "AGPL-3.0-or-later"',
+                "license: AGPL-3.0-or-later",
                 'value: "not-a-doi"',
                 'value: "10.5281/example.version"',
-                "plain: unquoted",
             ]
         ),
         encoding="utf-8",
     )
     monkeypatch.setattr(fair_validation_bundle, "CITATION_PATH", cff)
 
-    metadata = fair_validation_bundle._cff_metadata()
+    metadata = build_bundle()["citation"]["cff"]
 
     assert metadata["title"] == "Example"
     assert metadata["identifiers"] == ["10.5281/example.version"]
-    assert fair_validation_bundle._strip_quotes("plain") == "plain"
+    assert metadata["license"] == "AGPL-3.0-or-later"
 
 
 def test_check_bundle_reports_missing_and_stale_custom_bundle(tmp_path: Path) -> None:

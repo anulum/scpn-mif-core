@@ -217,12 +217,12 @@ def test_count_claims_counts_a_repeated_reference_once() -> None:
     }
 
 
-def test_load_and_render_reject_non_objects(tmp_path: Path) -> None:
-    """Loading or rendering a non-object is refused."""
+def test_check_and_render_reject_non_objects(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Checking a file that holds no object or rendering an empty receipt is refused."""
     path = tmp_path / "array.json"
     path.write_text("[]\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="expected a JSON object"):
-        claim_ledger_review._load_object(path)
+    assert main(["check", str(path)]) == 1
+    assert "expected a JSON object" in capsys.readouterr().err
     with pytest.raises(ValueError, match="invalid review receipt"):
         render_review_receipt({})
 

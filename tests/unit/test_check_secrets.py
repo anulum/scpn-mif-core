@@ -9,51 +9,59 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from tools import check_secrets
 
-_VISITED = """
+_KEY = "AKIA" + "ABCDEFGHIJKLMNOP"
+_SCAN = """
 import sys
-from pathlib import Path
 
 from tools import check_secrets
 
-root = Path(sys.argv[1])
 visited = []
 sys.addaudithook(lambda event, args: visited.append(str(args[0])) if event == "os.scandir" else None)
-found = check_secrets._tree_files(root)
-print([str(path.relative_to(root)) for path in found])
-print(sorted(str(Path(path).relative_to(root)) for path in visited if path.startswith(str(root))))
+status = check_secrets.main(["--tree", sys.argv[1]])
+print(status)
+print(sorted(path.removeprefix(sys.argv[1]) for path in visited if path.startswith(sys.argv[1])))
 """
 
 
-def test_tree_files_prunes_excluded_directories(tmp_path: Path) -> None:
-    """The walk never opens an excluded dependency tree."""
-    for name in ("src/module.py", "node_modules/package/index.js"):
-        path = tmp_path / name
-        path.parent.mkdir(parents=True)
-        path.write_text("value = 1\n", encoding="utf-8")
+def _tree(root: Path, *names: str) -> None:
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f'key = "{_KEY}"\n', encoding="utf-8")
+
+
+def test_tree_scan_never_opens_an_excluded_directory(tmp_path: Path) -> None:
+    """The walk leaves a dependency tree out before it descends, and the key in it is not reported."""
+    _tree(tmp_path, "node_modules/package/index.py")
+    (tmp_path / "src").mkdir()
     done = subprocess.run(
-        [sys.executable, "-c", _VISITED, str(tmp_path)],
+        [sys.executable, "-c", _SCAN, str(tmp_path)],
         check=True,
         capture_output=True,
         text=True,
-        cwd=Path(check_secrets.__file__).resolve().parents[1],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(Path(check_secrets.__file__).resolve().parents[1])},
         timeout=60,
     )
-    assert done.stdout.splitlines() == ["['src/module.py']", "['.', 'src']"]
+    assert done.stdout.splitlines() == ["0", "['', '/src']"]
 
 
-def test_tree_files_collects_regular_files_only(tmp_path: Path) -> None:
-    """The bounded walk must return ordinary files outside excluded trees."""
-    source = tmp_path / "src"
-    source.mkdir()
-    expected = source / "module.py"
-    expected.write_text("value = 1\n", encoding="utf-8")
-    (tmp_path / "node_modules").mkdir()
-    (tmp_path / "node_modules" / "secret.js").write_text("ignored\n", encoding="utf-8")
-
-    assert check_secrets._tree_files(tmp_path) == [expected]
+def test_tree_scan_reports_a_key_outside_the_excluded_directories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Only the key of the project itself is found."""
+    _tree(tmp_path, "src/module.py", "node_modules/package/index.py")
+    monkeypatch.chdir(tmp_path)
+    assert check_secrets.main(["--tree", "."]) == 1
+    lines = capsys.readouterr().err.splitlines()
+    assert lines[0].startswith("src/module.py:aws_access_key:")
+    assert lines[-1].startswith("1 potential secret(s)")

@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import os
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from scpn_mif_core import ecosystem as ecosystem_module
 from scpn_mif_core.ecosystem import (
+    SIBLINGS,
     STATUS_BLOCKED_RUNTIME,
     STATUS_BLOCKED_SURFACE,
     STATUS_DEFERRED,
@@ -532,12 +534,18 @@ def test_runtime_import_without_existing_pythonpath(tmp_path: Path, monkeypatch:
     assert generate_ecosystem_report(tmp_path).require("scpn-control").import_status == "ok"
 
 
-def test_generic_surface_without_module_or_file_is_ready(tmp_path: Path) -> None:
-    """A surface with neither module nor file is declared ready."""
-    surface = SurfaceSpec(name="freeform", detail="declared ready with neither module nor file")
-    report = ecosystem_module._generic_surface_report(tmp_path, surface, 1.0)
-    assert report.status == STATUS_READY
-    assert report.detail == "declared ready with neither module nor file"
+def test_surface_that_names_nothing_to_inspect_blocks_the_row(tmp_path: Path) -> None:
+    """A surface without a module and a file is not reported as ready."""
+    repo = tmp_path / "SCPN-PHASE-ORCHESTRATOR"
+    _write_pyproject(repo, "scpn-phase-orchestrator", "0.8.0")
+    _write_init(repo, "scpn_phase_orchestrator", "0.8.0")
+    (sibling,) = (spec for spec in SIBLINGS if spec.key == "scpn-phase-orchestrator")
+    empty = replace(sibling, surfaces=(SurfaceSpec(name="freeform", detail="nothing named"),))
+    report = generate_ecosystem_report(tmp_path, siblings=(empty,))
+    assert len(report.siblings) == 1
+    row = report.require("scpn-phase-orchestrator")
+    assert row.status == STATUS_BLOCKED_SURFACE
+    assert [surface.detail for surface in row.failed_surfaces] == ["the surface names no module and no file"]
 
 
 def test_quantum_all_future_symbols_present_marks_lane_surface_ready(tmp_path: Path) -> None:
