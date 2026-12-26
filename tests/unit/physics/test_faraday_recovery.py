@@ -242,21 +242,21 @@ def test_waveform_rejects_non_finite_derived_observables() -> None:
         )
 
 
-def test_dispatched_faraday_back_emf_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_faraday_back_emf_falls_back_to_python() -> None:
     """Without Rust the dispatched back-EMF uses Python."""
     import scpn_mif_core.physics as physics
 
-    monkeypatch.setattr(physics, "preferred_backend", lambda _kernel: "python")
     assert physics.dispatched_faraday_back_emf(0.2, 800.0, 5.0, 0.0, 12.0) == pytest.approx(
         faraday_back_emf(0.2, 800.0, 5.0, 0.0, 12.0)
     )
 
 
-def test_dispatched_waveform_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_waveform_falls_back_to_python() -> None:
     """Without Rust the dispatched waveform uses Python."""
     import scpn_mif_core.physics as physics
 
-    monkeypatch.setattr(physics, "preferred_backend", lambda _kernel: "python")
     spec = FaradayRecoverySpec(turns=10.0, load_resistance_ohm=2.0)
     report = physics.dispatched_evaluate_faraday_recovery(
         spec,

@@ -212,11 +212,11 @@ def test_evaluate_rejects_negative_steps() -> None:
         evaluate_moving_frame_upde(_spec(), [0.0, 0.25], [-0.03, 0.03], [1.0, -1.0], dt_s=1e-9, steps=-1)
 
 
-def test_dispatched_moving_frame_upde_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_moving_frame_upde_falls_back_to_python() -> None:
     """Without Rust the dispatched engine is the Python one."""
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "python")
     engine = kinematic.dispatched_moving_frame_upde(
         _spec(),
         phases_rad=[0.0, 0.25],

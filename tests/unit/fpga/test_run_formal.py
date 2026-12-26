@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -70,35 +69,62 @@ def test_status_from_returncode(returncode: int, expected: FormalStatus) -> None
     assert status_from_returncode(returncode) is expected
 
 
-def test_missing_prerequisite_detects_absent_sby(monkeypatch: pytest.MonkeyPatch) -> None:
+def _program(directory: Path, name: str, *lines: str) -> None:
+    """Write an executable shell script called ``name``."""
+    directory.mkdir(exist_ok=True)
+    path = directory / name
+    path.write_text("\n".join(("#!/bin/sh", *lines, "")), encoding="utf-8")
+    path.chmod(0o755)
+
+
+def _formal_tree(root: Path, *tasks: tuple[str, str]) -> Path:
+    """Write one ``.sby`` file for each pair of suite and task name."""
+    for suite, name in tasks:
+        (root / suite).mkdir(parents=True, exist_ok=True)
+        (root / suite / f"{name}.sby").write_text("[tasks]\n", encoding="utf-8")
+    return root
+
+
+@pytest.fixture
+def programs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Return the only directory on PATH, still empty."""
+    directory = tmp_path / "bin"
+    directory.mkdir()
+    monkeypatch.setenv("PATH", str(directory))
+    return directory
+
+
+def test_missing_prerequisite_detects_absent_sby(programs: Path) -> None:
     """A missing SymbiYosys is reported."""
-    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    _program(programs, "yosys")
     message = missing_prerequisite()
     assert message is not None
     assert "SymbiYosys" in message
 
 
-def test_missing_prerequisite_none_when_present(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_prerequisite_none_when_present(programs: Path) -> None:
     """With every tool present no prerequisite is missing."""
-    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
+    _program(programs, "sby")
+    _program(programs, "yosys")
     assert missing_prerequisite() is None
 
 
-def test_main_gates_non_zero_when_sby_missing(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+@pytest.mark.usefixtures("programs")
+def test_main_gates_non_zero_when_sby_missing(capsys: pytest.CaptureFixture[str]) -> None:
     """Without SymbiYosys the command exits 2 and says the proofs are gated."""
-    monkeypatch.setattr(shutil, "which", lambda _name: None)
     assert main(["--suite", "all"]) == 2
     assert "roadmap-gated" in capsys.readouterr().out
 
 
-def test_main_reports_no_tasks(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_main_reports_no_tasks(
+    programs: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     """With no tasks the command exits 2."""
-    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
-    monkeypatch.setattr(run_formal, "FORMAL_ROOT", tmp_path)
-    monkeypatch.setattr(run_formal, "discover_tasks", lambda _suite: [])
+    _program(programs, "sby")
+    _program(programs, "yosys")
+    monkeypatch.setattr(run_formal, "FORMAL_ROOT", tmp_path / "formal")
     assert main(["--suite", "safety"]) == 2
+    assert "no .sby property scripts" in capsys.readouterr().out
 
 
 @requires_formal
@@ -124,75 +150,72 @@ def test_formal_root_points_at_repo_tree() -> None:
     assert (FORMAL_ROOT / "liveness").is_dir()
 
 
-def test_missing_prerequisite_detects_absent_yosys(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_prerequisite_detects_absent_yosys(programs: Path) -> None:
     """A missing Yosys is reported."""
-    monkeypatch.setattr(shutil, "which", lambda name: None if name == "yosys" else "/usr/bin/sby")
-    message = run_formal.missing_prerequisite()
+    _program(programs, "sby")
+    message = missing_prerequisite()
     assert message is not None
-    assert "Yosys" in message
+    assert message.startswith("Yosys")
 
 
-def test_main_reports_failures(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """A failing task makes the command exit 1 and report 0 of 1 passed."""
-    task = run_formal.FormalTask(suite="safety", name="demo", sby_path=Path("demo.sby"))
-    monkeypatch.setattr(run_formal, "missing_prerequisite", lambda: None)
-    monkeypatch.setattr(run_formal, "discover_tasks", lambda _suite: [task])
-    monkeypatch.setattr(
-        run_formal,
-        "run_task",
-        lambda _task: run_formal.FormalResult(task=task, status=run_formal.FormalStatus.FAIL, returncode=1),
-    )
-    assert run_formal.main(["--suite", "safety"]) == 1
-    assert "0/1 tasks passed" in capsys.readouterr().out
+@pytest.mark.parametrize(
+    ("exit_status", "expected", "marker", "summary"),
+    [
+        (0, 0, "[PASS]", "1/1 tasks passed"),
+        (2, 1, "[FAIL]", "0/1 tasks passed"),
+        (16, 1, "[ERROR]", "0/1 tasks passed"),
+    ],
+)
+def test_main_reports_the_outcome_of_the_prover(
+    programs: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capfd: pytest.CaptureFixture[str],
+    exit_status: int,
+    expected: int,
+    marker: str,
+    summary: str,
+) -> None:
+    """The exit status of the program named sby decides the mark, the count and the exit status."""
+    _program(programs, "sby", f"exit {exit_status}")
+    _program(programs, "yosys")
+    monkeypatch.setattr(run_formal, "FORMAL_ROOT", _formal_tree(tmp_path / "formal", ("safety", "demo")))
+    monkeypatch.setattr(run_formal, "BUILD_ROOT", tmp_path / "build")
+    assert main(["--suite", "safety"]) == expected
+    output = capfd.readouterr().out
+    assert f"{marker} safety/demo (sby rc={exit_status})" in output
+    assert summary in output
 
 
-def test_main_reports_all_passing(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """A passing task makes the command exit 0 and report 1 of 1 passed."""
-    task = run_formal.FormalTask(suite="safety", name="demo", sby_path=Path("demo.sby"))
-    monkeypatch.setattr(run_formal, "missing_prerequisite", lambda: None)
-    monkeypatch.setattr(run_formal, "discover_tasks", lambda _suite: [task])
-    monkeypatch.setattr(
-        run_formal,
-        "run_task",
-        lambda _task: run_formal.FormalResult(task=task, status=run_formal.FormalStatus.PASS, returncode=0),
-    )
-    assert run_formal.main(["--suite", "safety"]) == 0
-    assert "1/1 tasks passed" in capsys.readouterr().out
-
-
-def test_run_task_builds_sby_command_and_maps_returncode(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_run_task_starts_sby_in_the_directory_of_its_file(
+    programs: Path, tmp_path: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
     """A task runs sby on its file from its directory and maps return code 2 to FAIL."""
-    sby = tmp_path / "demo.sby"
-    sby.write_text("[tasks]\n", encoding="utf-8")
-    task = run_formal.FormalTask(suite="safety", name="demo", sby_path=sby)
-    recorded_cmd: list[str] = []
-    recorded_cwd: list[object] = []
+    _program(programs, "sby", 'printf "%s\\n" "$PWD" "$@"', "exit 2")
+    formal = _formal_tree(tmp_path / "formal", ("safety", "demo"))
+    (task,) = discover_tasks("safety", formal_root=formal)
 
-    def fake_run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-        recorded_cmd.extend(cmd)
-        recorded_cwd.append(kwargs.get("cwd"))
-        return subprocess.CompletedProcess(cmd, 2, stdout="", stderr="")
-
-    monkeypatch.setattr(subprocess, "run", fake_run)
     result = run_formal.run_task(task, build_root=tmp_path / "build")
 
-    assert recorded_cmd[0] == "sby"
-    assert "demo.sby" in recorded_cmd
-    assert recorded_cwd == [sby.parent]
+    assert capfd.readouterr().out.splitlines() == [
+        str(formal / "safety"),
+        "-f",
+        "-d",
+        str(tmp_path / "build" / "safety" / "demo"),
+        "demo.sby",
+    ]
     assert result.returncode == 2
-    assert result.status is run_formal.FormalStatus.FAIL
+    assert result.status is FormalStatus.FAIL
 
 
-def test_run_suite_runs_every_discovered_task(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("capfd")
+def test_run_suite_runs_every_discovered_task(programs: Path, tmp_path: Path) -> None:
     """A suite run executes every discovered task."""
-    task = run_formal.FormalTask(suite="safety", name="demo", sby_path=tmp_path / "demo.sby")
-    monkeypatch.setattr(run_formal, "discover_tasks", lambda _suite, formal_root=None: [task])
-    monkeypatch.setattr(
-        run_formal,
-        "run_task",
-        lambda received, build_root=None: run_formal.FormalResult(
-            task=received, status=run_formal.FormalStatus.PASS, returncode=0
-        ),
-    )
-    results = run_formal.run_suite("safety", build_root=tmp_path / "build")
-    assert [r.status for r in results] == [run_formal.FormalStatus.PASS]
+    _program(programs, "sby", 'case "$4" in second.sby) exit 2 ;; esac')
+    formal = _formal_tree(tmp_path / "formal", ("safety", "first"), ("safety", "second"), ("timing", "third"))
+    results = run_suite("all", formal_root=formal, build_root=tmp_path / "build")
+    assert [(result.task.name, result.status) for result in results] == [
+        ("first", FormalStatus.PASS),
+        ("second", FormalStatus.FAIL),
+        ("third", FormalStatus.PASS),
+    ]

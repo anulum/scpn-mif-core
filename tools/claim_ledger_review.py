@@ -49,23 +49,24 @@ def _load_object(path: Path) -> dict[str, Any]:
     return cast(dict[str, Any], value)
 
 
-def build_review_receipt(ledger_path: Path, *, repo: Path) -> dict[str, Any]:
-    """Validate a private ledger and build its non-sensitive public receipt."""
-    findings = validate_ledger_path(ledger_path, repo=repo, check_references=True)
-    if findings:
-        details = "; ".join(finding.format() for finding in findings)
-        raise ValueError(f"claim ledger is not reviewable: {details}")
-    ledger = _load_object(ledger_path)
+def count_claims(ledger: Mapping[str, Any]) -> dict[str, int]:
+    """Return the counts of a public receipt for the claims of a ledger.
+
+    Raises
+    ------
+    ValueError
+        If the claims, a claim, its evidence or an evidence entry has the wrong form.
+    """
     claims = ledger["claims"]
-    if not isinstance(claims, list):  # Already guarded; keeps static typing honest.
-        raise ValueError("validated ledger claims must be a list")
+    if not isinstance(claims, list):
+        raise ValueError("ledger claims must be a list")
 
     references: list[str] = []
     public_claim_count = 0
     claims_with_blockers = 0
     for claim_value in claims:
         if not isinstance(claim_value, Mapping):
-            raise ValueError("validated claim must be an object")
+            raise ValueError("claim must be an object")
         if claim_value["public_claim_allowed"] is True:
             public_claim_count += 1
         blockers = claim_value["blockers"]
@@ -73,29 +74,38 @@ def build_review_receipt(ledger_path: Path, *, repo: Path) -> dict[str, Any]:
             claims_with_blockers += 1
         evidence = claim_value["evidence"]
         if not isinstance(evidence, Sequence) or isinstance(evidence, str):
-            raise ValueError("validated claim evidence must be a list")
+            raise ValueError("claim evidence must be a list")
         for entry in evidence:
             if not isinstance(entry, Mapping):
-                raise ValueError("validated evidence entry must be an object")
+                raise ValueError("evidence entry must be an object")
             references.append(str(entry["reference"]))
+    return {
+        "claim_count": len(claims),
+        "evidence_entry_count": len(references),
+        "unique_reference_count": len(set(references)),
+        "public_claim_count": public_claim_count,
+        "claims_with_blockers_count": claims_with_blockers,
+    }
 
+
+def build_review_receipt(ledger_path: Path, *, repo: Path) -> dict[str, Any]:
+    """Validate a private ledger and build its non-sensitive public receipt."""
+    findings = validate_ledger_path(ledger_path, repo=repo, check_references=True)
+    if findings:
+        details = "; ".join(finding.format() for finding in findings)
+        raise ValueError(f"claim ledger is not reviewable: {details}")
+    ledger = _load_object(ledger_path)
     receipt: dict[str, Any] = {
         "schema": RECEIPT_SCHEMA,
         "reviewed_utc": str(ledger["updated_utc"]),
         "reviewed_commit": str(ledger["reviewed_commit"]),
         "ledger_schema_version": str(ledger["schema_version"]),
         "ledger_sha256": hashlib.sha256(ledger_path.read_bytes()).hexdigest(),
-        "claim_count": len(claims),
-        "evidence_entry_count": len(references),
-        "unique_reference_count": len(set(references)),
-        "public_claim_count": public_claim_count,
-        "claims_with_blockers_count": claims_with_blockers,
+        **count_claims(ledger),
         "references_checked": True,
         "claim_boundary": CLAIM_BOUNDARY,
     }
-    receipt_findings = validate_review_receipt(receipt)
-    if receipt_findings:
-        raise ValueError("generated review receipt is invalid: " + "; ".join(receipt_findings))
+    _require_valid(receipt)
     return receipt
 
 
@@ -186,11 +196,15 @@ def validate_review_receipt(
     return tuple(findings)
 
 
-def render_review_receipt(receipt: Mapping[str, Any]) -> str:
-    """Render a deterministic review receipt."""
+def _require_valid(receipt: Mapping[str, Any]) -> None:
     findings = validate_review_receipt(receipt)
     if findings:
         raise ValueError("invalid review receipt: " + "; ".join(findings))
+
+
+def render_review_receipt(receipt: Mapping[str, Any]) -> str:
+    """Render a deterministic review receipt."""
+    _require_valid(receipt)
     return json.dumps(dict(receipt), indent=2, sort_keys=True) + "\n"
 
 

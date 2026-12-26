@@ -237,38 +237,22 @@ def test_decode_rejects_u64_window_overflow() -> None:
         decode_spike_observation(buffer, spec)
 
 
-def test_dispatch_falls_back_to_python_when_rust_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatch_falls_back_to_python_when_rust_unavailable() -> None:
     """Without Rust the dispatched buffer is the Python one."""
-    import scpn_mif_core.aer as aer
-
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: False)
-
     assert isinstance(dispatched_aer_spike_buffer(capacity=8), SpikeBuffer)
 
 
-def test_dispatched_decode_falls_back_to_python_when_buffer_is_python(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_decode_falls_back_to_python_when_buffer_is_python() -> None:
     """A Python buffer is decoded in Python with the fixture result."""
-    import scpn_mif_core.aer as aer
-
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: True)
-
     features = dispatched_decode_spike_features(_fixture_buffer(), AERDecodeSpec(n_channels=4, window_ns=100))
     assert features.tolist() == _fixture_doc()["expected_rate_features"]
 
 
-def test_dispatched_buffer_falls_back_to_python_when_rust_adapter_is_unavailable(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.usefixtures("incomplete_rust_extension")
+def test_dispatched_buffer_falls_back_to_python_when_rust_adapter_is_unavailable() -> None:
     """When the Rust adapter cannot load, the dispatched buffer is the Python one."""
-    import sys
-
     import scpn_mif_core.aer as aer
-
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: True)
-    monkeypatch.setitem(sys.modules, "scpn_mif_core.aer._rust_adapter", None)
 
     buffer = aer.dispatched_aer_spike_buffer(capacity=16)
 
@@ -311,32 +295,26 @@ def test_dispatched_decode_uses_python_for_non_rate_strategy() -> None:
     assert dispatched.tolist() == reference.tolist()
 
 
-def test_dispatched_decode_falls_back_when_rust_adapter_is_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("incomplete_rust_extension")
+def test_dispatched_decode_falls_back_when_rust_adapter_is_unavailable() -> None:
     """When the Rust adapter cannot load, decoding falls back to Python."""
-    import sys
-
-    import scpn_mif_core.aer as aer
-
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: True)
-    monkeypatch.setitem(sys.modules, "scpn_mif_core.aer._rust_adapter", None)
-
     spec = AERDecodeSpec(n_channels=4, window_ns=100)
     dispatched = dispatched_decode_spike_features(_fixture_buffer(), spec)
     reference = decode_spike_features(_fixture_buffer(), spec)
     assert dispatched.tolist() == reference.tolist()
 
 
-def test_dispatched_decode_refuses_a_non_buffer(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_decode_refuses_a_non_buffer() -> None:
     """The dispatched decoder refuses a non-buffer."""
-    import sys
-
-    spec = AERDecodeSpec(n_channels=4, window_ns=100)
     with pytest.raises(TypeError, match="SpikeBuffer"):
-        dispatched_decode_spike_features(cast(Any, object()), spec)
-    monkeypatch.setitem(sys.modules, "scpn_mif_core.aer._rust_adapter", None)
+        dispatched_decode_spike_features(cast(Any, object()), AERDecodeSpec(n_channels=4, window_ns=100))
+
+
+@pytest.mark.usefixtures("incomplete_rust_extension")
+def test_dispatched_decode_names_the_python_buffer_when_rust_cannot_load() -> None:
+    """Where the Rust adapter cannot load, only the Python buffer is named as accepted."""
     with pytest.raises(TypeError, match=r"^buffer must be a SpikeBuffer$"):
-        dispatched_decode_spike_features(cast(Any, object()), spec)
+        dispatched_decode_spike_features(cast(Any, object()), AERDecodeSpec(n_channels=4, window_ns=100))
 
 
 def test_spike_event_rejects_non_integer_polarity() -> None:

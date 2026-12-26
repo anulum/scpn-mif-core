@@ -392,14 +392,10 @@ def test_monte_carlo_per_sample_candidate_calibration() -> None:
 # --------------------------------------------------------------------------- #
 
 
-def test_dispatched_trigger_probabilities_uses_python_floor_when_rust_is_not_available(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_trigger_probabilities_uses_python_floor_when_rust_is_not_available() -> None:
     """Without Rust the dispatched propagation equals Python."""
     import scpn_mif_core.kinematic as kinematic
-
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(kinematic, "is_rust_available", lambda: False)
 
     args = (_WINDOW, _SAFETY, _NOISELESS, [0.04, 0.03], [0.005, 0.004], [0.005, 0.0046])
     assert kinematic.dispatched_trigger_probabilities(*args) == propagate_trigger_probabilities(*args)

@@ -83,7 +83,7 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/formal_manifest.json",
-      "sha256": "sha256:44f04b6addffa79bd773c71d56aab9973dfc6b8337fef6a91a4261445854eedd",
+      "sha256": "sha256:d1756e270790b2cb5c1de71054b576d397126f2d4b676f44946ea0d76de1f8de",
       "size_bytes": 34956
     },
     {
@@ -139,8 +139,8 @@
       "kind": "reproduction-tool",
       "media_type": "text/x-python",
       "path": "tools/claim_ledger_review.py",
-      "sha256": "sha256:380e5a8d6f111db5df8e1d701708c1c9f63167be1dca007d4c9ff579c4bc895f",
-      "size_bytes": 10821
+      "sha256": "sha256:e157a60698bf93f584e83e1def40029cdf5e77eed37be74f22fbb67a6f2c0a4d",
+      "size_bytes": 10990
     },
     {
       "kind": "reproduction-tool",
@@ -195,8 +195,8 @@
       "kind": "verification-test",
       "media_type": "text/x-python",
       "path": "tests/unit/test_claim_ledger_review.py",
-      "sha256": "sha256:ba2662f2f1c55d29110eab9c0b1ca729b94e8902fbd3342143e7ca9755fb4ac7",
-      "size_bytes": 11077
+      "sha256": "sha256:3175734ab3de6dc0ed95d0e36b2ccdeac479f77027c7cb9b601efb7dbd6e2ddc",
+      "size_bytes": 10938
     },
     {
       "kind": "verification-test",

@@ -29,7 +29,9 @@ from scpn_mif_core.full_chain import (
     verify_full_chain_replay,
 )
 from scpn_mif_core.full_chain.rtl import build_trigger_fabric
+from scpn_mif_core.lifecycle import MergerPlace, PlasmoidMergerSpec, build_control_petri_net
 from scpn_mif_core.merge_trigger import evaluate_merge_trigger
+from scpn_mif_core.physics import inspect_fusion_frc_contract
 
 pytestmark = pytest.mark.full_chain
 
@@ -209,6 +211,51 @@ def test_control_transition_gate_does_not_accumulate_membrane_state_between_call
     observed = [float(compiled.lif_fire(subthreshold_current)[0]) for _ in range(3)]
 
     assert observed == [0.0, 0.0, 0.0]
+
+
+def test_control_compiles_the_exported_merger_net_and_proves_its_single_token() -> None:
+    """CONTROL compiles the arrows of the merger graph, proves one token and reaches every place."""
+    from scpn_control.scpn import FormalPetriNetVerifier, PlaceInvariant
+
+    spec = PlasmoidMergerSpec(reconnection_delay_ticks=2, phase_lock_delay_ticks=3)
+    net = build_control_petri_net(spec)
+    places = [place.value for place in MergerPlace]
+    assert net.place_names == places
+    assert dict(zip(net.transition_names, net.get_delay_ticks().tolist(), strict=True)) == {
+        "detect_contact": spec.contact_delay_ticks - 1,
+        "form_reconnection_layer": 1,
+        "coalesce_plasmoids": spec.coalescence_delay_ticks - 1,
+        "achieve_phase_lock": 2,
+        **{f"abort_unstable_from_{place}": 0 for place in places[:4]},
+    }
+
+    inputs, outputs = net.W_in.toarray(), net.W_out.toarray()
+    arrows = {
+        (places[source], name, places[target])
+        for row, name in enumerate(net.transition_names)
+        for source in np.flatnonzero(inputs[row])
+        for target in np.flatnonzero(outputs[:, row])
+    }
+    names = ("detect_contact", "form_reconnection_layer", "coalesce_plasmoids", "achieve_phase_lock")
+    assert arrows == {(places[index], name, places[index + 1]) for index, name in enumerate(names)} | {
+        (source, f"abort_unstable_from_{source}", "abort") for source in places[:4]
+    }
+    assert set(inputs.flat) | set(outputs.flat) == {0.0, 1.0}
+
+    verifier = FormalPetriNetVerifier(net, backend="explicit-state")
+    one_token = PlaceInvariant("one token", dict.fromkeys(places, 1.0))
+    assert verifier.prove_place_invariants([one_token], max_depth=6).holds
+    assert verifier.prove_marking_bounds(dict.fromkeys(places, (0.0, 1.0)), max_depth=6).holds
+    reachable = verifier.analyze_reachability(max_depth=6).reachable_states
+    assert sorted(place for state in reachable for place, tokens in state.marking.items() if tokens) == sorted(places)
+
+
+def test_fusion_offers_the_contract_that_the_merger_physics_needs() -> None:
+    """The real FUSION has every public name of the contract; its evidence gates stay visible."""
+    report = inspect_fusion_frc_contract()
+    assert report.missing_required_symbols == ()
+    assert report.ready_for_mif_integration
+    assert all(status.startswith("FUS-C.") for status in report.blocked_claim_boundaries)
 
 
 def test_public_neuro_symbolic_admission_rejects_non_rust_execution() -> None:

@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -236,25 +237,38 @@ def test_committed_manifest_matches_disk() -> None:
     assert formal_manifest.CATALOGUE_DOC_PATH.read_text(encoding="utf-8") == render_catalogue_markdown(build_manifest())
 
 
-def test_main_check_passes_when_clean(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """The --check command exits 0 when nothing drifted."""
-    monkeypatch.setattr(formal_manifest, "check_manifest", list)
+def test_main_check_passes_when_clean(capsys: pytest.CaptureFixture[str]) -> None:
+    """The --check command exits 0 for the committed manifest."""
     assert formal_manifest.main(["--check"]) == 0
+    assert capsys.readouterr().err == ""
 
 
-def test_main_check_reports_drift(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_check_reports_drift(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     """The --check command exits 1 and prints the drift."""
-    monkeypatch.setattr(formal_manifest, "check_manifest", lambda: ["stale: x"])
+    monkeypatch.setattr(formal_manifest, "REPO_ROOT", tmp_path)
     assert formal_manifest.main(["--check"]) == 1
-    assert "stale: x" in capsys.readouterr().err
+    assert "missing formal manifest: formal_manifest.json" in capsys.readouterr().err
 
 
-def test_main_writes_manifest(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """The command without --check writes the manifest."""
-    written: dict[str, bool] = {}
-    monkeypatch.setattr(formal_manifest, "write_manifest", lambda: written.setdefault("done", True))
+def test_main_writes_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command without --check writes the manifest and the catalogue that the check accepts."""
+    shutil.copytree(formal_manifest.REPO_ROOT / "hdl", tmp_path / "hdl", ignore=shutil.ignore_patterns("build"))
+    committed = MANIFEST_PATH.read_text(encoding="utf-8")
+    manifest = tmp_path / "docs" / "_generated" / "formal_manifest.json"
+    monkeypatch.setattr(formal_manifest, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(formal_manifest, "FORMAL_ROOT", tmp_path / "hdl" / "formal")
+    monkeypatch.setattr(formal_manifest, "MANIFEST_PATH", manifest)
+    monkeypatch.setattr(
+        formal_manifest, "CATALOGUE_DOC_PATH", tmp_path / "docs" / "reference" / "formal_property_catalogue.md"
+    )
     assert formal_manifest.main([]) == 0
-    assert written["done"]
+    assert "docs/_generated/formal_manifest.json" in capsys.readouterr().out
+    assert manifest.read_text(encoding="utf-8") == committed
+    assert formal_manifest.main(["--check"]) == 0
 
 
 def test_named_property_progress_is_measured_and_fail_closed() -> None:

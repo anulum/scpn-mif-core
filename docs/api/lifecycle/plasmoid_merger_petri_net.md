@@ -38,9 +38,22 @@ semantics.
 | `coalescence` | `phase_locked` | phase-lock error and axial separation are inside their tolerances for the configured delay |
 | any non-terminal place | `abort` | tilt growth or density asymmetry exceeds the abort envelope |
 
-The SCPN-CONTROL export mirrors terminal stability by attaching both terminal
-places, `phase_locked` and `abort`, as inhibitor arcs to every transition. This
-keeps the CONTROL topology absorbing after either terminal sink is marked.
+## Export to SCPN-CONTROL
+
+`build_control_petri_net(spec)` returns the topology as a compiled
+`StochasticPetriNet` of SCPN-CONTROL: the six places, the four transitions of the
+nominal path and one abort transition for each of the four places that are not
+terminal. No arc leaves `phase_locked` or `abort`, so a token stays there, and
+CONTROL's own check finds no dead node and no cycle without a token.
+
+The guards of the table above are not part of the export. CONTROL compares a
+threshold with the token mass on the input places; a separation or a tilt growth
+rate is no token mass. `delay_ticks` is one less than in the specification,
+because CONTROL does not count the tick that enables a transition.
+
+The full-chain job builds the net with the real CONTROL and has CONTROL's
+explicit-state verifier prove that it holds exactly one token and that every
+place can be reached.
 
 ## Python API
 
@@ -69,8 +82,7 @@ The committed MIF-012 tests cover:
 - reset semantics with and without stochastic reseeding;
 - fail-closed validation of discrete integer delay ticks;
 - abort routing for unsafe tilt or density asymmetry;
-- CONTROL topology export with both terminal inhibitor arcs and the default
-  pinned import path;
+- the topology export to CONTROL, against the real CONTROL in the full-chain job;
 - the required boundedness campaign (`100 × 500`);
 - explicit broken-marking detection in the boundedness verifier;
 - the required liveness campaign (`1 000 × 200`);

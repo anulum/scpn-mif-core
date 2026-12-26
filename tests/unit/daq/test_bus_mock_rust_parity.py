@@ -80,12 +80,9 @@ def test_rust_bus_empty_emit_and_raw_bytes_injection() -> None:
     assert bus.emit_frame() == frame
 
 
-def test_dispatched_bus_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_bus_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatcher returns the Rust-backed bus."""
     import scpn_mif_core.daq as daq
-
-    monkeypatch.setattr(daq, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(daq, "is_rust_available", lambda: True)
 
     bus = daq.dispatched_data_bus_mock(ReplayConfig(mode="pcie_dma_ring", profile=helion_descriptor_profile()))
 

@@ -9,11 +9,17 @@
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import json
 import re
 import runpy
+import socket
 import sys
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -39,60 +45,47 @@ _SAMPLE: dict[str, Any] = {
 }
 
 
-class _FakeResponse:
-    """Minimal deterministic HTTP response for the fixed-host transport tests."""
+class _PypistatsServer(ThreadingHTTPServer):
+    """An HTTP server on this machine that gives one answer and keeps the requests."""
 
-    def __init__(
-        self,
-        *,
-        status: int = 200,
-        body: bytes = b"{}",
-        content_type: str = "application/json",
-    ) -> None:
-        self.status = status
-        self.reason = "test-reason"
-        self.body = body
-        self.content_type = content_type
-
-    def read(self, limit: int) -> bytes:
-        """Return the fixture body while proving the size bound is supplied."""
-        assert limit == downloads.MAX_RESPONSE_BYTES + 1
-        return self.body
-
-    def getheader(self, name: str, default: str = "") -> str:
-        """Return only the content type used by the production transport."""
-        return self.content_type if name == "Content-Type" else default
+    def __init__(self, status: int, content_type: str, body: bytes) -> None:
+        super().__init__(("127.0.0.1", 0), _PypistatsHandler)
+        self.answer = (status, content_type, body)
+        self.requests: list[tuple[str, str | None, str | None]] = []
 
 
-class _FakeConnection:
-    """Minimal deterministic HTTPS connection with observable lifecycle."""
+class _PypistatsHandler(BaseHTTPRequestHandler):
+    """Answer each GET with the answer of the server."""
 
-    def __init__(
-        self,
-        response: _FakeResponse,
-        *,
-        request_error: BaseException | None = None,
-    ) -> None:
-        self.response = response
-        self.request_error = request_error
-        self.request_args: tuple[Any, ...] | None = None
-        self.request_kwargs: dict[str, Any] | None = None
-        self.closed = False
+    server: _PypistatsServer
 
-    def request(self, *args: Any, **kwargs: Any) -> None:
-        """Capture request arguments or raise the configured transport error."""
-        self.request_args = args
-        self.request_kwargs = kwargs
-        if self.request_error is not None:
-            raise self.request_error
+    def do_GET(self) -> None:
+        """Keep the request and send the answer."""
+        self.server.requests.append((self.path, self.headers["Accept"], self.headers["User-Agent"]))
+        status, content_type, body = self.server.answer
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
-    def getresponse(self) -> _FakeResponse:
-        """Return the configured response."""
-        return self.response
+    def log_message(self, format: str, *args: object) -> None:
+        """Write nothing to the test output."""
 
-    def close(self) -> None:
-        """Record deterministic connection cleanup."""
-        self.closed = True
+
+@contextmanager
+def _pypistats(
+    status: int = 200, content_type: str = "application/json", body: bytes = b"{}"
+) -> Iterator[tuple[_PypistatsServer, http.client.HTTPConnection]]:
+    """Serve one answer and give the server with an unopened connection to it."""
+    with _PypistatsServer(status, content_type, body) as server:
+        thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
+        thread.start()
+        try:
+            yield server, http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=30)
+        finally:
+            server.shutdown()
+            thread.join()
 
 
 def _payload_bytes(payload: object) -> bytes:
@@ -174,81 +167,50 @@ def test_package_endpoint_encodes_path_characters() -> None:
     assert downloads._valid_date("20260717") is None
 
 
-def test_http_get_uses_fixed_host_bounded_read_and_closes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """The transport must bind its host, request and cleanup lifecycle."""
-    response = _FakeResponse(body=b'{"ok": true}', content_type="application/json; charset=utf-8")
-    connection = _FakeConnection(response)
+def test_connection_goes_to_the_fixed_host_over_https_with_a_time_limit() -> None:
+    """The connection used by default is encrypted, has a time limit and is not open yet."""
+    connection = downloads.open_connection()
+    assert isinstance(connection, http.client.HTTPSConnection)
+    assert (connection.host, connection.port) == ("pypistats.org", 443)
+    assert connection.timeout == downloads.REQUEST_TIMEOUT_SECONDS
+    assert connection.sock is None
 
-    def make_connection(host: str, *, timeout: int) -> _FakeConnection:
-        assert host == downloads.PYPISTATS_HOST
-        assert timeout == downloads.REQUEST_TIMEOUT_SECONDS
-        return connection
 
-    monkeypatch.setattr(downloads.http.client, "HTTPSConnection", make_connection)
-    assert downloads._http_get("scpn-mif-core") == b'{"ok": true}'
-    assert connection.request_args == (
-        "GET",
-        "/api/packages/scpn-mif-core/overall",
-    )
-    assert connection.request_kwargs == {
-        "headers": {
-            "Accept": "application/json",
-            "User-Agent": "scpn-mif-core-metrics/1",
-        }
-    }
-    assert connection.closed
+def test_fetch_payload_asks_for_one_package_and_closes() -> None:
+    """One request goes to the path of the package and the connection is closed after it."""
+    with _pypistats(content_type="application/json; charset=utf-8", body=b'{"ok": true}') as (server, connection):
+        assert downloads.fetch_payload("scpn-mif-core", lambda: connection) == b'{"ok": true}'
+        assert connection.sock is None
+    assert server.requests == [
+        ("/api/packages/scpn-mif-core/overall", "application/json", "scpn-mif-core-metrics/1"),
+    ]
 
 
 @pytest.mark.parametrize(
-    ("response", "error_type", "message"),
+    ("answer", "error_type", "message"),
     [
-        (_FakeResponse(status=429), downloads.RetryableSnapshotError, "transient HTTP 429"),
-        (_FakeResponse(status=404), downloads.DownloadSnapshotError, "HTTP 404"),
-        (
-            _FakeResponse(content_type="text/html"),
-            downloads.DownloadSnapshotError,
-            "Content-Type",
-        ),
-        (
-            _FakeResponse(body=b"x" * (downloads.MAX_RESPONSE_BYTES + 1)),
-            downloads.DownloadSnapshotError,
-            "size limit",
-        ),
+        ({"status": 429}, downloads.RetryableSnapshotError, "transient HTTP 429"),
+        ({"status": 404}, downloads.DownloadSnapshotError, "HTTP 404"),
+        ({"content_type": "text/html"}, downloads.DownloadSnapshotError, "Content-Type"),
+        ({"body": b"x" * (downloads.MAX_RESPONSE_BYTES + 1)}, downloads.DownloadSnapshotError, "size limit"),
     ],
 )
-def test_http_get_fails_closed_and_closes(
-    monkeypatch: pytest.MonkeyPatch,
-    response: _FakeResponse,
-    error_type: type[Exception],
-    message: str,
-) -> None:
+def test_fetch_payload_refuses_and_closes(answer: dict[str, Any], error_type: type[Exception], message: str) -> None:
     """HTTP status, media type and body-size failures must be explicit."""
-    connection = _FakeConnection(response)
-    monkeypatch.setattr(
-        downloads.http.client,
-        "HTTPSConnection",
-        lambda host, timeout: connection,
-    )
-    with pytest.raises(error_type, match=message):
-        downloads._http_get("scpn-mif-core")
-    assert connection.closed
+    with _pypistats(**answer) as (_, connection):
+        with pytest.raises(error_type, match=message):
+            downloads.fetch_payload("scpn-mif-core", lambda: connection)
+        assert connection.sock is None
 
 
-def test_http_get_wraps_transport_failure_and_closes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_fetch_payload_may_be_repeated_after_a_refused_connection() -> None:
     """Network failures must enter only the bounded transient retry class."""
-    connection = _FakeConnection(_FakeResponse(), request_error=OSError("offline"))
-    monkeypatch.setattr(
-        downloads.http.client,
-        "HTTPSConnection",
-        lambda host, timeout: connection,
-    )
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        port = listener.getsockname()[1]
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
     with pytest.raises(downloads.RetryableSnapshotError, match="request failed"):
-        downloads._http_get("scpn-mif-core")
-    assert connection.closed
+        downloads.fetch_payload("scpn-mif-core", lambda: connection)
+    assert connection.sock is None
 
 
 @pytest.mark.parametrize("payload", [b"not-json", b"[]", b"null"])
@@ -444,23 +406,16 @@ def test_missing_csv_and_empty_summary_are_explicit(tmp_path: Path) -> None:
     assert "without_mirrors=n/a" in downloads.summary("scpn-mif-core", {"2026-07-17": {"with_mirrors": 19}})
 
 
-def test_atomic_write_removes_temporary_file_on_replace_failure(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_atomic_write_removes_temporary_file_on_replace_failure(tmp_path: Path) -> None:
     """A failed replacement must not leave a partial temporary series."""
     csv_path = tmp_path / "downloads" / "scpn-mif-core.csv"
-
-    def fail_replace(source: Path, target: Path) -> Path:
-        raise OSError("replace failed")
-
-    monkeypatch.setattr(Path, "replace", fail_replace)
-    with pytest.raises(OSError, match="replace failed"):
+    csv_path.mkdir(parents=True)
+    with pytest.raises(IsADirectoryError):
         downloads.write_csv(
             csv_path,
             {"2026-07-17": {"without_mirrors": 11, "with_mirrors": 19}},
         )
-    assert list(csv_path.parent.iterdir()) == []
+    assert list(csv_path.parent.iterdir()) == [csv_path]
 
 
 def test_merge_and_main_preserve_history(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

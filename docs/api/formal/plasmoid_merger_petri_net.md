@@ -59,10 +59,9 @@ theorem terminal_places_stable :
       nominalStep MergerPlace.abort = MergerPlace.abort
 ```
 
-The Python SCPN-CONTROL topology builder carries the same terminal-stability
-contract by exporting `phase_locked` and `abort` as inhibitor arcs on every
-transition. This prevents downstream CONTROL consumers from advancing the
-token once either terminal sink is marked.
+The topology export to SCPN-CONTROL carries the same terminal-stability
+contract: no arc leaves `phase_locked` or `abort`, so CONTROL cannot move the
+token once either of them holds it.
 
 This proof does not replace the stochastic boundedness and liveness campaigns.
 It formalises the finite marking invariant and nominal reachability skeleton

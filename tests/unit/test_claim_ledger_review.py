@@ -21,6 +21,7 @@ from tools import claim_ledger_review
 from tools.claim_ledger_review import (
     RECEIPT_SCHEMA,
     build_review_receipt,
+    count_claims,
     main,
     render_review_receipt,
     validate_review_receipt,
@@ -194,23 +195,26 @@ def test_build_receipt_counts_public_unblocked_claim(tmp_path: Path) -> None:
         ),
     ],
 )
-def test_build_receipt_defensive_guards(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ledger: dict[str, object], message: str
-) -> None:
-    """Each malformed ledger input is refused with its message."""
-    path = tmp_path / "ledger.json"
-    path.write_text("{}\n", encoding="utf-8")
-    monkeypatch.setattr(claim_ledger_review, "validate_ledger_path", lambda *args, **kwargs: ())
-    monkeypatch.setattr(claim_ledger_review, "_load_object", lambda unused: ledger)
+def test_count_claims_refuses_a_malformed_ledger(ledger: dict[str, object], message: str) -> None:
+    """Each malformed ledger is refused with its message."""
     with pytest.raises(ValueError, match=message):
-        build_review_receipt(path, repo=tmp_path)
+        count_claims(ledger)
 
 
-def test_build_receipt_rejects_invalid_generated_receipt(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """A generated receipt that fails validation is refused."""
-    monkeypatch.setattr(claim_ledger_review, "validate_review_receipt", lambda receipt: ("bad",))
-    with pytest.raises(ValueError, match="generated review receipt is invalid: bad"):
-        build_review_receipt(_ledger(tmp_path), repo=tmp_path)
+def test_count_claims_counts_a_repeated_reference_once() -> None:
+    """Two claims that share a reference have two entries and one unique reference."""
+    entry = {"reference": "evidence.json"}
+    claims = [
+        {"public_claim_allowed": True, "blockers": [], "evidence": [entry]},
+        {"public_claim_allowed": False, "blockers": ["open"], "evidence": [entry]},
+    ]
+    assert count_claims({"claims": claims}) == {
+        "claim_count": 2,
+        "evidence_entry_count": 2,
+        "unique_reference_count": 1,
+        "public_claim_count": 1,
+        "claims_with_blockers_count": 1,
+    }
 
 
 def test_load_and_render_reject_non_objects(tmp_path: Path) -> None:

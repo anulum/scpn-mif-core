@@ -132,11 +132,11 @@ def test_spec_rejects_invalid_tolerances_and_streak() -> None:
         MergeWindowSpec(consecutive_samples=0)
 
 
-def test_dispatched_merge_window_monitor_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_merge_window_monitor_falls_back_to_python() -> None:
     """Without Rust the dispatched monitor is the Python one."""
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "python")
     monitor = kinematic.dispatched_merge_window_monitor(MergeWindowSpec())
 
     assert isinstance(monitor, MergeWindowMonitor)
@@ -198,7 +198,7 @@ def test_trace_rejects_non_finite_positions() -> None:
         )
 
 
-def test_rust_backed_merge_window_monitor_exposes_full_api(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_rust_backed_merge_window_monitor_exposes_full_api() -> None:
     """The Rust-backed monitor exposes streak, first lock time and reset; skip without Rust."""
     from scpn_mif_core._dispatch import is_rust_available
 
@@ -207,7 +207,6 @@ def test_rust_backed_merge_window_monitor_exposes_full_api(monkeypatch: pytest.M
 
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "rust")
     monitor = kinematic.dispatched_merge_window_monitor(MergeWindowSpec(consecutive_samples=2))
 
     assert monitor.current_streak == 0

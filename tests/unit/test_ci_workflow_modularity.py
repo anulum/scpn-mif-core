@@ -394,9 +394,14 @@ def test_audit_fails_loudly_on_non_mapping_workflows_and_cli_failure(
     with pytest.raises(ValueError, match="workflow must be a mapping"):
         modularity.audit_ci_workflow_modularity(policy)
 
-    monkeypatch.setattr(modularity, "audit_ci_workflow_modularity", lambda: ["broken"])
+    _write_fixture(tmp_path, policy)
+    policy["limits"]["coordinator_max_lines"] = 1
+    policy_path = tmp_path / "tools" / "ci_workflow_policy.json"
+    policy_path.write_text(json.dumps(policy), encoding="utf-8")
+    monkeypatch.setattr(inventory, "REPOSITORY_ROOT", tmp_path)
+    monkeypatch.setattr(inventory, "CI_WORKFLOW_POLICY", policy_path)
     assert modularity.main() == 1
-    assert "broken" in capsys.readouterr().out
+    assert "lines exceed" in capsys.readouterr().out
 
 
 def test_audit_helpers_fail_closed_on_malformed_yaml_surfaces(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

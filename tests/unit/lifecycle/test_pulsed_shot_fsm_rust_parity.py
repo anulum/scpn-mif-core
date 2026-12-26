@@ -144,12 +144,10 @@ def test_python_and_rust_reject_duplicate_timestamps() -> None:
         )
 
 
-def test_dispatched_fsm_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_fsm_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched FSM is Rust-backed."""
     import scpn_mif_core.lifecycle as lifecycle
 
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(lifecycle, "is_rust_available", lambda: True)
     fsm = lifecycle.dispatched_pulsed_shot_fsm(_py_spec())
     command = fsm.step(0.0, _plasma(0.0, 10.0, 0.02, 0.01, 0.0, 0.0), _bank(9800.0, 200.0))
 

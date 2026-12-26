@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 import tomllib
-from importlib import resources
 from pathlib import Path
 
 import pytest
@@ -240,15 +239,7 @@ def test_missing_repo_table_and_packaged_snapshot_degrades_to_python(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """With neither source available the loader degrades to the ``['python']`` floor."""
-
-    class _AbsentResource:
-        def joinpath(self, _name: str) -> _AbsentResource:
-            return self
-
-        def is_file(self) -> bool:
-            return False
-
     monkeypatch.setattr(_dispatch, "_DISPATCH_PATH", tmp_path / "absent.toml")
-    monkeypatch.setattr(resources, "files", lambda _pkg: _AbsentResource())
+    monkeypatch.setattr(_dispatch, "_PACKAGED_TABLE", "absent.toml")
     _dispatch.reload()
     assert _dispatch.available_backends("kinematic.merge_window") == ["python"]

@@ -61,12 +61,10 @@ def test_rust_decode_matches_python_fixture(strategy: Literal["rate", "temporal"
     assert rust_features == py_features.tolist()
 
 
-def test_dispatched_buffer_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_buffer_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched buffer is Rust-backed and behaves like Python."""
     import scpn_mif_core.aer as aer
 
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: True)
     buffer = aer.dispatched_aer_spike_buffer(capacity=4)
     buffer.push(AERSpikeEvent(address=0, t_ns=0))
 
@@ -77,12 +75,10 @@ def test_dispatched_buffer_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPa
     assert buffer.events == (AERSpikeEvent(address=0, t_ns=0),)
 
 
-def test_rust_adapter_clear_and_dispatched_decode(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_rust_adapter_clear_and_dispatched_decode() -> None:
     """The Rust adapter decodes through dispatch and empties on clear."""
     import scpn_mif_core.aer as aer
 
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: True)
     buffer = aer.dispatched_aer_spike_buffer(capacity=4)
     buffer.push(AERSpikeEvent(address=0, t_ns=0))
 
@@ -94,22 +90,23 @@ def test_rust_adapter_clear_and_dispatched_decode(monkeypatch: pytest.MonkeyPatc
 
 
 @pytest.mark.parametrize(
-    ("strategy", "preferred"),
-    [("temporal", "rust"), ("isi", "rust"), ("rate", "python")],
+    ("strategy", "rust_is_found"),
+    [("temporal", True), ("isi", True), ("rate", False)],
 )
 def test_dispatched_decode_mirrors_rust_buffer_onto_the_python_floor(
-    monkeypatch: pytest.MonkeyPatch, strategy: Literal["rate", "temporal", "isi"], preferred: str
+    request: pytest.FixtureRequest, strategy: Literal["rate", "temporal", "isi"], rust_is_found: bool
 ) -> None:
     """Every strategy decodes a Rust-backed buffer; only rate may use the Rust kernel."""
     import scpn_mif_core.aer as aer
     from scpn_mif_core.aer._rust_adapter import RustBackedSpikeBuffer
 
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: preferred)
     doc = _fixture_doc()
     spec = AERDecodeSpec(n_channels=int(doc["n_channels"]), window_ns=int(doc["window_ns"]), strategy=strategy)
     buffer = RustBackedSpikeBuffer(16)
     for event in _py_buffer().events:
         buffer.push(event)
+    if not rust_is_found:
+        request.getfixturevalue("without_rust_extension")
 
     features = aer.dispatched_decode_spike_features(buffer, spec)
 
@@ -124,12 +121,10 @@ def test_dispatched_decode_refuses_a_non_buffer_with_the_extension_present() -> 
         aer.dispatched_decode_spike_features(cast(Any, object()), AERDecodeSpec(n_channels=1, window_ns=10))
 
 
-def test_rust_adapter_rejects_invalid_event_object(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_rust_adapter_rejects_invalid_event_object() -> None:
     """The Rust adapter refuses a non-event object."""
     import scpn_mif_core.aer as aer
 
-    monkeypatch.setattr(aer, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(aer, "is_rust_available", lambda: True)
     buffer = aer.dispatched_aer_spike_buffer(capacity=4)
 
     with pytest.raises(TypeError, match="AERSpikeEvent"):

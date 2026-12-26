@@ -307,15 +307,9 @@ def test_zero_probability_jitter_leaves_timestamps_unchanged() -> None:
     assert all(record.jitter_ns == 0 for record in result.records)
 
 
-def test_dispatched_stress_stream_uses_python_fallback_when_rust_is_not_available(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_stress_stream_uses_python_fallback_when_rust_is_not_available() -> None:
     """Without the Rust extension the dispatcher returns the Python stream."""
-    import scpn_mif_core.diagnostics as diagnostics
-
-    monkeypatch.setattr(diagnostics, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(diagnostics, "is_rust_available", lambda: False)
-
     stream = dispatched_degraded_sensor_stream(_config())
 
     assert stream.__class__ is DegradedSensorStream

@@ -9,34 +9,42 @@
 
 from __future__ import annotations
 
-import os
-from collections.abc import Iterator
+import subprocess
+import sys
 from pathlib import Path
-
-import pytest
 
 from tools import check_secrets
 
+_VISITED = """
+import sys
+from pathlib import Path
 
-def test_tree_files_prunes_excluded_directories(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Excluded dependency trees must be pruned before traversal descends."""
-    source = tmp_path / "src"
-    source.mkdir()
-    expected = source / "module.py"
-    expected.write_text("value = 1\n", encoding="utf-8")
+from tools import check_secrets
 
-    def fake_walk(root: Path) -> Iterator[tuple[str, list[str], list[str]]]:
-        dirnames = ["node_modules", "src"]
-        yield str(root), dirnames, []
-        assert dirnames == ["src"]
-        yield str(root / "src"), [], ["module.py"]
+root = Path(sys.argv[1])
+visited = []
+sys.addaudithook(lambda event, args: visited.append(str(args[0])) if event == "os.scandir" else None)
+found = check_secrets._tree_files(root)
+print([str(path.relative_to(root)) for path in found])
+print(sorted(str(Path(path).relative_to(root)) for path in visited if path.startswith(str(root))))
+"""
 
-    monkeypatch.setattr(os, "walk", fake_walk)
 
-    assert check_secrets._tree_files(tmp_path) == [expected]
+def test_tree_files_prunes_excluded_directories(tmp_path: Path) -> None:
+    """The walk never opens an excluded dependency tree."""
+    for name in ("src/module.py", "node_modules/package/index.js"):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True)
+        path.write_text("value = 1\n", encoding="utf-8")
+    done = subprocess.run(
+        [sys.executable, "-c", _VISITED, str(tmp_path)],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=Path(check_secrets.__file__).resolve().parents[1],
+        timeout=60,
+    )
+    assert done.stdout.splitlines() == ["['src/module.py']", "['.', 'src']"]
 
 
 def test_tree_files_collects_regular_files_only(tmp_path: Path) -> None:

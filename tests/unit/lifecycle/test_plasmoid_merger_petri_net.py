@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-import importlib
+import sys
 from dataclasses import asdict, replace
 from typing import cast
 
@@ -17,12 +17,10 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-import scpn_mif_core.lifecycle.plasmoid_merger_petri_net as merger_module
 from scpn_mif_core.lifecycle import (
     MergerMarking,
     MergerObservation,
     MergerPlace,
-    MergerStep,
     MergerTransition,
     PlasmoidMergerPetriNet,
     PlasmoidMergerSpec,
@@ -242,33 +240,18 @@ def test_boundedness_verification_passes_required_budget() -> None:
     assert report.max_tokens_per_place <= 1
 
 
-def test_boundedness_verification_reports_broken_one_safe_marking(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A broken net that holds two tokens is reported."""
+class _DuplicatingNet(PlasmoidMergerPetriNet):
+    """The merger net with a fault: its approach place shows a second token."""
 
-    class BrokenMergerPetriNet:
-        place = MergerPlace.APPROACH
+    def marking(self) -> MergerMarking:
+        """Return the real marking with one token too many."""
+        tokens = {**super().marking().tokens, MergerPlace.APPROACH: 2}
+        return MergerMarking(tokens=tokens, total_tokens=sum(tokens.values()))
 
-        def __init__(self, _spec: PlasmoidMergerSpec, seed: int) -> None:
-            self.seed = seed
 
-        def step(self, _observation: MergerObservation) -> object:
-            marking = MergerMarking(
-                tokens={place: (2 if place is MergerPlace.APPROACH else 0) for place in MergerPlace},
-                total_tokens=2,
-            )
-            return MergerStep(
-                tick=1,
-                place=MergerPlace.APPROACH,
-                transition=None,
-                fired=False,
-                reason="injected broken marking",
-                dwell_ticks=0,
-                marking=marking,
-            )
-
-    monkeypatch.setattr(merger_module, "PlasmoidMergerPetriNet", BrokenMergerPetriNet)
-
-    report = verify_merger_boundedness(_spec(), trials=1, steps_per_trial=1, seed=17)
+def test_boundedness_verification_reports_broken_one_safe_marking() -> None:
+    """A net that shows two tokens in one place fails the campaign."""
+    report = verify_merger_boundedness(_spec(), trials=1, steps_per_trial=1, seed=17, net_type=_DuplicatingNet)
 
     assert report.passed is False
     assert report.failures == ("trial 0 step 0 broke one-safe marking",)
@@ -358,120 +341,123 @@ def test_validation_rejects_invalid_probabilities_thresholds_and_observations() 
         verify_merger_liveness(_spec(), trials=1, steps_per_trial=0)
 
 
-def test_control_petri_net_builder_uses_pinned_surface_calls() -> None:
-    """The CONTROL net builder creates the places and transitions with the pinned calls and validates."""
+class _TokenNet:
+    """A small Petri net of its own with the builder methods of CONTROL's net."""
 
-    class DummyControlNet:
-        def __init__(self) -> None:
-            self.places: list[tuple[str, int]] = []
-            self.transitions: list[dict[str, object]] = []
-            self.validated = False
+    def __init__(self) -> None:
+        self.tokens: dict[str, float] = {}
+        self.thresholds: dict[str, float] = {}
+        self.delays: dict[str, int] = {}
+        self.arcs: list[tuple[str, str, float]] = []
+        self.compiled = False
 
-        def add_place(self, name: str, m0: int) -> None:
-            self.places.append((name, m0))
+    def add_place(self, name: str, initial_tokens: float = 0.0) -> None:
+        """Add a place with its tokens."""
+        self.tokens[name] = initial_tokens
 
-        def add_transition(
-            self,
-            name: str,
-            threshold: float,
-            delay_ticks: int,
-            inhibitor_arcs: tuple[str, ...],
-        ) -> None:
-            self.transitions.append(
-                {
-                    "name": name,
-                    "threshold": threshold,
-                    "delay_ticks": delay_ticks,
-                    "inhibitor_arcs": inhibitor_arcs,
-                }
-            )
+    def add_transition(self, name: str, threshold: float = 0.5, delay_ticks: int = 0) -> None:
+        """Add a transition with its threshold and delay."""
+        self.thresholds[name] = threshold
+        self.delays[name] = delay_ticks
 
-        def validate_topology(self) -> None:
-            self.validated = True
+    def add_arc(self, source: str, target: str, weight: float = 1.0, inhibitor: bool = False) -> None:
+        """Add an arc between a known place and a known transition."""
+        assert not inhibitor
+        assert (source in self.tokens) != (source in self.thresholds)
+        assert (target in self.tokens) != (target in self.thresholds)
+        self.arcs.append((source, target, weight))
 
-    net = build_control_petri_net(_spec(), net_factory=DummyControlNet)
+    def compile(self, *, strict_validation: bool) -> None:
+        """Take the net as complete."""
+        assert strict_validation
+        self.compiled = True
 
-    assert net.validated is True
-    assert net.places[0] == ("approach", 1)
-    assert ("phase_locked", 0) in net.places
-    assert [transition["name"] for transition in net.transitions] == [
-        transition.value for transition in MergerTransition
+    def enabled(self) -> list[str]:
+        """Return the transitions whose input tokens reach their threshold."""
+        mass = dict.fromkeys(self.thresholds, 0.0)
+        for source, target, weight in self.arcs:
+            if target in mass:
+                mass[target] += weight * self.tokens[source]
+        return [name for name, threshold in self.thresholds.items() if mass[name] >= threshold]
+
+    def fire(self, transition: str) -> None:
+        """Move the tokens of one transition."""
+        for source, target, weight in self.arcs:
+            if target == transition:
+                self.tokens[source] -= weight
+            elif source == transition:
+                self.tokens[target] += weight
+
+
+def test_control_export_moves_one_token_along_the_nominal_path() -> None:
+    """From each place the nominal transition and an abort can fire; nothing leaves phase_locked."""
+    net = build_control_petri_net(_spec(), net_factory=_TokenNet)
+    assert net.compiled
+    path = [
+        (MergerPlace.APPROACH, MergerTransition.DETECT_CONTACT),
+        (MergerPlace.CONTACT, MergerTransition.FORM_RECONNECTION_LAYER),
+        (MergerPlace.RECONNECTION, MergerTransition.COALESCE_PLASMOIDS),
+        (MergerPlace.COALESCENCE, MergerTransition.ACHIEVE_PHASE_LOCK),
     ]
-    assert [transition["inhibitor_arcs"] for transition in net.transitions] == [
-        ("phase_locked", "abort") for _ in MergerTransition
-    ]
+    for place, transition in path:
+        assert net.tokens == {name.value: float(name is place) for name in MergerPlace}
+        assert net.enabled() == [transition.value, f"abort_unstable_from_{place.value}"]
+        net.fire(transition.value)
+    assert net.tokens == {name.value: float(name is MergerPlace.PHASE_LOCKED) for name in MergerPlace}
+    assert net.enabled() == []
 
 
-def test_control_petri_net_builder_uses_default_control_import(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Without an explicit module the builder imports the CONTROL structure module."""
-
-    class DummyControlNet:
-        def __init__(self) -> None:
-            self.places: list[tuple[str, int]] = []
-            self.transitions: list[str] = []
-            self.validated = False
-
-        def add_place(self, name: str, m0: int) -> None:
-            self.places.append((name, m0))
-
-        def add_transition(
-            self,
-            name: str,
-            threshold: float,
-            delay_ticks: int,
-            inhibitor_arcs: tuple[str, ...],
-        ) -> None:
-            del threshold, delay_ticks, inhibitor_arcs
-            self.transitions.append(name)
-
-        def validate_topology(self) -> None:
-            self.validated = True
-
-    def fake_import_module(name: str) -> object:
-        assert name == "scpn_control.scpn.structure"
-        return type("ControlStructure", (), {"StochasticPetriNet": DummyControlNet})
-
-    monkeypatch.setattr(importlib, "import_module", fake_import_module)
-
-    net = build_control_petri_net(_spec())
-
-    assert net.validated is True
-    assert net.places[0] == ("approach", 1)
-    assert net.transitions[-1] == "abort_unstable"
+@pytest.mark.parametrize("steps", [0, 1, 2, 3])
+def test_control_export_aborts_from_every_place_that_is_not_terminal(steps: int) -> None:
+    """The abort transition of a place moves its token to abort, where it stays."""
+    net = build_control_petri_net(_spec(), net_factory=_TokenNet)
+    for _ in range(steps):
+        net.fire(net.enabled()[0])
+    net.fire(net.enabled()[1])
+    assert net.tokens == {name.value: float(name is MergerPlace.ABORT) for name in MergerPlace}
+    assert net.enabled() == []
 
 
-def test_dispatched_merger_falls_back_to_python_when_rust_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_control_export_counts_the_delay_after_the_enabling_tick() -> None:
+    """Each delay is one less than in the specification, whose count includes the enabling tick."""
+    net = build_control_petri_net(_spec(), net_factory=_TokenNet)
+    aborts = {f"abort_unstable_from_{place}": 0 for place in ("approach", "contact", "reconnection", "coalescence")}
+    assert net.delays == {
+        "detect_contact": 0,
+        "form_reconnection_layer": 1,
+        "coalesce_plasmoids": 1,
+        "achieve_phase_lock": 2,
+        **aborts,
+    }
+
+
+def test_control_export_needs_an_installed_control(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without a net of its own the export asks for the installed CONTROL."""
+    monkeypatch.setitem(sys.modules, "scpn_control", None)
+    monkeypatch.setitem(sys.modules, "scpn_control.scpn.structure", None)
+    with pytest.raises(ModuleNotFoundError, match="scpn_control"):
+        build_control_petri_net(_spec())
+
+
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_merger_falls_back_to_python_when_rust_unavailable() -> None:
     """Without Rust the dispatched net is the Python one."""
-    import scpn_mif_core.lifecycle as lifecycle
-
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(lifecycle, "is_rust_available", lambda: False)
-
     net = dispatched_plasmoid_merger_petri_net(_spec(), seed=29)
 
     assert isinstance(net, PlasmoidMergerPetriNet)
     assert asdict(net.marking())["total_tokens"] == 1
 
 
-def test_dispatched_merger_falls_back_to_python_when_rust_adapter_is_unavailable(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.usefixtures("incomplete_rust_extension")
+def test_dispatched_merger_falls_back_to_python_when_rust_adapter_is_unavailable() -> None:
     """When the Rust adapter cannot load, the dispatched net is the Python one."""
-    import sys
-
-    import scpn_mif_core.lifecycle as lifecycle
-
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(lifecycle, "is_rust_available", lambda: True)
-    monkeypatch.setitem(sys.modules, "scpn_mif_core.lifecycle._rust_adapter", None)
-
     net = dispatched_plasmoid_merger_petri_net(_spec(), seed=31)
 
     assert isinstance(net, PlasmoidMergerPetriNet)
     assert asdict(net.marking())["total_tokens"] == 1
 
 
-def test_rust_backed_plasmoid_merger_exposes_full_api(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_rust_backed_plasmoid_merger_exposes_full_api() -> None:
     """The Rust-backed net exposes place, log, marking and reset; skip without Rust."""
     from scpn_mif_core._dispatch import is_rust_available
 
@@ -480,7 +466,6 @@ def test_rust_backed_plasmoid_merger_exposes_full_api(monkeypatch: pytest.Monkey
 
     import scpn_mif_core.lifecycle as lifecycle
 
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
     net = lifecycle.dispatched_plasmoid_merger_petri_net(_spec(), seed=7)
 
     assert net.place is MergerPlace.APPROACH

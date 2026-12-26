@@ -79,6 +79,14 @@ def _write_result(directory: Path, stem: str, kernel: str, ordering: list[tuple[
     (directory / f"{stem}.json").write_text(json.dumps({"kernel": kernel, "tests": tests}), encoding="utf-8")
 
 
+def _measured_rust_before_python(directory: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give the tool one result file in which Rust is faster than Python."""
+    results = directory / "results"
+    results.mkdir()
+    _write_result(results, "merge_window", "merge_window", [("python", 30.0), ("rust", 10.0)])
+    monkeypatch.setattr(update_dispatch, "RESULTS_DIR", results)
+
+
 def test_collect_backend_orderings_reads_results(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Rankings are read from the results directory."""
     monkeypatch.setattr(update_dispatch, "RESULTS_DIR", tmp_path)
@@ -156,9 +164,7 @@ def test_main_check_reports_stale(
     dispatch.write_text('"kinematic.merge_window" = ["python", "rust"]\n', encoding="utf-8")
     monkeypatch.setattr(update_dispatch, "DISPATCH_PATH", dispatch)
     monkeypatch.setattr(update_dispatch, "PACKAGED_SNAPSHOT_PATH", tmp_path / "snapshot.toml")
-    monkeypatch.setattr(
-        update_dispatch, "collect_backend_orderings", lambda: {"kinematic.merge_window": ["rust", "python"]}
-    )
+    _measured_rust_before_python(tmp_path, monkeypatch)
     assert update_dispatch.main(["--check"]) == 1
     assert "stale" in capsys.readouterr().err
 
@@ -173,9 +179,7 @@ def test_main_check_stale_table_with_current_snapshot_reports_only_stale(
     snapshot.write_text(dispatch.read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setattr(update_dispatch, "DISPATCH_PATH", dispatch)
     monkeypatch.setattr(update_dispatch, "PACKAGED_SNAPSHOT_PATH", snapshot)
-    monkeypatch.setattr(
-        update_dispatch, "collect_backend_orderings", lambda: {"kinematic.merge_window": ["rust", "python"]}
-    )
+    _measured_rust_before_python(tmp_path, monkeypatch)
     assert update_dispatch.main(["--check"]) == 1
     err = capsys.readouterr().err
     assert "stale" in err
@@ -192,9 +196,7 @@ def test_main_check_reports_out_of_step_snapshot(
     snapshot.write_text('"kinematic.merge_window" = ["python"]\n', encoding="utf-8")
     monkeypatch.setattr(update_dispatch, "DISPATCH_PATH", dispatch)
     monkeypatch.setattr(update_dispatch, "PACKAGED_SNAPSHOT_PATH", snapshot)
-    monkeypatch.setattr(
-        update_dispatch, "collect_backend_orderings", lambda: {"kinematic.merge_window": ["rust", "python"]}
-    )
+    _measured_rust_before_python(tmp_path, monkeypatch)
     assert update_dispatch.main(["--check"]) == 1
     assert "out of step" in capsys.readouterr().err
 
@@ -207,9 +209,7 @@ def test_main_check_up_to_date(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     snapshot.write_text(dispatch.read_text(encoding="utf-8"), encoding="utf-8")
     monkeypatch.setattr(update_dispatch, "DISPATCH_PATH", dispatch)
     monkeypatch.setattr(update_dispatch, "PACKAGED_SNAPSHOT_PATH", snapshot)
-    monkeypatch.setattr(
-        update_dispatch, "collect_backend_orderings", lambda: {"kinematic.merge_window": ["rust", "python"]}
-    )
+    _measured_rust_before_python(tmp_path, monkeypatch)
     assert update_dispatch.main(["--check"]) == 0
 
 
@@ -220,9 +220,7 @@ def test_main_writes_when_changed(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     snapshot = tmp_path / "snapshot.toml"
     monkeypatch.setattr(update_dispatch, "DISPATCH_PATH", dispatch)
     monkeypatch.setattr(update_dispatch, "PACKAGED_SNAPSHOT_PATH", snapshot)
-    monkeypatch.setattr(
-        update_dispatch, "collect_backend_orderings", lambda: {"kinematic.merge_window": ["rust", "python"]}
-    )
+    _measured_rust_before_python(tmp_path, monkeypatch)
     assert update_dispatch.main([]) == 0
     assert '"kinematic.merge_window" = ["rust", "python"]' in dispatch.read_text(encoding="utf-8")
     # The packaged snapshot is written in the same pass and byte-matches the table.
@@ -240,5 +238,5 @@ def test_main_no_rankings_returns_0(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     dispatch = tmp_path / "dispatch.toml"
     dispatch.write_text("[kernels]\n", encoding="utf-8")
     monkeypatch.setattr(update_dispatch, "DISPATCH_PATH", dispatch)
-    monkeypatch.setattr(update_dispatch, "collect_backend_orderings", dict)
+    monkeypatch.setattr(update_dispatch, "RESULTS_DIR", tmp_path / "no-results")
     assert update_dispatch.main([]) == 0

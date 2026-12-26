@@ -109,11 +109,9 @@ def test_single_sample_certificate_has_no_step_slack() -> None:
     assert cert.first_violation_index is None
 
 
-def test_dispatched_certificate_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_certificate_falls_back_to_python() -> None:
     """Without Rust the dispatched certificate uses Python."""
-    import scpn_mif_core.kinematic as kinematic
-
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "python")
     cert = dispatched_sampled_kinematic_safety_certificate(
         [0.0018, 0.0014],
         KinematicSafetySpec(contraction=0.75, disturbance_ratio=0.2),

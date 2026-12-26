@@ -60,12 +60,10 @@ def test_rust_monitor_rejects_backwards_sample_time() -> None:
         rust_monitor.evaluate([0.0, 0.001], [-0.001, 0.001], 0.5)
 
 
-def test_dispatched_merge_window_monitor_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_merge_window_monitor_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched monitor finds the candidate lock."""
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(kinematic, "is_rust_available", lambda: True)
     monitor = kinematic.dispatched_merge_window_monitor(_py_spec())
     sample = monitor.evaluate([0.0, 0.001], [-0.001, 0.001], t_s=0.0)
 

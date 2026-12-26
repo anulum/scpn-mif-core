@@ -106,9 +106,14 @@ def package_endpoint_path(package: str) -> str:
     return PYPISTATS_PATH.format(package=quote(package.strip(), safe=""))
 
 
-def _http_get(package: str) -> bytes:
-    """Fetch one size-bounded pypistats payload from the fixed HTTPS host."""
-    connection = http.client.HTTPSConnection(PYPISTATS_HOST, timeout=REQUEST_TIMEOUT_SECONDS)
+def open_connection() -> http.client.HTTPConnection:
+    """Return an unopened HTTPS connection to the fixed pypistats host."""
+    return http.client.HTTPSConnection(PYPISTATS_HOST, timeout=REQUEST_TIMEOUT_SECONDS)
+
+
+def fetch_payload(package: str, connect: Callable[[], http.client.HTTPConnection] = open_connection) -> bytes:
+    """Fetch one size-bounded pypistats payload over the connection that ``connect`` returns."""
+    connection = connect()
     try:
         connection.request(
             "GET",
@@ -197,7 +202,7 @@ def validate_overall(payload: object, package: str) -> DownloadRows:
     return rows
 
 
-def fetch_overall(package: str, fetch: Fetch = _http_get) -> DownloadRows:
+def fetch_overall(package: str, fetch: Fetch = fetch_payload) -> DownloadRows:
     """Fetch, decode and strictly validate one overall-series payload."""
     try:
         decoded: object = json.loads(fetch(package), object_pairs_hook=_reject_duplicate_object_keys)
@@ -212,7 +217,7 @@ def fetch_overall(package: str, fetch: Fetch = _http_get) -> DownloadRows:
 
 def fetch_overall_with_retry(
     package: str,
-    fetch: Fetch = _http_get,
+    fetch: Fetch = fetch_payload,
     sleep: Sleep = time.sleep,
 ) -> DownloadRows | None:
     """Retry transient failures within a 225-second worst-case window."""
@@ -329,7 +334,7 @@ def summary(package: str, rows: DownloadRows) -> str:
 
 def main(
     argv: list[str] | None = None,
-    fetch: Fetch = _http_get,
+    fetch: Fetch = fetch_payload,
     sleep: Sleep = time.sleep,
 ) -> int:
     """Resolve, fetch, validate, merge and persist one bounded snapshot."""

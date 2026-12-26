@@ -71,12 +71,9 @@ def test_stress_injection_parity(seed: int) -> None:
             assert math.isclose(py_frame.samples[channel], rust_frame.samples[channel], rel_tol=1e-12, abs_tol=1e-12)
 
 
-def test_dispatched_stress_stream_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_stress_stream_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatcher returns the Rust-backed stream."""
     import scpn_mif_core.diagnostics as diagnostics
-
-    monkeypatch.setattr(diagnostics, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(diagnostics, "is_rust_available", lambda: True)
 
     stream = diagnostics.dispatched_degraded_sensor_stream(_config(7))
 

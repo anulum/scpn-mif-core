@@ -54,12 +54,9 @@ def test_rust_certificate_matches_python_for_initial_violation() -> None:
     assert rust_cert.first_violation_index == 0
 
 
-def test_dispatched_certificate_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_certificate_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched certificate passes the trace."""
     import scpn_mif_core.kinematic as kinematic
-
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(kinematic, "is_rust_available", lambda: True)
 
     cert = kinematic.dispatched_sampled_kinematic_safety_certificate(
         [0.0018, 0.0014],

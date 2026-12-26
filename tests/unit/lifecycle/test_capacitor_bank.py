@@ -828,15 +828,10 @@ def test_waveform_rms_squared_fraction_matches_closed_form() -> None:
     assert _waveform_rms_squared_fraction("exp_decay") == pytest.approx(numerical, rel=1e-4)
 
 
-def test_dispatched_capacitor_bank_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("incomplete_rust_extension")
+def test_dispatched_capacitor_bank_falls_back_to_python() -> None:
     """Without Rust the dispatched bank is the Python one."""
-    import sys
-
     import scpn_mif_core.lifecycle as lifecycle
-
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(lifecycle, "is_rust_available", lambda: True)
-    monkeypatch.setitem(sys.modules, "scpn_mif_core.lifecycle._rust_adapter", None)
 
     bank = lifecycle.dispatched_capacitor_bank(underdamped_spec())
 

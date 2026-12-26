@@ -19,7 +19,9 @@ from __future__ import annotations
 import pytest
 
 from scpn_mif_core.lifecycle import (
+    MergerMarking,
     MergerPlace,
+    PlasmoidMergerPetriNet,
     PlasmoidMergerSpec,
     dispatched_merger_boundedness_campaign,
     dispatched_merger_liveness_campaign,
@@ -91,44 +93,20 @@ def test_liveness_failures_keep_trial_order() -> None:
         assert failure.startswith(f"trial {trial} ")
 
 
-def test_seeded_boundedness_reports_broken_one_safe_marking(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A broken net that violates one-safety is reported by the seeded campaign.
+class _DuplicatingNet(PlasmoidMergerPetriNet):
+    """The merger net with a fault: its approach place shows a second token."""
 
-    The one-safety failure branch, unreachable through the proven net, is
-    exercised through an injected broken net exactly like the shared-stream
-    verifier's failure-path test.
-    """
-    from scpn_mif_core.lifecycle import plasmoid_merger_petri_net as merger_module
-    from scpn_mif_core.lifecycle.plasmoid_merger_petri_net import (
-        MergerMarking,
-        MergerObservation,
-        MergerStep,
+    def marking(self) -> MergerMarking:
+        """Return the real marking with one token too many."""
+        tokens = {**super().marking().tokens, MergerPlace.APPROACH: 2}
+        return MergerMarking(tokens=tokens, total_tokens=sum(tokens.values()))
+
+
+def test_seeded_boundedness_reports_broken_one_safe_marking() -> None:
+    """A net that shows two tokens in one place fails every trial of the seeded campaign."""
+    report = verify_merger_boundedness_seeded(
+        PlasmoidMergerSpec(), trials=2, steps_per_trial=3, seed=17, net_type=_DuplicatingNet
     )
-
-    class BrokenMergerPetriNet:
-        place = MergerPlace.APPROACH
-
-        def __init__(self, _spec: PlasmoidMergerSpec, seed: int) -> None:
-            self.seed = seed
-
-        def step(self, _observation: MergerObservation) -> object:
-            marking = MergerMarking(
-                tokens={place: (2 if place is MergerPlace.APPROACH else 0) for place in MergerPlace},
-                total_tokens=2,
-            )
-            return MergerStep(
-                tick=1,
-                place=MergerPlace.APPROACH,
-                transition=None,
-                fired=False,
-                reason="injected broken marking",
-                dwell_ticks=0,
-                marking=marking,
-            )
-
-    monkeypatch.setattr(merger_module, "PlasmoidMergerPetriNet", BrokenMergerPetriNet)
-
-    report = verify_merger_boundedness_seeded(PlasmoidMergerSpec(), trials=2, steps_per_trial=3, seed=17)
     assert report.passed is False
     assert report.failures == (
         "trial 0 step 0 broke one-safe marking",
@@ -152,14 +130,10 @@ def test_rejects_empty_budgets(trials: int, steps: int) -> None:
         verify_merger_liveness_seeded(trials=trials, steps_per_trial=steps)
 
 
-def test_dispatched_campaigns_use_python_floor_when_rust_is_not_available(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_campaigns_use_python_floor_when_rust_is_not_available() -> None:
     """Without Rust the dispatched campaigns equal the Python ones."""
     import scpn_mif_core.lifecycle as lifecycle
-
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(lifecycle, "is_rust_available", lambda: False)
 
     bounded = lifecycle.dispatched_merger_boundedness_campaign(trials=5, steps_per_trial=20, seed=2)
     assert bounded == verify_merger_boundedness_seeded(trials=5, steps_per_trial=20, seed=2)

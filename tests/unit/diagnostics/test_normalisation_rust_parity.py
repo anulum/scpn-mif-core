@@ -113,12 +113,9 @@ def test_rust_normalise_features_helper_preserves_positional_contract() -> None:
     assert getattr(features.flags, "write" + "able") is False
 
 
-def test_dispatched_normalisation_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_normalisation_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatcher returns the Rust-backed state."""
     import scpn_mif_core.diagnostics as diagnostics
-
-    monkeypatch.setattr(diagnostics, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(diagnostics, "is_rust_available", lambda: True)
 
     state = diagnostics.dispatched_normalisation_state(_calibrations(), sample_period_ns=50)
 

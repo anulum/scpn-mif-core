@@ -155,12 +155,10 @@ def test_rust_rk4_step_parity() -> None:
     assert py_state.phase_lock_error_rad == pytest.approx(rust_state[4], rel=PARITY_REL_TOL, abs=PARITY_ABS_TOL)
 
 
-def test_dispatched_doppler_kuramoto_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_doppler_kuramoto_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched engine advances as expected."""
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(kinematic, "is_rust_available", lambda: True)
     engine = kinematic.dispatched_doppler_kuramoto(
         _py_spec(),
         phases_rad=[0.0, 0.25, -0.1],

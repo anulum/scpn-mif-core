@@ -339,15 +339,9 @@ def test_empty_batch_preserves_channel_width_and_is_read_only() -> None:
     assert getattr(batch.flags, "write" + "able") is False
 
 
-def test_dispatched_normalisation_uses_python_fallback_when_rust_is_not_available(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_normalisation_uses_python_fallback_when_rust_is_not_available() -> None:
     """Without the Rust extension the dispatcher returns the Python state."""
-    import scpn_mif_core.diagnostics as diagnostics
-
-    monkeypatch.setattr(diagnostics, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(diagnostics, "is_rust_available", lambda: False)
-
     state = dispatched_normalisation_state(_calibrations(), sample_period_ns=50)
 
     assert state.__class__ is DiagnosticNormalisationState

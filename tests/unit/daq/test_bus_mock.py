@@ -416,29 +416,18 @@ def test_decode_rejects_descriptor_value_count_that_does_not_match_profile() -> 
         decode_daq_frame(bytes(encoded))
 
 
-def test_dispatched_bus_uses_python_fallback_when_rust_is_not_available(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_bus_uses_python_fallback_when_rust_is_not_available() -> None:
     """Without the Rust extension the dispatcher returns the Python bus."""
-    import scpn_mif_core.daq as daq
-
-    monkeypatch.setattr(daq, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(daq, "is_rust_available", lambda: False)
-
     bus = dispatched_data_bus_mock(ReplayConfig(mode="udp_multicast", profile=helion_descriptor_profile()))
 
     assert isinstance(bus, DataBusMock)
     assert bus.__class__ is DataBusMock
 
 
-def test_dispatched_bus_falls_back_to_python_when_rust_adapter_is_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("incomplete_rust_extension")
+def test_dispatched_bus_falls_back_to_python_when_rust_adapter_is_unavailable() -> None:
     """When the Rust adapter cannot load, the dispatcher returns the Python bus."""
-    import sys
-
-    import scpn_mif_core.daq as daq
-
-    monkeypatch.setattr(daq, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(daq, "is_rust_available", lambda: True)
-    monkeypatch.setitem(sys.modules, "scpn_mif_core.daq._rust_adapter", None)
-
     bus = dispatched_data_bus_mock(ReplayConfig(mode="pcie_dma_ring", profile=helion_descriptor_profile()))
 
     assert isinstance(bus, DataBusMock)

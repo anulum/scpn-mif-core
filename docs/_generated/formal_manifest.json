@@ -68,7 +68,7 @@
         },
         {
           "path": "hdl/src/sensors/adc_to_spike_quantiser.sv",
-          "sha256": "46683cd4be84e1f5306f490f2cc3ce6b677492b46b34998e7f19c178513d66fa"
+          "sha256": "905e56b9953ffe5717958c1847cbae3a051615e60319b8512bc0cdf6b2eb7715"
         }
       ],
       "named_properties": [
@@ -465,7 +465,7 @@
         },
         {
           "path": "hdl/src/sensors/adc_to_spike_quantiser.sv",
-          "sha256": "46683cd4be84e1f5306f490f2cc3ce6b677492b46b34998e7f19c178513d66fa"
+          "sha256": "905e56b9953ffe5717958c1847cbae3a051615e60319b8512bc0cdf6b2eb7715"
         }
       ],
       "named_properties": [

@@ -139,12 +139,10 @@ def test_rust_step_parity_and_reference_observables() -> None:
     assert py_state.local_error_estimate == pytest.approx(rust_state[8], rel=PARITY_REL_TOL, abs=PARITY_ABS_TOL)
 
 
-def test_dispatched_moving_frame_upde_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_moving_frame_upde_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched engine advances as expected."""
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(kinematic, "is_rust_available", lambda: True)
     engine = kinematic.dispatched_moving_frame_upde(
         _py_spec(),
         phases_rad=[0.0, 0.25],

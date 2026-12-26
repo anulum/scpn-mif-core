@@ -245,11 +245,11 @@ def test_evaluate_rejects_negative_steps() -> None:
         evaluate_doppler_kuramoto(spec, [0.0], [0.0], [0.0], dt_s=1e-6, steps=-1)
 
 
-def test_dispatched_doppler_kuramoto_falls_back_to_python(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.usefixtures("without_rust_extension")
+def test_dispatched_doppler_kuramoto_falls_back_to_python() -> None:
     """Without Rust the dispatched engine is the Python one."""
     import scpn_mif_core.kinematic as kinematic
 
-    monkeypatch.setattr(kinematic, "preferred_backend", lambda _kernel: "python")
     engine = kinematic.dispatched_doppler_kuramoto(
         DopplerKuramotoSpec(omega_rad_s=[0.0], coupling_rad_s=[[0.0]]),
         phases_rad=[0.0],

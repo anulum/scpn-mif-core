@@ -127,12 +127,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"make formal: roadmap-gated — {prerequisite}")
         return 2
 
-    tasks = discover_tasks(args.suite)
+    tasks = discover_tasks(args.suite, formal_root=FORMAL_ROOT)
     if not tasks:
         print(f"make formal: no .sby property scripts found under {FORMAL_ROOT}/{args.suite}.")
         return 2
 
-    results = [run_task(task) for task in tasks]
+    results = [run_task(task, build_root=BUILD_ROOT) for task in tasks]
     failures = 0
     for result in results:
         marker = "PASS" if result.status is FormalStatus.PASS else result.status.value.upper()

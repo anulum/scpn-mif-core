@@ -156,22 +156,18 @@ def test_python_and_rust_zero_coupling_waveform_parity() -> None:
     assert py_report.peak_recovered_power_W == rust_peak_power == 0.0
 
 
-def test_dispatched_faraday_back_emf_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_faraday_back_emf_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched back-EMF equals the Rust result."""
     import scpn_mif_core.physics as physics
 
-    monkeypatch.setattr(physics, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(physics, "is_rust_available", lambda: True)
     got = physics.dispatched_faraday_back_emf(0.2, 800.0, 5.0, 0.0, 12.0)
     assert got == pytest.approx(rust.faraday_back_emf(0.2, 800.0, 5.0, 0.0, 12.0), rel=1e-15)
 
 
-def test_dispatched_waveform_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_waveform_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched waveform equals the Rust result."""
     import scpn_mif_core.physics as physics
 
-    monkeypatch.setattr(physics, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(physics, "is_rust_available", lambda: True)
     spec = FaradayRecoverySpec(turns=32.0, load_resistance_ohm=4.0, coupling_efficiency=0.9)
     time_s = [0.0, 1e-6, 2e-6]
     radius_m = [0.18, 0.179, 0.178]

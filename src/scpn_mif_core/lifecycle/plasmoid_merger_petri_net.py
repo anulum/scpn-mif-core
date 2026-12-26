@@ -17,8 +17,8 @@
 
 MIF-012 models the control-state progression for a two-plasmoid FRC merge:
 approach, contact, reconnection, coalescence, and phase lock. The local carrier
-keeps the MIF-specific guard thresholds here while preserving a constructor
-shim for the pinned SCPN-CONTROL ``StochasticPetriNet`` surface.
+keeps the MIF-specific guard thresholds here and exports the topology of the
+net as a compiled SCPN-CONTROL ``StochasticPetriNet``.
 """
 
 from __future__ import annotations
@@ -201,18 +201,15 @@ _TARGET_BY_TRANSITION: dict[MergerTransition, MergerPlace] = {
     MergerTransition.ABORT_UNSTABLE: MergerPlace.ABORT,
 }
 
-_TRANSITION_FROM_PLACE: dict[MergerTransition, MergerPlace] = {
-    MergerTransition.DETECT_CONTACT: MergerPlace.APPROACH,
-    MergerTransition.FORM_RECONNECTION_LAYER: MergerPlace.CONTACT,
-    MergerTransition.COALESCE_PLASMOIDS: MergerPlace.RECONNECTION,
-    MergerTransition.ACHIEVE_PHASE_LOCK: MergerPlace.COALESCENCE,
-    MergerTransition.ABORT_UNSTABLE: MergerPlace.APPROACH,
+_NOMINAL_TRANSITION_FROM_PLACE: dict[MergerPlace, MergerTransition] = {
+    MergerPlace.APPROACH: MergerTransition.DETECT_CONTACT,
+    MergerPlace.CONTACT: MergerTransition.FORM_RECONNECTION_LAYER,
+    MergerPlace.RECONNECTION: MergerTransition.COALESCE_PLASMOIDS,
+    MergerPlace.COALESCENCE: MergerTransition.ACHIEVE_PHASE_LOCK,
 }
 
-_TERMINAL_INHIBITOR_ARCS: tuple[str, str] = (
-    MergerPlace.PHASE_LOCKED.value,
-    MergerPlace.ABORT.value,
-)
+_CONTROL_THRESHOLD = 0.5
+"""Half a token: between the empty and the marked input place of a one-safe net."""
 
 
 class PlasmoidMergerPetriNet:
@@ -342,21 +339,50 @@ class PlasmoidMergerPetriNet:
 
 
 def build_control_petri_net(spec: PlasmoidMergerSpec, net_factory: Callable[[], Any] | None = None) -> Any:
-    """Build the pinned SCPN-CONTROL ``StochasticPetriNet`` shape for MIF-012."""
+    """Build the topology of the merger net as a compiled SCPN-CONTROL net.
+
+    The net holds the places, one transition for every arrow of the merger graph
+    and the arcs that move the single token. A merge can be aborted from each
+    place that is not terminal, so each of them has an abort transition of its
+    own. No arc leaves ``phase_locked`` or ``abort``: a token stays there.
+
+    The guards on separation, closing speed, flux, density asymmetry, phase error
+    and tilt growth are not part of the net. CONTROL compares a threshold with the
+    token mass on the input places, and these quantities are no token mass; they
+    stay with :class:`PlasmoidMergerPetriNet`.
+
+    Parameters
+    ----------
+    spec : PlasmoidMergerSpec
+        Source of the transition delays. CONTROL counts the ticks after the one
+        that enables a transition, this project counts that tick too.
+    net_factory : Callable[[], Any] or None
+        Returns an empty net with the builder methods of CONTROL's
+        ``StochasticPetriNet``; None takes that class from the installed CONTROL.
+
+    Returns
+    -------
+    Any
+        The compiled net, whose topology CONTROL has found free of dead nodes and
+        of cycles that no token can enter.
+
+    Raises
+    ------
+    ModuleNotFoundError
+        If ``net_factory`` is None and CONTROL is not installed.
+    """
     if net_factory is None:
-        structure = importlib.import_module("scpn_control.scpn.structure")
-        net_factory = structure.StochasticPetriNet
+        net_factory = importlib.import_module("scpn_control.scpn.structure").StochasticPetriNet
     net = net_factory()
     for place, tokens in _INITIAL_TOKENS.items():
-        net.add_place(place.value, tokens)
-    for transition in MergerTransition:
-        net.add_transition(
-            transition.value,
-            threshold=_control_threshold(spec, transition),
-            delay_ticks=_delay_ticks(spec, transition),
-            inhibitor_arcs=_TERMINAL_INHIBITOR_ARCS,
-        )
-    net.validate_topology()
+        net.add_place(place.value, initial_tokens=float(tokens))
+    for place, nominal in _NOMINAL_TRANSITION_FROM_PLACE.items():
+        abort = MergerTransition.ABORT_UNSTABLE
+        for name, transition in ((nominal.value, nominal), (f"{abort.value}_from_{place.value}", abort)):
+            net.add_transition(name, threshold=_CONTROL_THRESHOLD, delay_ticks=_delay_ticks(spec, transition) - 1)
+            net.add_arc(place.value, name, weight=1.0)
+            net.add_arc(name, _TARGET_BY_TRANSITION[transition].value, weight=1.0)
+    net.compile(strict_validation=True)
     return net
 
 
@@ -366,8 +392,13 @@ def verify_merger_boundedness(
     trials: int = 100,
     steps_per_trial: int = 500,
     seed: int = 0,
+    net_type: type[PlasmoidMergerPetriNet] = PlasmoidMergerPetriNet,
 ) -> MergerVerificationReport:
-    """Run the requested stochastic boundedness campaign."""
+    """Run the requested stochastic boundedness campaign.
+
+    ``net_type`` is the class of net under verification: a changed net is held to
+    the same campaign by passing its subclass.
+    """
     checked_spec = PlasmoidMergerSpec() if spec is None else spec
     trials_count, steps_count = _validate_budget(trials, steps_per_trial)
     rng = _Lcg(seed)
@@ -375,7 +406,7 @@ def verify_merger_boundedness(
     terminal_counts = dict.fromkeys(MergerPlace, 0)
     max_tokens = 0
     for trial in range(trials_count):
-        net = PlasmoidMergerPetriNet(checked_spec, seed=rng.randrange(2**32))
+        net = net_type(checked_spec, seed=rng.randrange(2**32))
         for step_idx in range(steps_count):
             step = net.step(_boundedness_observation(rng))
             max_tokens = max(max_tokens, step.marking.max_tokens_per_place)
@@ -452,11 +483,15 @@ def _trial_seed(seed: int, trial: int) -> int:
 
 
 def _boundedness_trial(
-    spec: PlasmoidMergerSpec, steps: int, trial: int, trial_seed: int
+    spec: PlasmoidMergerSpec,
+    steps: int,
+    trial: int,
+    trial_seed: int,
+    net_type: type[PlasmoidMergerPetriNet] = PlasmoidMergerPetriNet,
 ) -> tuple[str | None, MergerPlace, int]:
     """Run one independently seeded boundedness trial."""
     rng = _Lcg(trial_seed)
-    net = PlasmoidMergerPetriNet(spec, seed=rng.randrange(2**32))
+    net = net_type(spec, seed=rng.randrange(2**32))
     max_tokens = 0
     failure: str | None = None
     for step_idx in range(steps):
@@ -520,6 +555,7 @@ def verify_merger_boundedness_seeded(
     trials: int = 100,
     steps_per_trial: int = 500,
     seed: int = 0,
+    net_type: type[PlasmoidMergerPetriNet] = PlasmoidMergerPetriNet,
 ) -> MergerVerificationReport:
     """Run the boundedness campaign with independent per-trial seeding.
 
@@ -529,12 +565,14 @@ def verify_merger_boundedness_seeded(
     :func:`_trial_seed`-derived generator. The result is therefore invariant
     to trial execution order — the property the Rust parallel campaign lane
     relies on — and the Rust sequential, Rust parallel, and this reference
-    all produce bit-identical reports.
+    all produce bit-identical reports. ``net_type`` is the class of net under
+    verification, as in :func:`verify_merger_boundedness`.
     """
     checked_spec = PlasmoidMergerSpec() if spec is None else spec
     trials_count, steps_count = _validate_budget(trials, steps_per_trial)
     outcomes = [
-        _boundedness_trial(checked_spec, steps_count, trial, _trial_seed(seed, trial)) for trial in range(trials_count)
+        _boundedness_trial(checked_spec, steps_count, trial, _trial_seed(seed, trial), net_type)
+        for trial in range(trials_count)
     ]
     return _fold_campaign(outcomes, trials_count, steps_count)
 
@@ -579,18 +617,6 @@ def _delay_ticks(spec: PlasmoidMergerSpec, transition: MergerTransition) -> int:
     if transition is MergerTransition.ACHIEVE_PHASE_LOCK:
         return spec.phase_lock_delay_ticks
     return 1
-
-
-def _control_threshold(spec: PlasmoidMergerSpec, transition: MergerTransition) -> float:
-    if transition is MergerTransition.DETECT_CONTACT:
-        return spec.contact_separation_m
-    if transition is MergerTransition.FORM_RECONNECTION_LAYER:
-        return spec.reconnection_flux_min
-    if transition is MergerTransition.COALESCE_PLASMOIDS:
-        return spec.coalescence_density_asymmetry_max
-    if transition is MergerTransition.ACHIEVE_PHASE_LOCK:
-        return spec.phase_lock_tolerance_rad
-    return spec.max_tilt_growth_rate_s
 
 
 def _transition_reason(transition: MergerTransition) -> str:

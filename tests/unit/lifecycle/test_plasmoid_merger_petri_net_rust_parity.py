@@ -154,12 +154,9 @@ def test_python_and_rust_reject_non_integral_delay_ticks() -> None:
         rust.PlasmoidMergerSpec(0.002, 3.0e5, 0.72, 0.12, 0.01, 5.0e4, 1.5, 2, 2, 3, 1.0, 0.35)
 
 
-def test_dispatched_merger_uses_rust_when_preferred(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_dispatched_merger_uses_rust_when_preferred() -> None:
     """With Rust preferred the dispatched net is Rust-backed."""
     import scpn_mif_core.lifecycle as lifecycle
-
-    monkeypatch.setattr(lifecycle, "preferred_backend", lambda _kernel: "rust")
-    monkeypatch.setattr(lifecycle, "is_rust_available", lambda: True)
 
     net = lifecycle.dispatched_plasmoid_merger_petri_net(_py_spec(), seed=47)
     step = net.step(_campaign()[0])

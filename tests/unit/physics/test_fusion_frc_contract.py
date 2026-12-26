@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-import importlib
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -178,14 +178,9 @@ def test_contract_report_distinguishes_symbol_readiness_from_full_evidence_readi
     assert report.ready_for_full_evidence
 
 
-def test_contract_loads_optional_fusion_core(monkeypatch: pytest.MonkeyPatch) -> None:
-    """load_fusion_core imports scpn_fusion.core."""
-    fusion_core = SimpleNamespace()
-
-    def fake_import_module(name: str) -> object:
-        assert name == "scpn_fusion.core"
-        return fusion_core
-
-    monkeypatch.setattr(importlib, "import_module", fake_import_module)
-
-    assert load_fusion_core() is fusion_core
+def test_contract_needs_an_installed_fusion_core(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without FUSION the import error names the missing package."""
+    monkeypatch.setitem(sys.modules, "scpn_fusion", None)
+    monkeypatch.setitem(sys.modules, "scpn_fusion.core", None)
+    with pytest.raises(ModuleNotFoundError, match="scpn_fusion"):
+        load_fusion_core()
