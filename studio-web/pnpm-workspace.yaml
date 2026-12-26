@@ -6,9 +6,10 @@ overrides:
   # GHSA-73wf-gq98-2v4g: reject inherited-key crashes and prototype writes
   # from attacker-controlled browserslist statistics.
   browserslist: '>=4.28.7'
-  # GHSA-37g9-w4hg-h9qr: ws before 8.23.0, reached through the module-federation
+  # GHSA-37g9-w4hg-h9qr, GHSA-w7p6-25gg-jppr, GHSA-rx28-c24h-x234, GHSA-8862-65x6-997w and
+  # GHSA-25qv-j4h4-x525: ws before 8.23.4, reached through the module-federation
   # DTS plugin and isomorphic-ws.
-  'ws@<8.23.0': '^8.23.0'
+  'ws@<8.23.4': '^8.23.4'
   # GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249: minimatch 7 to 11.0.7, reached
   # through the ESLint configuration tree.
   'minimatch@>=7 <11.0.8': '^11.0.10'

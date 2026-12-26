@@ -9,8 +9,8 @@
 
 set -euo pipefail
 
-version=12.30.1
-digest=58c3f0230b0a7b1eddd721dc26df9c6da0d5ddc82a1b6ea455fdfed03e2593451b8dd3f08b63a94e1da58fb5da782f722ef718e329b0c0368ae8ff932eb3f969
+version=12.31.0
+digest=15b5e3cc5c56c51c66360783e8cebf6081d0b80fb3dff872be53ea0afadf7bc68dd2f7a4bfe414a7b16bbad230a9dda2aa1392b995901c24ee95174257f433ea
 parent=${1:?Usage: setup_pnpm.sh existing-temporary-directory}
 tool_dir="$parent/pnpm-$version"
 mkdir "$tool_dir"

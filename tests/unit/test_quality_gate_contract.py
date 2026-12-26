@@ -205,6 +205,21 @@ def test_parity_workflow_is_advisory_and_runs_mojo_once_the_task_exists() -> Non
     assert "Rust implementation" in contract
 
 
+def test_every_runtime_dependency_is_imported_by_the_package() -> None:
+    """A package that a user has to install is one that the sources import."""
+    declared = {
+        re.split(r"[<>=!~\[ ]", requirement, maxsplit=1)[0].replace("-", "_")
+        for requirement in tomllib.loads(_read("pyproject.toml"))["project"]["dependencies"]
+    }
+    imported = {
+        name
+        for source in (REPO / "src" / "scpn_mif_core").rglob("*.py")
+        for name in re.findall(r"^\s*(?:import|from) (\w+)", source.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    }
+    assert declared == {"numpy", "pydantic"}
+    assert declared <= imported
+
+
 def test_formal_preflight_is_implemented_not_a_placeholder() -> None:
     """The preflight runs the formal manifest and reports missing formal tools."""
     preflight = _read("tools/preflight.py")

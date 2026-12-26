@@ -9,9 +9,9 @@ name: Upstream nightly compatibility
 # checked out there and installed from that `main` checkout for the
 # runtime-import surfaces. Selection is by a per-sibling marker (test names use
 # underscores, repository names use hyphens, so a hyphenated `-k` filter matches
-# nothing). FUSION's differentiable transport surfaces share MIF's JAX runtime,
-# so that lane uses the same hash-locked profile as the full-chain gate instead
-# of letting two independent pip resolutions replace each other's dependencies.
+# nothing). FUSION's differentiable transport surfaces need JAX, which MIF itself
+# does not use, so that lane takes the hash-locked profile of the full-chain gate
+# instead of letting two independent pip resolutions replace each other's packages.
 # A sibling that cannot be checked out — for example after a
 # visibility change without a `SIBLING_CHECKOUT_TOKEN` — is skipped, not failed;
 # a genuine contract regression fails the job and reports it in one drift issue

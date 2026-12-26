@@ -6,8 +6,8 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:e876b3d90c2ba95b4c2d581d6bbde42e92eb8a1821e4637e32a4af53b7af0f46",
-      "size_bytes": 27766
+      "sha256": "sha256:75ebd26f5e34182ef9bb69744017dd3cfaf25d217200b93358d488d26ad928b0",
+      "size_bytes": 27737
     },
     {
       "kind": "license",
@@ -20,8 +20,8 @@
       "kind": "license",
       "media_type": "text/markdown",
       "path": "NOTICE.md",
-      "sha256": "sha256:9fa487088acbbbb8ca3ba2ce7a82cc9d67d12a584784a43c599a995cc71a1c33",
-      "size_bytes": 3964
+      "sha256": "sha256:a5f84966bf152f38374ef43cfddf6f5e135d93d0bdcab61cb71c7c6f1baff8c6",
+      "size_bytes": 3719
     },
     {
       "kind": "citation-metadata",
@@ -41,22 +41,22 @@
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "pyproject.toml",
-      "sha256": "sha256:9708a49518066f00a5840030342e9cf345636b02ff9e2d86bd61e56ccdc7cbe1",
-      "size_bytes": 13346
+      "sha256": "sha256:3e94546d7003f81aedbcaeaec18f5f7c02cef01e90e2e3bf20e17e94791b912e",
+      "size_bytes": 13253
     },
     {
       "kind": "supporting-artifact",
       "media_type": "text/markdown",
       "path": "bench/README.md",
-      "sha256": "sha256:eb21ad683a8b21bf7f1d3870e8d1f790ee74758c99365748a16d1e9805651275",
-      "size_bytes": 13233
+      "sha256": "sha256:8772dce6a3903795c070144f300a1f64bcb7b781d33fd0ec791af13d7a6c64d3",
+      "size_bytes": 13154
     },
     {
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "bench/dispatch.toml",
-      "sha256": "sha256:6f5eb0012676731444fc4a4feb9fef29515997631106ff560f9c0de03d21ac83",
-      "size_bytes": 4014
+      "sha256": "sha256:58d9c4325caa8406af954ff40388ee611cb81455080382c0ba20b5fc2256a198",
+      "size_bytes": 3796
     },
     {
       "kind": "generated-dashboard",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:cb9e3571635ccc01677172a6e4a17c823637ba85ea062cd0f61a31dd819c35f6",
-      "size_bytes": 41701
+      "sha256": "sha256:fdf0715abfe2bc3b094baa308a070df68211c668f2db48cfbdd99abccbba21bb",
+      "size_bytes": 41792
     },
     {
       "kind": "generated-dashboard",
@@ -461,8 +461,6 @@
     "project": {
       "dependencies": [
         "numpy>=1.26",
-        "scipy>=1.13",
-        "jax>=0.4.30",
         "pydantic>=2.5"
       ],
       "name": "scpn-mif-core",

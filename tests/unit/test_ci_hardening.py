@@ -111,7 +111,7 @@ def test_osv_scan_covers_every_lock() -> None:
 
 
 OSV_SCANNER_MIN_GO = (1, 27, 3)
-"""osv-scanner v2.7.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
+"""osv-scanner v2.8.1 refuses older Go, and setup-go pins GOTOOLCHAIN=local."""
 
 
 def test_scan_job_go_meets_osv_scanner_minimum() -> None:
@@ -192,6 +192,19 @@ def test_docs_build_checks_links_offline() -> None:
     assert "sha256sum -c -" in runs[check]
     assert "--offline" in runs[check]
     assert "--include-fragments" in runs[check]
+
+
+def test_wheels_are_built_with_the_locked_maturin() -> None:
+    """The wheel jobs name the maturin release that the development lock holds."""
+    locked = re.search(r"^maturin==(\S+)", (REPO / "requirements" / "ci.txt").read_text(encoding="utf-8"), re.MULTILINE)
+    assert locked is not None
+    versions = [
+        step["with"].get("maturin-version")
+        for job in load(WORKFLOWS / "wheels.yml")["jobs"].values()
+        for step in job["steps"]
+        if str(step.get("uses", "")).startswith("PyO3/maturin-action@")
+    ]
+    assert versions == [f"v{locked.group(1)}"] * 2
 
 
 def test_a_job_without_hardening_is_detected() -> None:

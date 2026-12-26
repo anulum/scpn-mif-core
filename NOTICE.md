@@ -48,15 +48,11 @@ its version and carries its copyright and licence texts; the wheels ship that fi
 | Component | License | Role |
 | ----------- | --------- | ------ |
 | NumPy | BSD-3-Clause | Runtime dependency (Python reference paths) |
-| SciPy | BSD-3-Clause | Runtime dependency (ODE/BVP solvers) |
-| JAX | Apache-2.0 | Differentiable kernels |
 | PyO3 | MIT/Apache-2.0 | Rust-Python bindings |
 | ndarray | MIT/Apache-2.0 | Rust numerical arrays |
 | nalgebra | Apache-2.0 | Rust linear algebra |
 | Verilator | LGPL-3.0 | SystemVerilog simulator (test-only) |
 | Yosys / SymbiYosys | ISC | Formal-verification tool-chain (test-only) |
-| nuXmv | non-commercial research | Timed-automata back-end (test-only) |
-| Kind 2 | Apache-2.0 | SMT-induction back-end (test-only) |
 | sc-neurocore-engine | AGPL-3.0-or-later | Sibling ecosystem dependency |
 | scpn-phase-orchestrator | AGPL-3.0-or-later | Sibling ecosystem dependency |
 | scpn-control | AGPL-3.0-or-later | Sibling ecosystem dependency |
