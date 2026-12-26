@@ -8,4 +8,4 @@ Contact: www.anulum.li | protoscience@anulum.li
 SCPN-MIF-CORE — change fragment
 -->
 
-The wheels of `scpn-mif-core-rs` ship the copyright and licence texts of the Rust crates that are compiled into them. `tools/rust_notices.py` writes the document from `Cargo.lock` and the crates, and the hosted Rust job compares it. The wheel workflow now builds with `--locked`, so that the wheel contains the locked versions.
+The wheels of `scpn-mif-core-rs` ship the copyright and licence texts of the Rust crates that are compiled into them. The crates that the Rust standard library brings are named too. `tools/rust_notices.py` writes the document from `Cargo.lock` and the crates, and the hosted Rust job compares it. The wheel workflow now builds with `--locked`, so that the wheel contains the locked versions. The package has a text of its own, its author, links and classifiers.

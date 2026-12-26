@@ -12,10 +12,29 @@ build-backend = "maturin"
 [project]
 name = "scpn-mif-core-rs"
 description = "Native PyO3 acceleration extension for SCPN-MIF-CORE (module scpn_mif_core_rs)"
+readme = "README.md"
 requires-python = ">=3.13"
+authors = [{ name = "Miroslav Sotek", email = "protoscience@anulum.li" }]
 license = "AGPL-3.0-or-later AND MIT AND SunPro"
 license-files = ["licenses/*.txt"]
 dynamic = ["version"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://github.com/anulum/scpn-mif-core"
+Documentation = "https://anulum.github.io/scpn-mif-core/"
+Repository = "https://github.com/anulum/scpn-mif-core"
+"Bug Tracker" = "https://github.com/anulum/scpn-mif-core/issues"
+Changelog = "https://github.com/anulum/scpn-mif-core/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 module-name = "scpn_mif_core_rs"
