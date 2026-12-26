@@ -70,7 +70,7 @@ The passed cycle class has `wall_clock_claim_allowed = false`.
 | Dispatch kernels (multi-backend) | 18 | `bench/dispatch.toml` |
 | Capability documentation pages | 67 | `documentation_pages` |
 | GitHub workflows | 26 | `quality_gates` |
-| Optional install extras | 7 | `accelerated, demo, dev, docs, ecosystem, formal, studio` |
+| Optional install extras | 6 | `demo, dev, docs, ecosystem, formal, studio` |
 
 ## Layer model
 
@@ -233,7 +233,7 @@ reads it. Python is the guaranteed floor.
 **Backend wiring.** Rust kernels live in 10 workspace crates (`mif-types`, `mif-core`,
 `mif-kinematic`, `mif-lifecycle`, `mif-aer`, `mif-daq`, `mif-diagnostics`, `mif-fpga`,
 plus `mif-ffi` for the PyO3 bridge and a fuzz crate) and are exposed to Python through
-the optional `scpn_mif_core_rs` extension (`pip install scpn-mif-core[accelerated]`);
+the optional `scpn_mif_core_rs` extension (`make bridge` builds it);
 each Python subpackage's `_rust_adapter.py` narrows them. Julia surfaces
 (`julia/SCPNMIFCore/`) and Mojo kernels (`mojo/`) are invoked as CLI subprocesses for
 parity + measurement. Go (`go/daqmock/`) backs the DAQ transport mock. Parity across

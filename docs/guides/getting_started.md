@@ -46,13 +46,9 @@ just run `make demo`.
 pip install scpn-mif-core
 ```
 
-The bare install runs the pure-Python reference everywhere. To pull the prebuilt
-native extension so the dispatcher selects the Rust backend — the fastest measured
-chain — add the `accelerated` extra:
-
-```bash
-pip install "scpn-mif-core[accelerated]"
-```
+The installed package runs the pure-Python reference everywhere. The native
+extension, which lets the dispatcher select the Rust backend — the fastest measured
+chain — is built from a checkout with a Rust toolchain, as shown below.
 
 The Rust path is selected automatically when the extension is importable; the
 package falls back to the Python reference when it is not, so behaviour is

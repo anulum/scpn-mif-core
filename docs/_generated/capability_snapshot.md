@@ -15,8 +15,8 @@
 | Lean 4 proof modules | 8 |
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 67 |
-| Optional extras | 7 |
-| Python test files | 148 |
+| Optional extras | 6 |
+| Python test files | 149 |
 | Public documentation pages | 67 |
 | GitHub Actions workflows | 26 |
 

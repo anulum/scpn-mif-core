@@ -39,7 +39,7 @@ ownership split with the sibling repositories.
 | Public decoders (scenario and predictor-weight files, merge-compression observations, DAQ frames, AER events, diagnostic features) | accept bytes from outside; the only way data enters a decision |
 | Formal proof inputs and catalogue (`hdl/formal/`) | what the proof badges and the property catalogue claim |
 | Generated manifests (`docs/_generated/`, README capability block) | public statement of what exists; must not overstate |
-| Release artefacts (PyPI `scpn-mif-core` and `scpn-mif-core-rs`, GitHub releases) | code that consumers install |
+| Release artefacts (PyPI `scpn-mif-core`, GitHub releases, wheels of the native extension) | code that consumers install |
 | Documentation site | runs third-party script in every reader's browser |
 | Workflow definitions and the repository token | hosted execution with write scopes in a few jobs |
 | Licensing and provenance metadata | legal integrity, including the third-party patent copy under `docs/external_sources/` |

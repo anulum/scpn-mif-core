@@ -164,14 +164,17 @@ environment, evidence contract and hardware-claim boundary.
 
 ## How-to guides
 
-### Install the Rust-accelerated path
+### Build the Rust-accelerated path
 
-The bare install runs the pure-Python reference; the `accelerated` extra pulls the
-prebuilt native extension so the dispatcher selects the Rust backend, with the
-Python reference as a transparent fallback:
+The installed package runs the pure-Python reference. A checkout with a Rust
+toolchain builds the native extension; the dispatcher then selects the Rust
+backend, with the Python reference as a transparent fallback:
 
 ```bash
-pip install "scpn-mif-core[accelerated]"
+git clone https://github.com/anulum/scpn-mif-core.git
+cd scpn-mif-core
+pip install -e ".[dev]"
+make bridge
 ```
 
 ### Run from the command line
@@ -483,8 +486,8 @@ and the hardware trigger chain are still gated (see the items above).
 | Lean 4 proof modules | 8 |
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 67 |
-| Optional extras | 7 |
-| Python test files | 148 |
+| Optional extras | 6 |
+| Python test files | 149 |
 | Public documentation pages | 67 |
 | GitHub Actions workflows | 26 |
 

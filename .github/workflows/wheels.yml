@@ -2,10 +2,10 @@
 name: Wheels
 
 # Build the native PyO3 acceleration extension (scpn-mif-core-rs) as prebuilt
-# abi3 wheels so `pip install scpn-mif-core[accelerated]` delivers the Rust
-# dispatch backend out of the box instead of the pure-Python floor. The pure
+# abi3 wheels, which bring the Rust dispatch backend without a toolchain. The pure
 # Python package itself is published by release.yml; this workflow owns the
-# compiled sibling distribution.
+# compiled sibling distribution. Only after its first publication may an extra or a
+# document ask for it by name.
 #
 # Publishing is double-gated: it only runs on a v* tag when the repository
 # variable WHEELS_PUBLISH_ENABLED is set to "true" (the explicit owner go),

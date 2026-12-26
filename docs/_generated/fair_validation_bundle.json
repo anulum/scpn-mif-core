@@ -6,8 +6,8 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:2bc819b71cb1da69ca2c64834f1ef6ecd8ad25d869fcc7e7f0cc30ad1a2fce58",
-      "size_bytes": 27737
+      "sha256": "sha256:80aa7a5e269f7cc5f111c72f1315ecddd0947f4a922ddb05de9d4eb10b981313",
+      "size_bytes": 27810
     },
     {
       "kind": "license",
@@ -41,8 +41,8 @@
       "kind": "supporting-artifact",
       "media_type": "application/toml",
       "path": "pyproject.toml",
-      "sha256": "sha256:920afb78f7d3d184d507de978d1a0def67b1d500b8a8f0031b7a06ab96b9bbdc",
-      "size_bytes": 13724
+      "sha256": "sha256:bc63048001d00d57087c5bbb6504502968d93601217dd85d27472130ea03d488",
+      "size_bytes": 13320
     },
     {
       "kind": "supporting-artifact",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:8cc0db406f930551147ec17f7ae63ab040d0b5d2cc9d0417a7c1091a5d92239d",
-      "size_bytes": 41837
+      "sha256": "sha256:eb2c193bf07295f4e610002c9daf42c845d8337e5dcd2cc86fd1d3dce86cc7df",
+      "size_bytes": 41862
     },
     {
       "kind": "generated-dashboard",
@@ -465,7 +465,6 @@
       ],
       "name": "scpn-mif-core",
       "optional_extras": [
-        "accelerated",
         "demo",
         "dev",
         "docs",
