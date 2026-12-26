@@ -46,13 +46,12 @@ Use `scpn_mif_core.kinematic.dispatched_merge_window_monitor(...)` for the
 fastest available measured backend:
 
 ```toml
-"kinematic.merge_window" = ["rust", "python"]
+"kinematic.merge_window" = ["rust", "python", "julia"]
 ```
 
 The pure Python `MergeWindowMonitor` remains available for deterministic
-debugging and tests. The development plan allocates no Julia surface for
-MIF-003 because this monitor is a stateful predicate rather than an ODE/PDE
-prototype.
+debugging and tests. The Julia port in `julia/SCPNMIFCore/src/merge_window.jl` runs
+as a command-line process; it serves parity and measurement, not the runtime path.
 
 ## Acceptance
 
@@ -86,6 +85,6 @@ Raw summary: `bench/results/merge_window.json`.
 ## Ownership
 
 `SYNC-STATE: upstream-pending` applies to all MIF-003 implementation
-surfaces. SCPN-MIF-CORE owns the FRC-specific local monitor until
-SCPN-PHASE-ORCHESTRATOR receives the reusable `scpn.monitor.merge_window`
-surface targeted for the 0.7.0 lane.
+surfaces. SCPN-MIF-CORE owns the FRC-specific local monitor until a reusable
+`scpn.monitor.merge_window` surface of SCPN-PHASE-ORCHESTRATOR replaces it; see
+[Upstream contracts](../../reference/upstream_contracts.md).

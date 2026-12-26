@@ -116,6 +116,6 @@ Raw summary: `bench/results/doppler_kuramoto.json`.
 ## Ownership
 
 `SYNC-STATE: upstream-pending` applies to all MIF-001 implementation
-surfaces. SCPN-MIF-CORE owns the FRC-specific local carrier until
-SCPN-PHASE-ORCHESTRATOR receives the reusable `scpn.upde.doppler`
-surface targeted for the 0.7.0 lane.
+surfaces. SCPN-MIF-CORE owns the FRC-specific local carrier until a reusable
+`scpn.upde.doppler` surface of SCPN-PHASE-ORCHESTRATOR replaces it; see
+[Upstream contracts](../../reference/upstream_contracts.md).

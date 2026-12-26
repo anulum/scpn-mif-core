@@ -2,7 +2,8 @@
 # Capacitor bank — `scpn_mif_core.lifecycle.capacitor_bank`
 
 **Module ID:** MIF-005.
-**Sync state:** `upstream-pending` for SCPN-CONTROL v0.21.0 (`CON-C.2`).
+**Sync state:** `upstream-pending` for SCPN-CONTROL; see
+[Upstream contracts](../../reference/upstream_contracts.md).
 **Provenance:** standard series-RLC circuit theory, derived from Kirchhoff's
 voltage law and the capacitor and inductor laws; no numerical value is taken
 from an external source.
@@ -224,8 +225,7 @@ rejection paths.
 
 ## Cross-repository touch points
 
-- **Consumed by SCPN-CONTROL** once `CON-C.2` lands at
-  `scpn-control == 0.21.0`. The Python facade signature in this module is
+- **Planned for SCPN-CONTROL.** The Python facade signature in this module is
   the contract surface the CONTROL adapter must preserve.
 - **Consumed by `PulsedScenarioScheduler` (MIF-004)** as the bank
   feasibility gate prior to a `BURN` transition.

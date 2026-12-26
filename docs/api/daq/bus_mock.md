@@ -45,11 +45,11 @@ runtime backend:
 
 ```toml
 "daq.udp_multicast_mock" = ["rust", "python", "go"]
-"daq.pcie_dma_ring_mock" = ["rust", "python"]
+"daq.pcie_dma_ring_mock" = ["rust", "python", "go"]
 ```
 
-The Go surface is the optional network-service scaffold for UDP-style replay.
-The PCIe DMA ring mock is allocated to Python and Rust.
+The Go surface encodes the same frames; it runs as a command-line process for
+parity and measurement.
 
 ## Validation
 

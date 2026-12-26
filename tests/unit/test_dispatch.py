@@ -9,12 +9,16 @@
 
 from __future__ import annotations
 
+import re
+import tomllib
 from importlib import resources
 from pathlib import Path
 
 import pytest
 
 from scpn_mif_core import _dispatch
+
+_REPO = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(autouse=True)
@@ -202,6 +206,34 @@ def test_installed_layout_resolves_rust_via_packaged_snapshot(tmp_path: Path, mo
     backends = _dispatch.available_backends("kinematic.merge_window")
     assert backends[0] == "rust", f"installed layout must keep the measured ordering, got {backends!r}"
     assert _dispatch.preferred_backend("lifecycle.capacitor_bank") == "rust"
+
+
+def _tracked_table() -> dict[str, list[str]]:
+    table = tomllib.loads((_REPO / "bench" / "dispatch.toml").read_text(encoding="utf-8"))["kernels"]
+    return {str(kernel): [str(backend) for backend in backends] for kernel, backends in table.items()}
+
+
+def test_system_map_lists_every_kernel_in_its_measured_order() -> None:
+    """The backend table and the kernel count of the system map equal the dispatch table."""
+    page = (_REPO / "docs" / "architecture" / "system_map.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `([a-z]+\.[a-z_]+)` \| ([a-z]+(?: · [a-z]+)+) \|$", page, flags=re.MULTILINE)
+    count = re.search(r"^\| Dispatch kernels \(multi-backend\) \| (\d+) \|", page, flags=re.MULTILINE)
+    assert {kernel: order.split(" · ") for kernel, order in rows} == _tracked_table()
+    assert count is not None
+    assert int(count.group(1)) == len(rows)
+
+
+def test_api_pages_quote_the_dispatch_table() -> None:
+    """Each kernel line that an API page quotes is the line of the dispatch table."""
+    table = _tracked_table()
+    quoted = [
+        (page.name, kernel, backends)
+        for page in sorted((_REPO / "docs" / "api").rglob("*.md"))
+        for kernel, backends in re.findall(r'^"([a-z]+\.[a-z_]+)" = (\[.*\])', page.read_text(encoding="utf-8"), re.M)
+    ]
+    assert len(quoted) >= 10
+    for name, kernel, backends in quoted:
+        assert re.findall(r'"([a-z]+)"', backends) == table[kernel], (name, kernel)
 
 
 def test_missing_repo_table_and_packaged_snapshot_degrades_to_python(

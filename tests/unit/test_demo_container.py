@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -39,7 +40,10 @@ def test_base_image_is_pinned_by_digest() -> None:
     """The demo image has one base, pinned by digest."""
     bases = [line for line in _instructions() if line.startswith("FROM ")]
     assert len(bases) == 1
-    assert re.fullmatch(r"FROM python:3\.12-slim@sha256:[0-9a-f]{64}", bases[0])
+    base = re.fullmatch(r"FROM python:(3\.\d+)-slim@sha256:[0-9a-f]{64}", bases[0])
+    assert base is not None
+    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert f"Programming Language :: Python :: {base.group(1)}" in project["classifiers"]
 
 
 def test_demo_runs_as_an_unprivileged_user() -> None:

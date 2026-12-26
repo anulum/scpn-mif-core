@@ -76,6 +76,7 @@ SURFACES: tuple[Surface, ...] = (
         ("ruff", "mypy", "pytest+coverage", "codeql", "bandit"),
     ),
     Surface("tools", ("tools/*.py", "tools/*.json", "tools/*.toml"), ("ruff", "mypy", "pytest+coverage", "codeql")),
+    Surface("tool-scripts", ("tools/*.sh",), ("pytest", "studio")),
     Surface(
         "tests", ("tests/**/*.py", "tests/fixtures/**/*.json", "tests/fixtures/**/*.md"), ("ruff", "mypy", "pytest")
     ),

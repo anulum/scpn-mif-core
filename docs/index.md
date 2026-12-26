@@ -45,7 +45,8 @@ A specialised control layer that:
   lane's zero-cycle veto dominance, by k-induction. The sub-50-nanosecond
   end-to-end latency is a decomposed, modelled budget (currently over target;
   see `bench/results/trigger_latency_budget.json`), not a proved or measured
-  result; timing-aware proofs and post-route silicon timing closure are roadmap.
+  result. The timing suite proves response times in clock cycles; post-route
+  timing closure on a device is open.
 
 ## Reading path
 
@@ -66,22 +67,21 @@ but not-yet-admitted sibling surface is not rendered as missing.
 
 ## Status
 
-Pre-alpha. The repository has moved past P0 bootstrap into the first P1
-local physics/lifecycle surfaces:
+Pre-alpha. These physics and lifecycle surfaces exist:
 
 - MIF-005 capacitor-bank state model: Python reference, Rust PyO3 bridge,
   Julia counterpart, total electromagnetic energy bookkeeping, Lean proof,
   benchmarked dispatch, and API documentation.
 - MIF-006 AER spike-buffer decoder: Python reference, Rust PyO3 bridge,
-  exact fixture vectors, benchmarked dispatch, and API documentation.
+  Julia counterpart, exact fixture vectors, benchmarked dispatch, and API documentation.
 - MIF-001 Doppler-Kuramoto kinematic carrier: Python reference, Rust kernel,
   Julia counterpart, pair-normalised Doppler correction, benchmarked dispatch,
   and API documentation.
 - MIF-002 moving-frame UPDE carrier: Python reference, Rust kernel, Julia
   counterpart, circular RK45 phase-error bookkeeping, benchmarked dispatch,
   and API documentation.
-- MIF-003 merge-window monitor: Python reference, Rust kernel, benchmarked
-  dispatch, strictly increasing sample-time validation, and API documentation.
+- MIF-003 merge-window monitor: Python reference, Rust kernel, Julia
+  counterpart, benchmarked dispatch, strictly increasing sample-time validation, and API documentation.
 - MIF-004 pulsed-shot lifecycle FSM: Python reference, Rust kernel, Lean
   adjacency/minimal-cycle proof, benchmarked dispatch, and API documentation.
 - MIF-009 Faraday recovery carrier: Python reference, Rust kernel, Julia

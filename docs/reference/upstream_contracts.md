@@ -10,10 +10,12 @@
 
 Some parts of this repository belong, by the
 [ownership rules](../adr/0001-repository-scope-and-ownership-boundaries.md), in a
-sibling project that does not provide them yet. They are implemented and tested
-here and are replaced once the sibling provides them; see
-[ADR 0003](../adr/0003-upstream-pending-carriers-and-prescribed-inputs.md). This
-page lists each of them. No release date is promised.
+sibling project. They are implemented and tested here, and each is replaced once
+the sibling's version passes the contract test that the file names; see
+[ADR 0003](../adr/0003-upstream-pending-carriers-and-prescribed-inputs.md). The
+[compatibility matrix](../generated/compatibility_matrix.md) shows which siblings
+already have a surface of that kind. This page lists each part. No release date is
+promised.
 
 The first lines of every such source file say so:
 
@@ -43,7 +45,7 @@ and Julia; see [Moving-frame UPDE](../api/kinematic/moving_frame_upde.md).
 ### Merge-window monitor
 
 Detection of a sustained spatial and phase lock, planned as
-`scpn.monitor.merge_window`. Implemented in Python and Rust; see
+`scpn.monitor.merge_window`. Implemented in Python, Rust and Julia; see
 [Merge-window monitor](../api/kinematic/merge_window.md).
 
 ## Planned for SCPN-CONTROL

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 from tools.ci_workflow_inventory import read_ci_workflow_source
 
 REPO = Path(__file__).resolve().parents[2]
@@ -20,16 +22,18 @@ def _read(relative_path: str) -> str:
     return (REPO / relative_path).read_text(encoding="utf-8")
 
 
-def test_public_security_docs_do_not_claim_gitleaks_is_installed() -> None:
-    """Public security documents do not mention gitleaks."""
-    public_security_text = "\n".join(
-        (
-            _read("SECURITY.md"),
-            _read("tools/check_secrets.py"),
-        )
-    )
+def test_security_policy_names_the_secret_scanners_of_the_hooks() -> None:
+    """The security policy names both secret scanners, and both are commit hooks."""
+    hooks = {
+        hook["id"]
+        for repository in yaml.safe_load(_read(".pre-commit-config.yaml"))["repos"]
+        for hook in repository["hooks"]
+    }
+    policy = _read("SECURITY.md")
 
-    assert "gitleaks" not in public_security_text.lower()
+    assert {"gitleaks", "check-secrets"} <= hooks
+    assert "`gitleaks`" in policy
+    assert "`tools/check_secrets.py`" in policy
 
 
 def test_public_security_docs_match_actual_secret_scan_wiring() -> None:

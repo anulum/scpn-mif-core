@@ -33,7 +33,7 @@ help:
 	@echo "  bandit          security lint"
 	@echo ""
 	@echo "  preflight       full preflight (blocks push)"
-	@echo "  preflight-fast  lint-only preflight"
+	@echo "  preflight-fast  preflight without pytest, cosimulation and cargo test"
 	@echo ""
 	@echo "  docs            serve documentation site locally"
 	@echo "  docs-build      build documentation site (strict)"

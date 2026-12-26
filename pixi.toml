@@ -6,7 +6,7 @@
 # Project: SCPN-MIF-CORE — multi-language workspace (Python + Julia + Mojo)
 [project]
 name = "scpn-mif-core"
-version = "0.0.1"
+version = "0.1.1"
 description = "Multi-language workspace for SCPN-MIF-CORE"
 authors = ["Miroslav Sotek <protoscience@anulum.li>"]
 channels = ["conda-forge", "https://conda.modular.com/max"]

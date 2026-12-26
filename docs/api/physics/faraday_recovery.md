@@ -178,7 +178,7 @@ compiled with `mojo build -Xlinker -lm`): a subprocess CLI whose flux array is
 bit-exact and whose flux-rate/EMF/power and integrated energy are tolerance-aware
 (~1 ULP — Mojo fuses the product-rule multiply-add and numpy sums the energy
 pairwise). Its per-call process spawn places it behind the in-process backends
-but ahead of the Julia CLI, so the dispatch list is `["python", "rust", "mojo",
+but ahead of the Julia CLI, so the dispatch list is `["rust", "python", "mojo",
 "julia"]`; like Julia it is a measured/parity surface, parity-tested in
 `tests/unit/physics/test_faraday_recovery_mojo_parity.py`, not the runtime hot path.
 

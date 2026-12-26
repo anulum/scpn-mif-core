@@ -52,8 +52,8 @@ lake build +SCPNMIF:olean
 julia --project=julia/SCPNMIFCore -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 go test ./...
 
-# Mojo is not applicable until a source surface and `test-mojo` task exist.
-pixi install
+# The kernels of mojo/ are compared by tests/unit/*/test_*_mojo_parity.py, which run
+# where a mojo compiler is installed.
 ```
 
 ## Preflight (blocks push)
@@ -69,7 +69,7 @@ is the primary local quality gate. To run manually:
 
 ```bash
 python tools/preflight.py            # full (lint + test + Rust + secrets + sync tags)
-python tools/preflight.py --no-tests # lint-only (~10 sec)
+python tools/preflight.py --no-tests # without pytest, cosimulation and cargo test
 python tools/preflight.py --no-rust  # skip cargo gates
 python tools/preflight.py --formal   # required before release: SymbiYosys + Lean
 ```
@@ -109,7 +109,7 @@ Per the ecosystem rule, every compute kernel ships:
 2. Rust path under `scpn-mif-rs/crates/mif-<scope>/`.
 3. Julia path under `julia/SCPNMIFCore/src/` where the kernel admits it.
 4. Go path under `go/` where the work is I/O-bound or daemon-shaped.
-5. Mojo path under `src/scpn_mif_core/accel/mojo/` where SIMD breadth dominates.
+5. Mojo path under `mojo/` where SIMD breadth dominates.
 
 Dispatch order is fastest-measured-first, recorded in `bench/dispatch.toml`
 after the benchmark harness runs. One commit per back-end; no omnibus commits.

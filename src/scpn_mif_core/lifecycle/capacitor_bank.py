@@ -45,8 +45,7 @@ the critical-resistance threshold :math:`R_\\mathrm{crit} = 2 \\sqrt{L/C}`.
 Status
 ------
 ``SYNC-STATE: upstream-pending`` — this module is the temporary MIF-CORE
-home of the canonical implementation; it is planned to upstream to
-SCPN-CONTROL as ``CON-C.2`` in ``scpn-control == 0.21.0``. See
+home of the canonical implementation, which is planned for SCPN-CONTROL. See
 ``docs/reference/upstream_contracts.md``.
 """
 

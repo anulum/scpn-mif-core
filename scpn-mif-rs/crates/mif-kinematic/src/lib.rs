@@ -9,9 +9,8 @@
 //! Hosts the Doppler-corrected Kuramoto engine (MIF-001), moving-frame UPDE
 //! (MIF-002), merge-window monitor (MIF-003), and sampled safety certificate
 //! (MIF-011). These modules are
-//! `SYNC-STATE: upstream-pending` for SCPN-PHASE-ORCHESTRATOR v0.7.0 per
-//! the bidirectional sync protocol. Implementation lands in P1 of the
-//! development plan.
+//! `SYNC-STATE: upstream-pending` for SCPN-PHASE-ORCHESTRATOR; see
+//! `docs/reference/upstream_contracts.md`.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs, rustdoc::broken_intra_doc_links)]

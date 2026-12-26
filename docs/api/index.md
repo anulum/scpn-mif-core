@@ -9,8 +9,8 @@
 # API reference
 
 The public Python surface is rendered by mkdocstrings from the docstrings
-in `src/scpn_mif_core/`. The public Rust surface is rendered by `rustdoc`
-under `docs/api/rust/` (built separately via `make bridge`).
+in `src/scpn_mif_core/`. `cargo doc --workspace --no-deps` in `scpn-mif-rs`
+renders the public Rust surface under `scpn-mif-rs/target/doc`.
 
 ## Python
 
@@ -43,8 +43,9 @@ SCPN-FUSION-CORE and supplied as an explicit prescribed input.
 | `mif-kinematic` | Doppler-corrected Kuramoto, moving-frame UPDE, merge-window monitor |
 | `mif-lifecycle` | Pulsed-shot FSM and capacitor-bank state model |
 | `mif-aer` | AER ingestion ring buffer and decode strategies |
+| `mif-daq` | UDP multicast and PCIe DMA ring frames of the transport mock |
 | `mif-diagnostics` | Dirty diagnostic calibration and normalisation kernels |
-| `mif-fpga` | FPGA-side glue and SystemVerilog IR helpers |
+| `mif-fpga` | Reserved for the FPGA target metadata; contains its version only |
 | `mif-ffi` | PyO3 bridge |
 
 Implemented pre-alpha API pages:
@@ -56,7 +57,7 @@ Implemented pre-alpha API pages:
   chamber-fixed absolute-position UPDE carrier with Python, Rust, and Julia
   surfaces and circular RK45 phase-error bookkeeping.
 - [Merge-window monitor](kinematic/merge_window.md) — MIF-003, spatial +
-  phase lock predicate with Python and Rust surfaces and strictly increasing
+  phase lock predicate with Python, Rust, and Julia surfaces and strictly increasing
   sample-time validation.
 - [Pulsed-shot FSM](lifecycle/pulsed_shot_fsm.md) — MIF-004, eight-state
   lifecycle scheduler with Python, Rust, and Lean surfaces.
@@ -68,7 +69,7 @@ Implemented pre-alpha API pages:
 - [Capacitor-bank proof](formal/capacitor_bank.md) — MIF-005, Lean 4
   stored-energy and recharge-energy sign contracts.
 - [AER spike-buffer decoder](aer/spike_buffer.md) — MIF-006, AER ingress
-  adapter with Python, Rust, PyO3 parity, and benchmarked dispatch.
+  adapter with Python, Rust, and Julia surfaces and benchmarked dispatch.
 - [Diagnostic normalisation](diagnostics/normalisation.md) — MIF-016,
   calibration-manifested dirty diagnostic scaling with Python, Rust, and Julia
   surfaces.

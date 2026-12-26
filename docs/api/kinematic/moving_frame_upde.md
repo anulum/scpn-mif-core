@@ -88,6 +88,6 @@ Raw summary: `bench/results/moving_frame_upde.json`.
 ## Ownership
 
 `SYNC-STATE: upstream-pending` applies to all MIF-002 implementation
-surfaces. SCPN-MIF-CORE owns the FRC-specific local carrier until
-SCPN-PHASE-ORCHESTRATOR receives the reusable `scpn.upde.moving_frame`
-surface targeted for the 0.7.0 lane.
+surfaces. SCPN-MIF-CORE owns the FRC-specific local carrier until a reusable
+`scpn.upde.moving_frame` surface of SCPN-PHASE-ORCHESTRATOR replaces it; see
+[Upstream contracts](../../reference/upstream_contracts.md).

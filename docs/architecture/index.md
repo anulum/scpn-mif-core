@@ -54,7 +54,7 @@ candidate_lock   = phase_lock_error ≤ 0.01 rad
 lock_achieved    = candidate_lock for ≥ 3 consecutive samples
 ```
 
-It is implemented locally as an upstream-pending Python/Rust monitor until
+It is implemented locally as an upstream-pending Python/Rust/Julia monitor until
 PHASE-ORCH owns the reusable `scpn.monitor.merge_window` surface.
 
 ### Pulsed-shot lifecycle (CONTROL + MIF-CORE)

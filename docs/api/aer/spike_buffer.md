@@ -10,8 +10,7 @@
 
 MIF-006 implements the local, upstream-pending AER ingress adapter that turns
 address-event spike streams into ControlObservation-compatible feature
-vectors. The surface is allocated to Python and Rust. Go remains reserved for
-optional network router scaffolding and is not a local decode backend.
+vectors. The surface exists in Python, Rust and Julia. Go is not a decode backend.
 
 This decoder is the compatibility rate/temporal/ISI surface. The separate
 [ordered event-integrity path](event_integrity.md) preserves raw address,
@@ -49,7 +48,7 @@ Use `scpn_mif_core.aer.dispatched_aer_spike_buffer(...)` for the fastest
 available measured ring-buffer backend:
 
 ```toml
-"aer.spike_buffer" = ["rust", "python"]
+"aer.spike_buffer" = ["rust", "python", "julia"]
 "aer.decode_rate" = ["rust", "python", "mojo", "julia"]
 ```
 
@@ -95,5 +94,6 @@ Raw summaries: `bench/results/aer_spike_buffer.json` and
 ## Ownership
 
 `SYNC-STATE: upstream-pending` applies to all MIF-006 implementation surfaces.
-SCPN-MIF-CORE owns the local AER ingress adapter until SCPN-CONTROL receives
-the reusable `AERControlObservation` surface targeted for the 0.21.0 lane.
+SCPN-MIF-CORE owns the local AER ingress adapter until a reusable
+`AERControlObservation` surface of SCPN-CONTROL replaces it; see
+[Upstream contracts](../../reference/upstream_contracts.md).

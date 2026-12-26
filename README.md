@@ -57,8 +57,7 @@ named-device report **`timing:post-route-hardware-gated`** and measured full-pat
 evidence **`timing:e2e-hil-hardware-gated`** remain blocked; no current artefact
 establishes the sub-50-nanosecond budget on silicon (see [Status](#status)).
 
-> **Status:** pre-alpha with P1 local surfaces in progress. The current
-> upstream-pending API set includes MIF-001 Doppler-Kuramoto synchronisation,
+> **Status:** pre-alpha. The current upstream-pending API set includes MIF-001 Doppler-Kuramoto synchronisation,
 > MIF-002 moving-frame UPDE remap, MIF-003 merge-window monitoring, MIF-004
 > pulsed-shot scheduling, MIF-005 capacitor-bank dynamics, MIF-006 AER
 > spike-buffer decoding, MIF-007 B-dot ADC to Q8.8 spike-rate quantisation,
@@ -66,7 +65,8 @@ establishes the sub-50-nanosecond budget on silicon (see [Status](#status)).
 > Petri-net control, MIF-016 diagnostic normalisation, MIF-017 sensor stress
 > injection, and MIF-018 DAQ bus replay. Python and Rust are present for
 > hot-path surfaces where applicable; Julia exists for MIF-001, MIF-002,
-> MIF-005, MIF-009, MIF-011, MIF-016, and MIF-017; Go is present for MIF-018.
+> MIF-003, MIF-005, MIF-006, MIF-009, MIF-011, MIF-016, and MIF-017; Go is
+> present for MIF-018.
 > Lean proofs cover the current safety/bookkeeping contracts for MIF-004,
 > MIF-005, MIF-009, MIF-011, and MIF-012. MIF-007 has Python golden-reference,
 > synthesisable SystemVerilog, Yosys, Verilator, and local regression evidence.
@@ -197,7 +197,7 @@ cd scpn-mif-core
 python -m venv --copies .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 make install-hooks   # wires preflight as the pre-push gate
-make preflight       # ten-gate local quality check
+make preflight       # the local quality gate
 ```
 
 The Rust workspace builds independently:
@@ -447,10 +447,10 @@ generated-neuron-RTL claim. Today, `timing:cycle-budget-formal` is delivered;
 
 ## Status
 
-The repository is currently in **pre-alpha**. The P0 bootstrap release `0.0.1`
+The repository is currently in **pre-alpha**. The bootstrap release `0.0.1`
 shipped the governance, build system, source-tree skeleton, testing
 infrastructure, benchmark scaffolding, documentation site, CI/CD workflows, and
-the compatibility matrix `LOCKED-skeleton` row. Release `0.1.0` added the P1
+the compatibility matrix `LOCKED-skeleton` row. Release `0.1.0` added the
 upstream-pending kinematic, lifecycle, diagnostic, AER, and DAQ modules (Python
 with Rust, and Julia or Go paths where applicable), the public API facade and the
 end-to-end merge-trigger orchestrator with its CLI, the MIF-008 trigger fabric
@@ -484,7 +484,7 @@ and the hardware trigger chain are still gated (see the items above).
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 67 |
 | Optional extras | 7 |
-| Python test files | 145 |
+| Python test files | 147 |
 | Public documentation pages | 67 |
 | GitHub Actions workflows | 26 |
 

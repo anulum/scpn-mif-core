@@ -33,7 +33,7 @@ Gates (in order):
 
 Usage:
     python tools/preflight.py            # full
-    python tools/preflight.py --no-tests # lint-only
+    python tools/preflight.py --no-tests # without pytest, cosimulation and cargo test
     python tools/preflight.py --no-rust  # skip Rust gates
     python tools/preflight.py --formal   # include SymbiYosys + Lean
 """

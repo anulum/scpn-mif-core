@@ -38,8 +38,7 @@ by hand.
   checks that every shared field, the version included, agrees.
 - Supply-chain and CI hardening: every workflow job starts with the pinned
   egress-hardening step. A `supply-chain-scan` job in the security audit runs
-  osv-scanner over the four dependency locks (both uv hash locks, the Rust
-  workspace lock and the Studio pnpm lock) and the repository's own Semgrep
+  osv-scanner over every dependency lock and the repository's own Semgrep
   rules (`.semgrep.yml`) in a digest-pinned container without network. Pull
   requests get a dependency review. `tests/unit/test_ci_hardening.py` keeps the
   arrangement in place.
@@ -81,11 +80,10 @@ by hand.
   to 0.2.19; no other crate changes. `cargo audit --deny warnings` and the OSV
   scan of the lock are clean.
 - The Studio tooling tree no longer carries known vulnerabilities (`pnpm audit`
-  reports none). ESLint moves to 10.16.0, `@module-federation/vite` to 1.25.3,
-  Vite to 8.4.1 and jsdom to 31.0.1; cross-spawn follows to 7.1.2. Two targeted
-  overrides in `studio-web/pnpm-workspace.yaml` lift ws before 8.23.0
-  (GHSA-37g9-w4hg-h9qr) and minimatch 7 to 11.0.7 (GHSA-c859-jr93-m5j4,
-  GHSA-g3hv-75wg-m249). The frozen lock keeps its licence header.
+  reports none). ESLint, `@module-federation/vite`, Vite, jsdom and cross-spawn
+  move to newer releases. Two targeted overrides in
+  `studio-web/pnpm-workspace.yaml` lift ws past GHSA-37g9-w4hg-h9qr and
+  minimatch past GHSA-c859-jr93-m5j4 and GHSA-g3hv-75wg-m249. The frozen lock keeps its licence header.
 
 - The Rust workspace no longer pulls two unmaintained crates that osv-scanner
   flags. nalgebra moves from 0.33 to 0.35, whose simba 0.10 no longer depends
@@ -146,10 +144,9 @@ by hand.
   state the requirements without references to documents outside the repository.
   `tests/unit/test_public_paths.py` refuses a tracked file that names a directory
   of one machine.
-- The Studio development tools move to prettier 3.10.2, @vitejs/plugin-react
-  6.3.1, @types/react 19.3.3 and typescript-eslint 8.74.0, the dependency
-  graphs of the four Dependabot updates merged into one lock that keeps its
-  licence header.
+- The Studio development tools (prettier, @vitejs/plugin-react, @types/react and
+  typescript-eslint) move to newer releases in one lock that keeps its licence
+  header.
 - The Rust development dependencies move to criterion 0.8.2 (from 0.7.0) and
   proptest 1.12.0 (from 1.11.0) in `scpn-mif-rs`; they build the benchmarks
   and the property tests only, not the shipped crates.
@@ -187,7 +184,7 @@ by hand.
   data. The system map counts 26 workflows.
 
 - GitHub Actions move to their newest releases, each pinned to the commit its
-  tag names: CodeQL v4.39.5, pypa/gh-action-pypi-publish v1.14.3,
+  tag names: CodeQL v4.39.7, pypa/gh-action-pypi-publish v1.14.3,
   softprops/action-gh-release v3.0.5, leanprover/lean-action v1.7.1 and
   prefix-dev/setup-pixi v0.11.3. The cargo-mutants comment in the mutation
   nightly now states that 27.x would fit the 1.89 toolchain, and an empty
@@ -204,12 +201,9 @@ by hand.
   re-pins the job digests of the `python` and `rust` jobs, whose toolchain
   lines changed.
 
-- Exact development pins move to Ruff 0.17.6, mypy 2.4.1, types-PyYAML
-  6.0.12.20261206 and maturin 1.16.0, and the Fusion-to-Fire input pins to click
-  8.5.1 and pydantic 2.14.4; the Ruff pre-commit hook follows to v0.17.6. The
+- The Fusion-to-Fire input pins move to click 8.5.1 and pydantic 2.14.4. The
   hash lock now carries scpn-studio-platform 0.11.4, inside the declared
-  `>=0.11.2,<0.12` range, and the quality-gate contract names it. The FAIR
-  bundle records the new `pyproject.toml` digest.
+  `>=0.11.2,<0.12` range, and the quality-gate contract names it.
 
 - The README header illustration is the owner's new artwork
   (`docs/assets/scpn_mif_core_landing.png`). Its alt text now describes what the
@@ -276,14 +270,9 @@ by hand.
   Studio web, and GitHub Actions. The Studio graph now uses a TypeScript
   6-compatible Module Federation DTS toolchain and retains no obsolete
   release-age exceptions. The Binder floor includes JupyterLab 4.6.2 security
-  fixes; the Python quality gate now pins Ruff 0.16.5 and Maturin 1.15.0, and
-  the Fusion-to-Fire runtime lock pins Click 8.5.0.
+  fixes.
 - Grouped the CodeQL action family for atomic Dependabot updates and pinned all
-  CodeQL workflow components to the same v4.37.9 release commit. The advisory
-  polyglot workflow now pins `prefix-dev/setup-pixi` 0.10.2, while the Studio
-  graph advances Module Federation Vite 1.21.0, ESLint 10.9.1, Vite 8.2.2,
-  TypeScript ESLint 8.68.0, `@vitejs/plugin-react` 6.1.1, and
-  `@testing-library/react` 16.3.3 together.
+  CodeQL workflow components to the same release commit.
 - Aligned the `ecosystem` extra with the live canonical sibling distributions:
   `sc-neurocore>=3.16.0`, `scpn-phase-orchestrator>=1.0.0`,
   `scpn-control>=0.23.0`, `scpn-fusion>=4.0.0`, and
@@ -304,9 +293,8 @@ by hand.
   issue: a later failing night comments on the open "Upstream drift" issue of
   that sibling instead of opening another, so one cause no longer leaves one
   issue per night. A test binds the lookup.
-- The supply-chain scan job installs osv-scanner again: it now sets up Go 1.27.3
-  (setup-go v7.1.0), since osv-scanner v2.7.1 refuses Go 1.26.2 and setup-go
-  pins `GOTOOLCHAIN=local`. A test keeps the job's Go at or above that minimum.
+- The supply-chain scan job installs osv-scanner again: it sets up a Go
+  release that the scanner accepts, since setup-go pins `GOTOOLCHAIN=local`. A test keeps the job's Go at or above that minimum.
 
 - CI's 100 % coverage gate passes again. Since the push of 2026-11-15 one
   return in `tools/capability_manifest.py` (no git executable on the path) had

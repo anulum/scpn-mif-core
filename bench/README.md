@@ -34,7 +34,7 @@ file is stale. Backends listed on a kernel line without promoted measurement
 rows (the Mojo CLI parity surfaces) keep their curated slot when the table is
 regenerated; measured backends re-rank among their own positions.
 
-Per `feedback_multilang_workflow_canonical.md`:
+A kernel gets its backends in these steps:
 
 1. Profile the Python reference (`pytest-benchmark`).
 2. If it is the hot path, port to Rust under `scpn-mif-rs/crates/mif-<scope>/`.
@@ -244,5 +244,3 @@ installed pytest plugins cannot perturb physics-kernel collection or convert
 third-party warnings into benchmark failures. It writes local comparison output
 to `bench/results/local/python_latest.json`, which is intentionally gitignored;
 promoted per-kernel result files remain explicit review artifacts.
-
-Implementation lands in P1 (kinematic kernels) and P2 (physics kernels).

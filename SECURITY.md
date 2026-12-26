@@ -69,8 +69,8 @@ ingests their outputs remain in scope here.
 - **Fuzzing:** The bounded nightly libFuzzer lane exercises the DAQ frame
   decoder, AER observation decoder, and diagnostic normaliser, retaining any
   reproducing crash input as a workflow artifact.
-- **Pre-commit:** `ruff`, `ruff-format`, `typos`, merge-conflict detection,
-  `tools/check_sync_tags.py`, and `tools/check_secrets.py` run through local
+- **Pre-commit:** `gitleaks`, `ruff`, `ruff-format`, `typos`, merge-conflict
+  detection, `tools/check_sync_tags.py`, and `tools/check_secrets.py` run through local
   hooks; CI also runs `tools/check_secrets.py --tree .` as a repository-wide
   secret-pattern scan. GitHub secret scanning and push protection are enabled
   on the public repository.

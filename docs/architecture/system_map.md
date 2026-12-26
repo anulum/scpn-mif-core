@@ -67,7 +67,7 @@ The passed cycle class has `wall_clock_claim_allowed = false`.
 | Go parity sources | 4 | `go_parity_sources` |
 | Lean 4 proof modules | 8 | `lean_proof_modules` |
 | HDL RTL modules | 7 | `hdl_rtl_modules` |
-| Dispatch kernels (multi-backend) | 15 | `bench/dispatch.toml` |
+| Dispatch kernels (multi-backend) | 18 | `bench/dispatch.toml` |
 | Capability documentation pages | 67 | `documentation_pages` |
 | GitHub workflows | 26 | `quality_gates` |
 | Optional install extras | 7 | `accelerated, demo, dev, docs, ecosystem, formal, studio` |
@@ -152,7 +152,7 @@ yet built; **HW-gated** = blocked on Vivado licence / FPGA SKU / a sibling seam.
 | --- | --- | --- | --- | --- | --- | --- |
 | MIF-001 | Doppler-Kuramoto carrier | spec (ω, coupling K, α, ε, doppler γ), phases, positions, velocities | phase-derivative vector / RK4 trace, order parameter, phase-lock error | Swarmalator distance coupling + pair-symmetric relative-velocity Doppler term; RK4 integration | Rust · Python · Julia · **Mojo** | SW |
 | MIF-002 | Moving-frame UPDE | spec, phases, positions, velocities, reference `z=0` | chamber-frame `[θ,z]` trajectory, collision-imminent flag | absolute-`z` moving-agent Kuramoto; RK45 | Rust · Python · Julia | SW |
-| MIF-003 | Merge-window monitor | phases, positions, reference, tolerances (ε_θ, ε_z), streak N | per-sample lock samples, `lock_achieved`, first-lock time | combined phase-locking-value + spatial tolerance, sustained-lock streak | Rust · Python | SW |
+| MIF-003 | Merge-window monitor | phases, positions, reference, tolerances (ε_θ, ε_z), streak N | per-sample lock samples, `lock_achieved`, first-lock time | combined phase-locking-value + spatial tolerance, sustained-lock streak | Rust · Python · Julia | SW |
 | MIF-003+ | Merge-window feature boundary | candidate feature mapping | fail-closed validation / boundary-safe `MergeWindowFeatureVector` | enumerated lock-window feature contract for the roadmap M2 predictor ([ADR 0010](../adr/0010-merge-window-predictor-feature-boundary.md)) | Python | SW (guard); predictor roadmap |
 | MIF-011 | Kinematic safety certificate | sampled axial separation / 2-D positions, safety spec (ε, contraction, disturbance) | trace certificate (passed, first-violation index, margins) | sampled envelope from the Lean MIF-011 theorem (contraction + bounded disturbance) | Rust · Python · Julia + **Lean proof** | SW + PROOF |
 
@@ -214,14 +214,17 @@ reads it. Python is the guaranteed floor.
 | `kinematic.doppler_kuramoto` | rust · python · mojo · julia |
 | `kinematic.moving_frame_upde` | rust · python · julia |
 | `kinematic.merge_window` | rust · python · julia |
+| `kinematic.streaming_trigger` | rust · python |
+| `kinematic.trigger_probability` | rust · python |
 | `kinematic.sampled_safety_certificate` | rust · python · julia |
 | `lifecycle.pulsed_shot_fsm` | rust · python |
 | `lifecycle.plasmoid_merger_petri_net` | rust · python |
+| `lifecycle.merger_campaign` | rust · python |
 | `lifecycle.capacitor_bank` | rust · python · julia |
 | `aer.spike_buffer` | rust · python · julia |
 | `aer.decode_rate` | rust · python · mojo · julia |
 | `physics.faraday_back_emf` | rust · python |
-| `physics.faraday_recovery_waveform` | python · rust · mojo · julia |
+| `physics.faraday_recovery_waveform` | rust · python · mojo · julia |
 | `diagnostics.normalisation` | rust · python · julia |
 | `diagnostics.stress_inject` | rust · python · julia |
 | `daq.udp_multicast_mock` | rust · python · go |
@@ -241,7 +244,7 @@ component's API page and parity test.
 ## Facade, federation & integration seams
 
 - **Curated facade** ([ADR 0004](../adr/0004-curated-public-api-facade.md)) —
-  `import scpn_mif_core` re-exports the full public surface (167 symbols); a drift gate
+  `import scpn_mif_core` re-exports the full public surface; a drift gate
   (`tools/capability_manifest.py --check`) keeps the facade equal to the union of the
   subpackage `__all__`s. The `merge_trigger` orchestrator is the primary entry point.
 - **STUDIO vertical** (`scpn_mif_core.studio`, optional `[studio]` extra) — makes MIF a

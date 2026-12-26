@@ -70,6 +70,6 @@ distinctively the machine-checked formal proofs of the trigger-path safety
 properties. It does **not** hold, and this document does not claim, any SIL/DAL
 rating, certification, independent assessment, or qualified-tool evidence. The
 largest gaps are a formal safety-requirements specification with a traceability
-matrix, timing-aware/CDC proofs (N2), random-hardware-fault analysis (FMEDA), and
+matrix, post-route timing evidence, random-hardware-fault analysis (FMEDA), and
 independent assessment — all of which require resourcing and, for the hardware
 timing, licensed tools and silicon.

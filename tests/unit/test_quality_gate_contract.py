@@ -187,15 +187,18 @@ def test_fusion_nightly_uses_the_full_chain_runtime_lock() -> None:
     assert "--no-deps --no-build-isolation" in sibling_install["run"]
 
 
-def test_parity_workflow_is_advisory_and_documents_absent_mojo() -> None:
-    """The parity workflow is advisory, records that no Mojo source ships and documents its contract."""
+def test_parity_workflow_is_advisory_and_runs_mojo_once_the_task_exists() -> None:
+    """The parity workflow is advisory and starts the Mojo lane from the declared task."""
     parity = _read(".github/workflows/polyglot-parity.yml")
     contract = _read("docs/guides/quality_gates.md")
     contract_words = " ".join(contract.split())
 
     assert "continue-on-error" not in parity
     assert "branches: [main]" in parity
-    assert "No Mojo parity source is shipped" in parity
+    assert "grep -qE '^test-mojo *=' pixi.toml" in parity
+    assert "pixi run test-mojo" in parity
+    assert "test-mojo" not in tomllib.loads(_read("pixi.toml"))["tasks"]
+    assert "declares no test-mojo task" in parity
     assert "must not be configured as required" in contract_words
     assert "must be visible, triaged, and recorded" in contract_words
     assert "Python reference" in contract

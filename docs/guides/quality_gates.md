@@ -33,7 +33,7 @@ fails that invocation; it is never reported as a skip or pass.
 | --- | --- | --- |
 | Julia | `julia --project=julia/SCPNMIFCore -e 'using Pkg; Pkg.instantiate(); Pkg.test()'` | Reference kernels implemented under `julia/SCPNMIFCore/` |
 | Go | `go test ./...` | DAQ transport/parity code in `go/` |
-| Mojo | `pixi run test-mojo` | Only after a `.mojo` source surface and the declared task exist |
+| Mojo | `pixi run test-mojo` | Only once `pixi.toml` declares the task; the kernels are in `mojo/`, and the parity tests run where a compiler is installed |
 
 `.github/workflows/polyglot-parity.yml` runs these as explicitly advisory jobs
 on relevant changes, on schedule, or on manual dispatch. Their failures must be

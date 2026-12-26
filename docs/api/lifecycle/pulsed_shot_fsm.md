@@ -81,5 +81,6 @@ Raw summary: `bench/results/pulsed_shot_fsm.json`.
 ## Ownership
 
 `SYNC-STATE: upstream-pending` applies to all MIF-004 implementation surfaces.
-SCPN-MIF-CORE owns the local pulsed-shot FSM until SCPN-CONTROL receives the
-reusable `pulsed_scenario_scheduler_v2` surface targeted for the 0.21.0 lane.
+SCPN-MIF-CORE owns the local pulsed-shot FSM until a reusable
+`pulsed_scenario_scheduler_v2` surface of SCPN-CONTROL replaces it; see
+[Upstream contracts](../../reference/upstream_contracts.md).

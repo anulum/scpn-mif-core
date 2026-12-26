@@ -9,8 +9,8 @@
 //!
 //! Hosts the spike ring buffer and decode strategies (rate, temporal, ISI)
 //! that feed the `AERControlObservation` adapter (MIF-006). This module is
-//! `SYNC-STATE: upstream-pending` for SCPN-CONTROL v0.21.0 per the
-//! bidirectional sync protocol.
+//! `SYNC-STATE: upstream-pending` for SCPN-CONTROL; see
+//! `docs/reference/upstream_contracts.md`.
 
 #![forbid(unsafe_code)]
 #![deny(missing_docs, rustdoc::broken_intra_doc_links)]

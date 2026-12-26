@@ -94,14 +94,14 @@ jobs:
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - name: Detect a shipped Mojo surface
+      - name: Look for the declared Mojo parity task
         id: mojo-surface
         run: |
-          if find src/scpn_mif_core/accel/mojo -type f -name '*.mojo' -print -quit 2>/dev/null | grep -q .; then
+          if grep -qE '^test-mojo *=' pixi.toml; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No Mojo parity source is shipped; this advisory lane is not applicable."
+            echo "::notice::pixi.toml declares no test-mojo task; the kernels of mojo/ are compared only where a compiler is installed."
           fi
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e  # v0.11.3
         if: steps.mojo-surface.outputs.present == 'true'

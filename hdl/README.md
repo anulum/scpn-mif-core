@@ -71,7 +71,7 @@ yosys -q -p "read_verilog -sv hdl/src/triggers/mif_fast_veto_gate.sv; hierarchy 
 The MIF-010 formal proofs run on the open-source flow (Yosys + SymbiYosys + z3):
 
 ```bash
-make formal          # MIF-010 SymbiYosys property suites (safety + liveness)
+make formal          # MIF-010 SymbiYosys property suites (safety, liveness and timing)
 ```
 
 The runner `tools/run_formal.py` walks `hdl/formal/<suite>/*.sby`, runs each task,

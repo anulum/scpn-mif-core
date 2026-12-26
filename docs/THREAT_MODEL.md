@@ -97,10 +97,10 @@ check on the tag commit is not `success`.
 - **Pinned actions are trusted.** The jobs that hold write scopes or
   publication rights run third-party actions at pinned commits; a pin fixes
   the code but does not review it.
-- **Demo container.** The base image is pinned by digest, the demo runs as
-  an unprivileged user and the build context is an allowlist, but the image
-  is not built or scanned in CI and its Python dependencies are installed
-  from version ranges, not a hash lock. It is a demo, not a deployment.
+- **Demo container.** The base image is pinned by digest, the Python
+  dependencies come from a hash lock, the demo runs as an unprivileged user and
+  the build context is an allowlist, but the image is not built or scanned in
+  CI. It is a demo, not a deployment.
 - **Predictor weights** ignore unknown members; only the documented fields
   are read.
 - **Timing claims.** Formal proofs bound clock cycles, not nanoseconds;
