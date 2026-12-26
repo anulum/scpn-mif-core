@@ -8,4 +8,5 @@ Contact: www.anulum.li | protoscience@anulum.li
 SCPN-MIF-CORE — change fragment
 -->
 
-Commit hooks scan for secrets, check the prose of the documents and the definition of the demo image.
+Commit hooks scan for secrets, check the prose of the documents and the definition of the demo image,
+and read every shell script with ShellCheck.

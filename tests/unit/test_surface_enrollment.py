@@ -76,7 +76,7 @@ SURFACES: tuple[Surface, ...] = (
         ("ruff", "mypy", "pytest+coverage", "codeql", "bandit"),
     ),
     Surface("tools", ("tools/*.py", "tools/*.json", "tools/*.toml"), ("ruff", "mypy", "pytest+coverage", "codeql")),
-    Surface("tool-scripts", ("tools/*.sh",), ("pytest", "studio")),
+    Surface("tool-scripts", ("tools/*.sh",), ("shellcheck", "pytest", "studio")),
     Surface(
         "tests", ("tests/**/*.py", "tests/fixtures/**/*.json", "tests/fixtures/**/*.md"), ("ruff", "mypy", "pytest")
     ),
@@ -225,7 +225,7 @@ SURFACES: tuple[Surface, ...] = (
     Surface(
         "interactive",
         ("notebooks/*.ipynb", "notebooks/*.md", "binder/postBuild", "binder/*.txt"),
-        ("public-interactive-surfaces", "readme-badges"),
+        ("public-interactive-surfaces", "readme-badges", "shellcheck"),
     ),
     Surface(
         "workflows",
@@ -264,7 +264,7 @@ SURFACES: tuple[Surface, ...] = (
             ".githooks/pre-push",
             ".devcontainer/devcontainer.json",
         ),
-        ("check-toml", "check-yaml", "quality-gate-contract", "reuse"),
+        ("check-toml", "check-yaml", "shellcheck", "quality-gate-contract", "reuse"),
     ),
     Surface(
         "lint-and-scan-config",
