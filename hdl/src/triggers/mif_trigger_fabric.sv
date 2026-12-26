@@ -20,8 +20,8 @@
 // output are combinational, but the fire decision is NOT single-cycle: it
 // requires LOCK_HOLD_CYCLES consecutive locked cycles (a registered debounce)
 // and a registered one-shot, so the path is sequential, not a pure combinational
-// hot path. A genuinely registerless fast-veto variant is tracked separately
-// (see the strategy roadmap and the planned MIF combinational fast-veto module).
+// hot path. The registerless veto lane is a module of its own,
+// mif_fast_veto_gate.sv (docs/adr/0008-combinational-fast-veto-lane.md).
 //
 // Evidence channels
 // -----------------
