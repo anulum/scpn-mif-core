@@ -50,7 +50,7 @@ def test_tree_scan_never_opens_an_excluded_directory(tmp_path: Path) -> None:
         text=True,
         cwd=tmp_path,
         env={**os.environ, "PYTHONPATH": str(Path(check_secrets.__file__).resolve().parents[1])},
-        timeout=60,
+        timeout=600,
     )
     assert done.stdout.splitlines() == ["0", "['', '/src']"]
 

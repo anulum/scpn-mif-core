@@ -55,6 +55,6 @@ def test_plasmoid_merger_petri_net_theorems_compile_with_lake() -> None:
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        timeout=90,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout

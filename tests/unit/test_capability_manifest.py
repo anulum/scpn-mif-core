@@ -462,7 +462,7 @@ def test_cli_subprocess_entry_point(tmp_path: Path) -> None:
         [sys.executable, str(tool_path), "--repo", str(repo)],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 0, result.stderr

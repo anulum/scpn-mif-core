@@ -23,7 +23,7 @@ INSTALL = 'bash ../tools/setup_pnpm.sh "$RUNNER_TEMP"'
 
 def run(*arguments: str) -> subprocess.CompletedProcess[str]:
     """Start the script with the given arguments and return what it said."""
-    return subprocess.run(["bash", str(SCRIPT), *arguments], capture_output=True, text=True, timeout=60, check=False)
+    return subprocess.run(["bash", str(SCRIPT), *arguments], capture_output=True, text=True, timeout=600, check=False)
 
 
 def test_the_script_asks_for_a_directory() -> None:

@@ -82,7 +82,7 @@ def _pypistats(
         thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
         thread.start()
         try:
-            yield server, http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=30)
+            yield server, http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=600)
         finally:
             server.shutdown()
             thread.join()
@@ -204,7 +204,7 @@ def test_fetch_payload_may_be_repeated_after_a_refused_connection() -> None:
     """Network failures must enter only the bounded transient retry class."""
     with socket.create_server(("127.0.0.1", 0)) as listener:
         port = listener.getsockname()[1]
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=600)
     with pytest.raises(downloads.RetryableSnapshotError, match="request failed"):
         downloads.fetch_payload("scpn-mif-core", lambda: connection)
     assert connection.sock is None

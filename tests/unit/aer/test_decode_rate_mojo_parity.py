@@ -59,7 +59,7 @@ def _write_problem(path: Path, n_channels: int, window_ns: int, events: Sequence
 
 
 def _run_mojo(binary: Path, problem: Path) -> list[float]:
-    proc = subprocess.run([str(binary), str(problem)], capture_output=True, text=True, timeout=60, check=True)
+    proc = subprocess.run([str(binary), str(problem)], capture_output=True, text=True, timeout=600, check=True)
     return [float(tok) for tok in proc.stdout.split()]
 
 

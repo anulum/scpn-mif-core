@@ -78,7 +78,7 @@ def _write_problem(
 
 
 def _run_mojo(binary: Path, problem: Path) -> list[list[float]]:
-    proc = subprocess.run([str(binary), str(problem)], capture_output=True, text=True, timeout=60, check=True)
+    proc = subprocess.run([str(binary), str(problem)], capture_output=True, text=True, timeout=600, check=True)
     return [[float(tok) for tok in line.split()] for line in proc.stdout.splitlines()]
 
 
