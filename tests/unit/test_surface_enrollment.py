@@ -117,6 +117,11 @@ SURFACES: tuple[Surface, ...] = (
         ("cargo", "native-parity", "codeql"),
     ),
     Surface(
+        "native-package-text",
+        ("scpn-mif-rs/crates/*/README.md",),
+        ("markdownlint", "vale", "reuse"),
+    ),
+    Surface(
         "native-fuzzing",
         (
             "scpn-mif-rs/fuzz/**/*.rs",
