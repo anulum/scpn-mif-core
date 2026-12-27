@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from itertools import dropwhile
 from pathlib import Path
 
@@ -19,13 +20,22 @@ from scpn_mif_core.ecosystem import EcosystemReport
 pytestmark = [pytest.mark.contract, pytest.mark.sc_neurocore]
 
 ROOT = Path(__file__).resolve().parents[2]
-COPIES = ("hdl/formal/timing/timing_assertions.svh", "hdl/formal/timing/timing_wrapper_lib.sv")
+COPIES = {
+    "hdl/formal/timing/timing_assertions.svh": "994e59c3cafa089ed45fd186804f47a1eb09bfdb669183bb4237506ab52964e3",
+    "hdl/formal/timing/timing_wrapper_lib.sv": "f53c8fe70ea36c8ab3cc99b9cdb9c4d054f299ce23895d019726f426e0638ee6",
+}
+"""Each copied source and the SHA-256 of its text after the opening comment, as sc-neurocore has it."""
 
 
 def _without_header(path: Path) -> list[str]:
     """Return the lines of a source after its opening comment, which differs between the projects."""
     lines = path.read_text(encoding="utf-8").splitlines()
     return list(dropwhile(lambda line: not line.strip() or line.startswith("//"), lines))
+
+
+def _digest(lines: list[str]) -> str:
+    """Return the SHA-256 of the lines, joined by line feeds."""
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
 
 
 def test_every_copied_source_is_compared() -> None:
@@ -41,11 +51,14 @@ def test_every_copied_source_is_compared() -> None:
 
 
 @pytest.mark.parametrize("name", COPIES)
-def test_a_copied_source_equals_its_origin(ecosystem_report: EcosystemReport, name: str) -> None:
-    """Everything after the opening comment is the text that sc-neurocore has now."""
+def test_a_copied_source_is_the_recorded_text(name: str) -> None:
+    """An edit of a copy is seen in every checkout, with sc-neurocore beside it or not."""
+    assert _digest(_without_header(ROOT / name)) == COPIES[name]
+
+
+def test_the_origin_still_has_the_recorded_text(ecosystem_report: EcosystemReport) -> None:
+    """Every origin that lies beside this checkout is compared; the nightly run always has it there."""
     row = ecosystem_report.require("sc-neurocore-engine")
-    if row.source_version is None:
-        pytest.skip(f"{row.package} source tree is not present in this checkout")
-    copy = _without_header(ROOT / name)
-    assert len(copy) > 20
-    assert copy == _without_header(Path(ecosystem_report.code_root, row.repo_path, name))
+    origins = {name: Path(ecosystem_report.code_root, row.repo_path, name) for name in COPIES}
+    present = {name: _digest(_without_header(path)) for name, path in origins.items() if path.is_file()}
+    assert present == (COPIES if row.source_version is not None else {})
