@@ -21,7 +21,7 @@ the canonical block in its source header:
 See `docs/reference/upstream_contracts.md`.
 
 Usage:
-    python tools/check_sync_tags.py [--root .] [--strict]
+    python tools/check_sync_tags.py [--root .]
 
 Exits non-zero when:
     * a `mirror` module lacks a valid `UPSTREAM-PIN`;
@@ -29,7 +29,10 @@ Exits non-zero when:
       neither an issue on GitHub nor a heading of a tracked document;
     * a `divergent` module has no incident report under
       `docs/internal/incidents/divergence_*.md`;
-    * `LAST-SYNCED` is older than 90 days (mirror drift).
+    * `LAST-SYNCED` is not a time.
+
+The age of a mirror is no violation: the contract tests compare its content with
+the sibling every night.
 
 Only Git-tracked source files are inspected, so local ignored or untracked
 scratch trees cannot change the repository gate result.
@@ -51,7 +54,7 @@ VALID_STATES = {"canonical", "mirror", "upstream-pending", "divergent"}
 # Lean / SQL `--`, and INI / Lisp `;` comment prefixes.
 TAG_RE = re.compile(r"^(?:#|//!?|--|;)\s*([A-Z][A-Z-]+):\s*(.+?)\s*$")
 PIN_RE = re.compile(r"^[a-z][a-z0-9\-]*@[0-9]+\.[0-9]+\.[0-9]+(?:-?[a-z0-9.]+)?$")
-ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{4}$")
+SYNC_FORMAT = "%Y-%m-%dT%H%M"
 ISSUE_RE = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+/issues/\d+$")
 HEADING_RE = re.compile(r"^#{1,6} +(.+?) *$", re.MULTILINE)
 FENCE_RE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
@@ -96,12 +99,13 @@ def _validate_pin(value: str) -> None:
         raise SyncTagError(f"UPSTREAM-PIN does not match `name@semver` form: {value!r}")
 
 
-def _validate_last_synced(value: str, *, check_freshness: bool) -> None:
-    if not ISO_RE.match(value):
+def _validate_last_synced(value: str) -> None:
+    try:
+        valid = dt.datetime.strptime(value, SYNC_FORMAT).replace(tzinfo=dt.UTC).strftime(SYNC_FORMAT) == value
+    except ValueError:
+        valid = False
+    if not valid:
         raise SyncTagError(f"LAST-SYNCED must be YYYY-MM-DDThhmm, got {value!r}")
-    when = dt.datetime.strptime(value, "%Y-%m-%dT%H%M").replace(tzinfo=dt.UTC)
-    if check_freshness and (dt.datetime.now(tz=dt.UTC) - when).days > 90:
-        raise SyncTagError(f"LAST-SYNCED is older than 90 days: {value}")
 
 
 def validate_file(path: Path, repo_root: Path, tracked: frozenset[str]) -> list[str]:
@@ -162,7 +166,7 @@ def validate_file(path: Path, repo_root: Path, tracked: frozenset[str]) -> list[
     last_synced = tags.get("LAST-SYNCED")
     if last_synced:
         try:
-            _validate_last_synced(last_synced, check_freshness=state == "mirror")
+            _validate_last_synced(last_synced)
         except SyncTagError as exc:
             errors.append(f"{path}: {exc}")
 
@@ -234,7 +238,6 @@ def main(argv: list[str] | None = None) -> int:
     """Validate the sync tags of every candidate file; return 1 on a violation and 2 when the files cannot be listed."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=".", help="Repository root (default: cwd)")
-    parser.add_argument("--strict", action="store_true", help="Fail on any warning")
     args = parser.parse_args(argv)
 
     repo_root = Path(args.root).resolve()

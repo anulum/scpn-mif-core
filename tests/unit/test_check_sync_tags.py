@@ -77,8 +77,8 @@ def test_cli_ignores_indented_examples_and_untracked_scratch(tmp_path: Path) -> 
     assert result.stderr.strip() == "sync-tag check: OK"
 
 
-def test_cli_retains_staleness_gate_for_tracked_mirrors(tmp_path: Path) -> None:
-    """A tracked mirror synced more than 90 days ago is reported."""
+def test_the_age_of_a_mirror_is_no_violation(tmp_path: Path) -> None:
+    """An old mirror passes; whether it still equals its origin is for the contract tests."""
     _initialise_repository(
         tmp_path,
         "\n".join(
@@ -93,9 +93,8 @@ def test_cli_retains_staleness_gate_for_tracked_mirrors(tmp_path: Path) -> None:
 
     result = _run(sys.executable, str(TOOL), "--root", str(tmp_path), cwd=tmp_path)
 
-    assert result.returncode == 1
-    assert "LAST-SYNCED is older than 90 days" in result.stderr
-    assert "1 sync-tag violation(s)" in result.stderr
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == "sync-tag check: OK\n"
 
 
 def test_cli_rejects_malformed_pending_timestamp(tmp_path: Path) -> None:
@@ -156,9 +155,12 @@ def test_valid_tags_pass(tmp_path: Path, capsys: pytest.CaptureFixture[str], sou
         ("# SYNC-STATE: divergent\n", "divergent state requires an incident report"),
         ("# SYNC-STATE: canonical\n# LAST-SYNCED: today\n", "LAST-SYNCED must be YYYY-MM-DDThhmm, got 'today'"),
         (
-            "# SYNC-STATE: mirror\n# UPSTREAM-PIN: sibling@1.0.0\n# CONTRACT-TEST: tests/x.py\n"
-            "# LAST-SYNCED: 2000-01-01T0000\n",
-            "LAST-SYNCED is older than 90 days: 2000-01-01T0000",
+            "# SYNC-STATE: canonical\n# LAST-SYNCED: 2026-13-01T0000\n",
+            "LAST-SYNCED must be YYYY-MM-DDThhmm, got '2026-13-01T0000'",
+        ),
+        (
+            "# SYNC-STATE: canonical\n# LAST-SYNCED: 2026-1-1T0000\n",
+            "LAST-SYNCED must be YYYY-MM-DDThhmm, got '2026-1-1T0000'",
         ),
         (
             "# SYNC-STATE: upstream-pending\n# TRACKED-ISSUE: docs/private.md#plan\n",
