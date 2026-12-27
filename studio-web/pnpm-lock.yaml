@@ -39,8 +39,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0)
       '@module-federation/vite':
-        specifier: 1.26.2
-        version: 1.26.2(typescript@6.0.3)(vite@8.4.6(yaml@2.9.1))
+        specifier: 1.26.3
+        version: 1.26.3(typescript@6.0.3)(vite@8.4.6(yaml@2.9.1))
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -302,8 +302,8 @@ packages:
   '@module-federation/third-party-dts-extractor@2.9.7':
     resolution: {integrity: sha512-nXDXT1tx79L7c9aGdgAxbEJfYd641NiuZGkolzNvx/skKUra2K0ISjxfPfQkdNYkEtPsSpTSxTHc+qHF8wDDcQ==}
 
-  '@module-federation/vite@1.26.2':
-    resolution: {integrity: sha512-wUorZxRdheGlqMrC/4JO9Z5DIALahhStUGVFcdCOjDmNh9eCKuZdfkTMztSBa11r2LFvTV/C/5N/kl/K8kicwQ==}
+  '@module-federation/vite@1.26.3':
+    resolution: {integrity: sha512-z2gDdV+BfoZzwZGnEw0yN+tzrZ4uV0L228nOhUWPuTs6CRruC/5wiG4+x/ojM8L0LAMuTd8gx/wIAasiUmHjSQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^5.1.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
@@ -799,8 +799,8 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+  fast-deep-equal@3.1.5:
+    resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
@@ -1684,7 +1684,7 @@ snapshots:
 
   '@module-federation/third-party-dts-extractor@2.9.7': {}
 
-  '@module-federation/vite@1.26.2(typescript@6.0.3)(vite@8.4.6(yaml@2.9.1))':
+  '@module-federation/vite@1.26.3(typescript@6.0.3)(vite@8.4.6(yaml@2.9.1))':
     dependencies:
       '@module-federation/dts-plugin': 2.9.7(typescript@6.0.3)
       '@module-federation/runtime': 2.9.7
@@ -1973,7 +1973,7 @@ snapshots:
 
   ajv@6.15.1:
     dependencies:
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
@@ -2124,7 +2124,7 @@ snapshots:
       espree: 11.2.0
       esquery: 1.7.0
       esutils: 2.0.3
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       file-entry-cache: 11.1.7
       find-up: 5.0.0
       glob-parent: 6.0.2
@@ -2158,7 +2158,7 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  fast-deep-equal@3.1.3: {}
+  fast-deep-equal@3.1.5: {}
 
   fast-json-stable-stringify@2.1.0: {}
 
