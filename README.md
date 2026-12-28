@@ -477,7 +477,7 @@ and the hardware trigger chain are still gated (see the items above).
 | Surface | Current inventory |
 | --- | ---: |
 | Package version | 0.1.1 |
-| Public API exports | 231 |
+| Public API exports | 232 |
 | Python capability source modules | 28 |
 | Python capability classes | 116 |
 | Rust workspace crates | 10 |

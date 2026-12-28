@@ -59,7 +59,7 @@ The passed cycle class has `wall_clock_claim_allowed = false`.
 
 | Surface | Count | Source |
 | --- | ---: | --- |
-| Public API exports (facade) | 231 | `package_exports` |
+| Public API exports (facade) | 232 | `package_exports` |
 | Python capability modules / classes | 28 / 116 | `python_*` |
 | Rust workspace crates | 10 | `rust_workspace_crates` |
 | Julia reference modules | 10 | `julia_reference_modules` |

@@ -265,6 +265,9 @@ from scpn_mif_core.diagnostics import (
     validate_stress_config as validate_stress_config,
 )
 from scpn_mif_core.ecosystem import (
+    INSPECTION_TIMEOUT_S as INSPECTION_TIMEOUT_S,
+)
+from scpn_mif_core.ecosystem import (
     SIBLINGS as SIBLINGS,
 )
 
@@ -733,6 +736,7 @@ __all__ = [
     "EPICS_PREFIX",
     "FUSION_FRC_SURFACES",
     "IMAS_COMMON_SUBSTRUCTURES",
+    "INSPECTION_TIMEOUT_S",
     "KINEMATIC_SAFETY_TOLERANCE_M",
     "MAX_MIF_MERGE_COMPRESSION_OBSERVATION_BYTES",
     "MERGE_WINDOW_FEATURE_KEYS",
