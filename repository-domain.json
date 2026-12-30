@@ -1,0 +1,22 @@
+{
+  "$schema": "./repository-domain.schema.json",
+  "boundary": "This repository owns the merging kinematics, the shot lifecycle, the capacitor-bank model, the sensor bridge, the trigger fabric with its proofs, and Faraday recovery.",
+  "category": "solver_library",
+  "entry_points": {
+    "evaluate_merge_trigger": "src/scpn_mif_core/merge_trigger.py:evaluate_merge_trigger",
+    "scpn-mif": "src/scpn_mif_core/cli.py:main"
+  },
+  "owner_group": "SCPN-REACTOR-SYSTEMS",
+  "repository_name": "SCPN-MIF-CORE",
+  "schema": "scpn.repository-domain.v1",
+  "scope_limit": "It owns no plasma solver, no general controller and no spiking-network compiler.",
+  "sources": {
+    "architecture": "ARCHITECTURE.md",
+    "boundary": "ARCHITECTURE.md",
+    "dependencies": "pyproject.toml",
+    "inventory": "docs/_generated/capability_manifest.json",
+    "ownership": "docs/adr/0001-repository-scope-and-ownership-boundaries.md",
+    "scope_limit": "ARCHITECTURE.md",
+    "validation": "tests/unit/test_architecture_summary.py"
+  }
+}
