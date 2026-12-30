@@ -20,8 +20,9 @@ overrides:
   # Security floor for the current request-smuggling, cache and CRLF advisories.
   undici: '>=7.30.1'
   # GHSA-vwc7-r8mq-g2x9 and GHSA-xcpc-8h2w-3j85: block writes through
-  # destination symlinks and reject oversized declared ZIP entries.
-  adm-zip: 0.6.1
+  # destination symlinks and reject oversized declared ZIP entries. 0.6.2 repairs
+  # 14 further faults, among them GHSA-qgv3-gq6p-rjv5 and GHSA-cwf2-93q3-wrgm.
+  adm-zip: 0.6.2
   # GHSA-rgw5-rvv9-x895: bound brace expansion memory use.
   brace-expansion: 5.1.6
   # GHSA-fxqj-rqcc-2cmp: prevent sourceMappingURL file disclosure.
