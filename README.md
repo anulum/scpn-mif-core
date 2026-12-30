@@ -101,7 +101,7 @@ point matches what you are trying to do:
 | **Tutorial** | Learn by running the project end to end | [Your first merge-trigger decision](#tutorial--your-first-merge-trigger-decision) · [getting started guide](docs/guides/getting_started.md) |
 | **How-to** | Accomplish a specific task | [How-to guides](#how-to-guides) · [`docs/guides/`](docs/guides/) |
 | **Reference** | Look up precise facts | [Functional specification](#reference--functional-specification) · [API reference](docs/api/index.md) · [capability inventory](#capability-inventory) |
-| **Explanation** | Understand the design and trade-offs | [Architecture](#explanation--architecture) · [ADRs](docs/adr/) · [the dispatch design](docs/adr/0002-multi-language-acceleration-and-dispatch.md) |
+| **Explanation** | Understand the design and trade-offs | [Architecture](#explanation--architecture) · [summary](ARCHITECTURE.md) · [ADRs](docs/adr/) · [the dispatch design](docs/adr/0002-multi-language-acceleration-and-dispatch.md) |
 
 By audience: a **researcher** evaluating fit starts with the
 [architecture overview](docs/architecture/index.md); an **engineer** checking
