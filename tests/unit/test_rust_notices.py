@@ -132,6 +132,17 @@ def test_the_texts_keep_their_words_and_lose_trailing_blanks(tmp_path: Path) -> 
     assert rust_notices.texts(record) == ["a notice", "Copyright (c) A\n\n  Permission"]
 
 
+def test_a_crate_of_both_parts_owns_its_text_once(tmp_path: Path) -> None:
+    """The package and the standard library may link the same release of a crate."""
+    (tmp_path / "LICENSE").write_text("terms\n", encoding="utf-8")
+    record = {"name": "both", "version": "1.0.0", "license": "MIT", "manifest_path": str(tmp_path / "Cargo.toml")}
+    users: dict[str, list[str]] = {}
+    first = rust_notices.listing([record, record], users)
+    assert first == ["both 1.0.0: MIT", "    https://crates.io/crates/both/1.0.0"]
+    assert rust_notices.listing([record], users) == first
+    assert users == {"terms": ["both 1.0.0"]}
+
+
 @with_cargo
 def test_only_linked_crates_count() -> None:
     """Crates of tests and build scripts are resolved, but not part of the library."""

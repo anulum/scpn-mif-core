@@ -6,8 +6,8 @@
       "kind": "project-documentation",
       "media_type": "text/markdown",
       "path": "README.md",
-      "sha256": "sha256:99a4ecdb241e26e7013304e304c615e77ec1e064a8e5bc783779f3b708e1320b",
-      "size_bytes": 27810
+      "sha256": "sha256:219dc0f62e620875149a23ee37b9a33317180de53d5ac3419931f734910d4ee3",
+      "size_bytes": 27840
     },
     {
       "kind": "license",
@@ -69,8 +69,8 @@
       "kind": "generated-dashboard",
       "media_type": "application/json",
       "path": "docs/_generated/capability_manifest.json",
-      "sha256": "sha256:b960a8bb83d8ce23d032da10a86b9e836ed1b0762315676575051b16c6ca205e",
-      "size_bytes": 41956
+      "sha256": "sha256:36753747abda511bb15aa6c157fa92e8ac427d962ea0c1dfda35762115f229f5",
+      "size_bytes": 42005
     },
     {
       "kind": "generated-dashboard",
