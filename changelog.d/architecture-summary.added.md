@@ -12,3 +12,6 @@ that use them, and what is proven, on one page. A test compares it with the sour
 and the project file. It also says that the extra `ecosystem` installs on Python 3.13
 only, because the released `scpn-control` and `scpn-phase-orchestrator` accept nothing
 newer.
+
+The guide to the full chain installs the SC-NeuroCore engine in the version of the checkout
+and names the release that runs on Python 3.13.

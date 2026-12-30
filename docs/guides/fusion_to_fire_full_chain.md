@@ -46,8 +46,11 @@ Place these source checkouts beside one another:
 Use Python 3.13, the newest version `SCPN-CONTROL` supports, and install the
 actual sibling checkouts. Fusion declares
 NumPy `>=2.4,<3` (release 4.1.0), so the chain runs on NumPy 2, at the version
-CI pins in `requirements/full-chain-ci.in`; the SC-NeuroCore Rust engine is
-installed as CI installs it:
+CI pins in `requirements/full-chain-ci.in`.
+
+Take SC-NeuroCore at a release that accepts Python 3.13: 4.3.0 does, its next major
+version needs Python 3.14. The Rust engine must have the version of that checkout, so
+the last command below reads it:
 
 ```bash
 cd SCPN-MIF-CORE
@@ -58,7 +61,8 @@ python3.13 -m venv --copies .venv
   -e ../SC-NEUROCORE \
   -e ../SCPN-CONTROL \
   -e ../SCPN-FUSION-CORE
-.venv/bin/python -m pip install "sc_neurocore_engine==3.16.0"
+release="$(.venv/bin/python -c 'from importlib.metadata import version; print(version("sc-neurocore"))')"
+.venv/bin/python -m pip install "sc-neurocore-engine==$release"
 .venv/bin/python -m pip check
 ```
 
