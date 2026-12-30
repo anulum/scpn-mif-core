@@ -301,6 +301,16 @@ SURFACES: tuple[Surface, ...] = (
         ("fair-validation-bundle", "pytest", "reuse"),
     ),
     Surface("project-card", (".anulum/project-card.json",), ("reuse",)),
+    Surface(
+        "repository-domain",
+        (
+            "repository-domain.json",
+            "repository-domain.json.license",
+            "repository-domain.schema.json",
+            "repository-domain.schema.json.license",
+        ),
+        ("pytest", "reuse"),
+    ),
     Surface("security-insights", ("SECURITY-INSIGHTS.yml",), ("pytest", "check-yaml", "yamllint", "reuse")),
 )
 
