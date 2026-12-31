@@ -18,7 +18,7 @@
 
 # python:3.14-slim, pinned to its multi-architecture index digest
 # (resolved 2026-12-24); Dependabot's docker ecosystem proposes digest updates.
-FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends make=4.4.1-2 \
