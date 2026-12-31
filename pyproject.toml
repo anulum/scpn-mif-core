@@ -74,7 +74,7 @@ Changelog = "https://github.com/anulum/scpn-mif-core/blob/main/CHANGELOG.md"
 ecosystem = [
     "sc-neurocore>=3.16.0",
     "scpn-phase-orchestrator>=1.0.0",
-    "scpn-control>=0.23.0",
+    "scpn-control>=0.26.0",
     "scpn-fusion>=4.0.0",
     "scpn-quantum-control>=1.0.0",
 ]

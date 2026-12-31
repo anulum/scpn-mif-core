@@ -11,8 +11,8 @@ SCPN MIF Core — change fragment
 `ARCHITECTURE.md` gives the parts, the boundary, the sibling packages with the modules
 that use them, and what is proven, on one page. A test compares it with the source tree
 and the project file. It also says that the extra `ecosystem` installs on Python 3.13
-only, because the released `scpn-control` and `scpn-phase-orchestrator` accept nothing
-newer.
+only, because the released `scpn-control` accepts nothing newer, nor does the
+`scpn-phase-orchestrator` below 1.8 that it asks for.
 
 The guide to the full chain installs the SC-NeuroCore engine in the version of the checkout
 and names the release that runs on Python 3.13.

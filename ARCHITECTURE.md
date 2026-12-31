@@ -65,9 +65,9 @@ function that needs it.
 | `scpn-studio-platform` | `studio` | `studio` |
 
 In December 2026 the extra `ecosystem` installs on Python 3.13 only: the released
-`scpn-control` and `scpn-phase-orchestrator` do not accept a newer Python yet. The package without this
-extra runs on Python 3.13, 3.14 and 3.15. The state of each sibling is in the
-[compatibility matrix](docs/generated/compatibility_matrix.md).
+`scpn-control` does not accept a newer Python yet, nor does the `scpn-phase-orchestrator` below 1.8
+that it asks for. The package without this extra runs on Python 3.13, 3.14 and 3.15. The state of
+each sibling is in the [compatibility matrix](docs/generated/compatibility_matrix.md).
 
 ## What is proven and what is not
 

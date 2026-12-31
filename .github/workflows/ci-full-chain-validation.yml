@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: anulum/scpn-control
-          ref: 8ae2e2ddf276e857f4c499278221e682f514b0e9
+          ref: d12821021aba222f44ec8f6a9954964087bef3ae
           path: ecosystem/SCPN-CONTROL
       - name: Checkout Fusion integration anchor
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

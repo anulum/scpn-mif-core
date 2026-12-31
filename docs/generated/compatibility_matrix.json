@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-23T02:54:09+00:00",
+  "generated_at_utc": "2026-12-31T13:24:12+00:00",
   "siblings": [
     {
       "current_gate": true,
@@ -38,7 +38,7 @@
       "evidence_blocked": false,
       "import_detail": "imported from SCPN-PHASE-ORCHESTRATOR/src/scpn_phase_orchestrator/__init__.py",
       "import_status": "ok",
-      "import_version": "1.7.0",
+      "import_version": "1.7.1",
       "integration_gated": false,
       "key": "scpn-phase-orchestrator",
       "lane": "PHA-C / MIF-001..MIF-003",
@@ -49,7 +49,7 @@
       "package": "scpn-phase-orchestrator",
       "repo_path": "SCPN-SYSTEMS-INTEGRATION-AND-CONTROL/repositories/SCPN-PHASE-ORCHESTRATOR",
       "role": "Kuramoto, Doppler, moving-frame UPDE, merge-window monitor",
-      "source_version": "1.7.0",
+      "source_version": "1.7.1",
       "status": "ready",
       "surfaces": [
         {
@@ -75,19 +75,18 @@
       "evidence_blocked": false,
       "import_detail": "imported from SCPN-CONTROL/src/scpn_control/__init__.py",
       "import_status": "ok",
-      "import_version": "0.23.0",
+      "import_version": "0.26.0",
       "integration_gated": false,
       "key": "scpn-control",
       "lane": "CON-C / MIF-004, MIF-005, MIF-012, MIF-018",
       "module": "scpn_control",
       "notes": [
-        "SCPN-CONTROL claims the pulsed-control lane completed at its current source version.",
-        "Runtime package metadata reports 0.23.0; sibling source declares 0.25.0."
+        "SCPN-CONTROL claims the pulsed-control lane completed at its current source version."
       ],
       "package": "scpn-control",
       "repo_path": "SCPN-SYSTEMS-INTEGRATION-AND-CONTROL/repositories/SCPN-CONTROL",
       "role": "Pulsed-shot lifecycle, Petri-net runtime, capacitor bank, replay",
-      "source_version": "0.25.0",
+      "source_version": "0.26.0",
       "status": "ready",
       "surfaces": [
         {
@@ -137,12 +136,12 @@
       "module": "scpn_quantum_control",
       "notes": [
         "MIF-lane crypto, entropy, QAOA-cost and HLS surfaces are owned by and delivered in scpn-quantum-control; MIF consumes them as its release gate advances.",
-        "Runtime package metadata reports 0.0.0+local; sibling source declares 1.4.1."
+        "Runtime package metadata reports 0.0.0+local; sibling source declares 1.5.0."
       ],
       "package": "scpn-quantum-control",
       "repo_path": "SCPN-QUANTUM-COMPUTING-SYSTEMS/repositories/SCPN-QUANTUM-CONTROL",
       "role": "QAOA-MPC and future MIF-specific quantum-control bridge",
-      "source_version": "1.4.1",
+      "source_version": "1.5.0",
       "status": "deferred_not_required_for_current_gate",
       "surfaces": [
         {

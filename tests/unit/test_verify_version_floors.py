@@ -66,7 +66,7 @@ def test_parse_declared_floors_reads_committed_pyproject() -> None:
     floors = parse_declared_floors()
     assert floors["sc-neurocore"] == "3.16.0"
     assert floors["scpn-phase-orchestrator"] == "1.0.0"
-    assert floors["scpn-control"] == "0.23.0"
+    assert floors["scpn-control"] == "0.26.0"
     assert floors["scpn-fusion"] == "4.0.0"
     assert floors["scpn-quantum-control"] == "1.0.0"
     assert set(floors) == {spec.package for spec in SIBLINGS}

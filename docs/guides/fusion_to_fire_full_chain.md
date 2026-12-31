@@ -56,7 +56,7 @@ the last command below reads it:
 cd SCPN-MIF-CORE
 python3.13 -m venv --copies .venv
 .venv/bin/python -m pip install \
-  "numpy==2.5.5" \
+  "numpy==2.6.0" \
   -e . \
   -e ../SC-NEUROCORE \
   -e ../SCPN-CONTROL \

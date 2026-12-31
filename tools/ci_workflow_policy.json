@@ -66,7 +66,7 @@
   "optional_jobs": [],
   "legacy_job_sha256": {
     "python": "c97b80c418a900d4783cb4c0426c582a774ca9facb6ed464a14be5daf3cc82cf",
-    "full-chain": "c74b134b5e8f4282898c9cc6b7b897d99193356185f9824a93f4c1995d96203f",
+    "full-chain": "7121d6a160a47d326e905fb69cd0d63d6420a4d322dcdaaa3af37ce419431812",
     "rust": "d82355392ae3a38d78d24d7ac73e26151ba98cfcf9b813fb5c8a6c2dbe5eb2dd",
     "sync-tags": "a6cc91109bfba2ef131270f2fc0daa7eff1825569ddd4d4b15888f7754ddbb06",
     "secrets": "373fe8cb28ce6f6e7f155ff2c8f1ffbb825bd7c4b692252460d1a86c03bc8341",

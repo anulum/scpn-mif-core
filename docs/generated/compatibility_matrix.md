@@ -12,17 +12,17 @@ This file is generated from the live sibling repository check. It records
 source versions, optional runtime import status, and the contract surfaces
 that MIF consumes. Static equality pins are not the compatibility authority.
 
-- Generated UTC: `2026-12-23T02:54:09+00:00`
+- Generated UTC: `2026-12-31T13:24:12+00:00`
 - Repository paths are relative to the inspected code root.
 - Regenerate: `python tools/generate_compatibility_matrix.py`
 
 | Sibling | Source | Runtime | Symbols present | Integration gated | Evidence blocked | Lane |
 |---|---:|---:|---|---|---|---|
 | `sc-neurocore` | `4.3.0` | `4.3.0` | yes | no | yes | NEU-C.5 / MIF-007 hardware ingress |
-| `scpn-phase-orchestrator` | `1.7.0` | `1.7.0` | yes | no | no | PHA-C / MIF-001..MIF-003 |
-| `scpn-control` | `0.25.0` | `0.23.0` | yes | no | no | CON-C / MIF-004, MIF-005, MIF-012, MIF-018 |
+| `scpn-phase-orchestrator` | `1.7.1` | `1.7.1` | yes | no | no | PHA-C / MIF-001..MIF-003 |
+| `scpn-control` | `0.26.0` | `0.26.0` | yes | no | no | CON-C / MIF-004, MIF-005, MIF-012, MIF-018 |
 | `scpn-fusion` | `4.1.0` | `4.1.0` | yes | no | yes | FUS-C / B-lane FRC solver ownership |
-| `scpn-quantum-control` | `1.4.1` | `0.0.0+local` | yes | yes | no | QUA-C deferred for current MIF gate |
+| `scpn-quantum-control` | `1.5.0` | `0.0.0+local` | yes | yes | no | QUA-C deferred for current MIF gate |
 
 ## Surface Details
 
@@ -73,7 +73,6 @@ Notes:
 
 Notes:
 - SCPN-CONTROL claims the pulsed-control lane completed at its current source version.
-- Runtime package metadata reports 0.23.0; sibling source declares 0.25.0.
 
 ### `scpn-fusion`
 
@@ -105,4 +104,4 @@ Notes:
 
 Notes:
 - MIF-lane crypto, entropy, QAOA-cost and HLS surfaces are owned by and delivered in scpn-quantum-control; MIF consumes them as its release gate advances.
-- Runtime package metadata reports 0.0.0+local; sibling source declares 1.4.1.
+- Runtime package metadata reports 0.0.0+local; sibling source declares 1.5.0.
