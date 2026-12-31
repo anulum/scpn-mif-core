@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tools.capability_manifest import build_capability_manifest
+
 ROOT = Path(__file__).resolve().parents[2]
 LEAN = ROOT / "lean"
 REPORT = LEAN / "AxiomReport.lean"
@@ -43,3 +45,11 @@ def test_the_build_ends_at_a_warning_and_makes_the_report() -> None:
     assert "@[default_target]\nlean_lib AxiomReport where" in lakefile
     workflow = (ROOT / ".github" / "workflows" / "formal.yml").read_text(encoding="utf-8")
     assert 'build-args: "+SCPNMIF:olean AxiomReport"' in workflow
+
+
+def test_the_report_is_not_counted_as_a_proof() -> None:
+    """The public count names the library and its modules, not the question for the axioms."""
+    manifest = build_capability_manifest(ROOT)
+    counted = set(manifest["capabilities"]["lean_proof_modules"])
+    assert "lean/SCPNMIF/PulsedShot.lean" in counted
+    assert not counted & {"lean/AxiomCheck.lean", "lean/AxiomReport.lean"}

@@ -63,7 +63,7 @@ HDL_SUFFIXES = (".sv", ".v", ".vhd", ".vhdl")
 # Path parts excluded from the synthesisable-RTL scan: the transient SymbiYosys
 # build sandbox and the formal property harnesses (assertions, not RTL).
 _HDL_EXCLUDED_PARTS = frozenset({"build", "formal"})
-LEAN_BUILD_FILES = ("lakefile.lean",)
+LEAN_BUILD_FILES = ("lakefile.lean", "AxiomCheck.lean", "AxiomReport.lean")
 
 
 def _default_labels() -> dict[str, str]:

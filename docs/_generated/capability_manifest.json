@@ -98,8 +98,6 @@
       "julia/SCPNMIFCore/src/moving_frame_upde.jl"
     ],
     "lean_proof_modules": [
-      "lean/AxiomCheck.lean",
-      "lean/AxiomReport.lean",
       "lean/SCPNMIF/Basic.lean",
       "lean/SCPNMIF/CapacitorBank.lean",
       "lean/SCPNMIF/FaradayRecovery.lean",
@@ -654,7 +652,7 @@
     "go_parity_sources": 4,
     "hdl_rtl_modules": 7,
     "julia_reference_modules": 10,
-    "lean_proof_modules": 10,
+    "lean_proof_modules": 8,
     "optional_extras": 6,
     "public_api_exports": 232,
     "public_documentation_pages": 67,

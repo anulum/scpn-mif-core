@@ -483,7 +483,7 @@ and the hardware trigger chain are still gated (see the items above).
 | Rust workspace crates | 10 |
 | Julia reference modules | 10 |
 | Go parity sources | 4 |
-| Lean 4 proof modules | 10 |
+| Lean 4 proof modules | 8 |
 | Synthesisable HDL RTL modules | 7 |
 | Capability documentation pages | 67 |
 | Optional extras | 6 |
