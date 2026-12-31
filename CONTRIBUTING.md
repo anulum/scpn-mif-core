@@ -46,7 +46,7 @@ Python/Rust/formal contract or block an otherwise valid core release. See the
 # Required formal proofs
 python tools/formal_manifest.py --check
 python tools/run_formal.py --suite all
-lake build +SCPNMIF:olean
+lake build +SCPNMIF:olean AxiomReport
 
 # Advisory parity: Julia 1.11+, Go 1.23+, Mojo 0.26+
 julia --project=julia/SCPNMIFCore -e 'using Pkg; Pkg.instantiate(); Pkg.test()'

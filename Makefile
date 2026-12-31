@@ -100,7 +100,7 @@ test-julia:
 	julia --project=julia/SCPNMIFCore -e 'using Pkg; Pkg.test()'
 
 test-lean:
-	lake build +SCPNMIF:olean
+	lake build +SCPNMIF:olean AxiomReport
 
 test-go:
 	cd go && go test ./...

@@ -8,6 +8,8 @@ import Lake
 open Lake DSL
 
 package «SCPNMIF» where
+  -- A warning ends the build: Lean only warns about an unfinished proof.
+  leanOptions := #[⟨`warningAsError, true⟩]
 
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git" @ "v4.13.0"
@@ -16,3 +18,11 @@ require mathlib from git
 lean_lib «SCPNMIF» where
   srcDir := "lean"
   roots := #[`SCPNMIF]
+
+lean_lib AxiomCheck where
+  srcDir := "lean"
+
+-- The report asks every theorem for its axioms while it is built.
+@[default_target]
+lean_lib AxiomReport where
+  srcDir := "lean"

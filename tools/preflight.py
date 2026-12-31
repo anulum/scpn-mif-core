@@ -292,8 +292,8 @@ def gate_symbiyosys() -> GateResult:
 
 
 def gate_lean() -> GateResult:
-    """Build the Lean SCPNMIF library."""
-    return _run("lean", ["lake", "build", "+SCPNMIF:olean"])
+    """Build the Lean SCPNMIF library and ask its theorems for their axioms."""
+    return _run("lean", ["lake", "build", "+SCPNMIF:olean", "AxiomReport"])
 
 
 def gate_missing_tool(name: str, executable: str) -> GateResult:

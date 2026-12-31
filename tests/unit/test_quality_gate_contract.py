@@ -36,7 +36,7 @@ def test_required_workflows_expose_stable_aggregate_contexts() -> None:
     )
     assert "name: Required formal gate" in formal
     assert "needs: [symbiyosys, lean]" in formal
-    assert 'build-args: "+SCPNMIF:olean"' in formal
+    assert 'build-args: "+SCPNMIF:olean AxiomReport"' in formal
     assert "lake-version:" not in formal
     assert "contains(github.event.pull_request.changed_files" not in formal
 
