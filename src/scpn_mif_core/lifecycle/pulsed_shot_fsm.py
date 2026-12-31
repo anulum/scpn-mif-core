@@ -269,7 +269,7 @@ class PulsedShotFSM:
 
     def audit_log_jsonl(self) -> str:
         """Return the transition audit log as newline-delimited JSON."""
-        return "\n".join(json.dumps(record.to_json(), sort_keys=True) for record in self._audit_log)
+        return "\n".join(json.dumps(record.to_json(), sort_keys=True, allow_nan=False) for record in self._audit_log)
 
     def _validate_timestamp(self, t_s: float) -> float:
         time = _finite("t_s", t_s)

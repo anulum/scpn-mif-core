@@ -34,7 +34,7 @@ def run_full_chain_command(args: argparse.Namespace) -> int:
         verilator=args.verilator,
     )
     if args.json:
-        print(json.dumps(result.manifest, indent=2, sort_keys=True))
+        print(json.dumps(result.manifest, indent=2, sort_keys=True, allow_nan=False))
     else:
         print("Fusion-to-Fire full chain passed:")
         print("  nominal: one RTL trigger, Fusion actuator invoked")

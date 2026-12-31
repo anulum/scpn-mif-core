@@ -146,7 +146,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         raise ValueError(f"scenario has a member of the wrong shape: {error}") from error
     report = evaluate_merge_trigger(scenario)
     if args.json:
-        print(json.dumps(report_to_dict(report), indent=2, sort_keys=True))
+        print(json.dumps(report_to_dict(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         print(_format_report(report))
     return 0
@@ -183,11 +183,11 @@ DEMO_SCENARIO: dict[str, Any] = {
 
 def _cmd_demo(args: argparse.Namespace) -> int:
     if args.emit_scenario:
-        print(json.dumps(DEMO_SCENARIO, indent=2, sort_keys=True))
+        print(json.dumps(DEMO_SCENARIO, indent=2, sort_keys=True, allow_nan=False))
         return 0
     report = evaluate_merge_trigger(scenario_from_mapping(DEMO_SCENARIO))
     if args.json:
-        print(json.dumps(report_to_dict(report), indent=2, sort_keys=True))
+        print(json.dumps(report_to_dict(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         print("Built-in two-plasmoid FRC merge-trigger scenario:\n")
         print(_format_report(report))

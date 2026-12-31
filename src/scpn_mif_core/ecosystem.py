@@ -479,7 +479,7 @@ def render_compatibility_matrix(report: EcosystemReport) -> str:
 
 def compatibility_report_json(report: EcosystemReport) -> str:
     """Return deterministic JSON for generated compatibility artifacts."""
-    return json.dumps(report.to_dict(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(report.to_dict(), indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 def _inspect_sibling(root: Path, spec: SiblingSpec, timeout_s: float) -> SiblingReport:

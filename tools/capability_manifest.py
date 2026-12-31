@@ -383,7 +383,7 @@ def write_outputs(
     """Write deterministic JSON and Markdown outputs."""
     json_output.parent.mkdir(parents=True, exist_ok=True)
     markdown_output.parent.mkdir(parents=True, exist_ok=True)
-    json_output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    json_output.write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     markdown_output.write_text(render_markdown_snapshot(manifest), encoding="utf-8")
     return json_output, markdown_output
 
@@ -458,7 +458,7 @@ def assert_outputs_current(
     """Raise if tracked generated outputs drift from current sources."""
     config = config or load_config(repo)
     manifest = build_capability_manifest(repo, config)
-    expected_json = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+    expected_json = json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n"
     expected_markdown = render_markdown_snapshot(manifest)
     json_path = repo / (json_output or config.json_output)
     markdown_path = repo / (markdown_output or config.markdown_output)
@@ -731,7 +731,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     config = load_config(repo, args.config)
     if args.validate is not None:
         report = validate_manifest(json.loads(args.validate.read_text(encoding="utf-8")))
-        print(json.dumps(report, indent=2, sort_keys=True))
+        print(json.dumps(report, indent=2, sort_keys=True, allow_nan=False))
         return 0 if report["passed"] else 1
     if args.check:
         try:

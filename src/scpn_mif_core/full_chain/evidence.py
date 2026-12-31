@@ -28,7 +28,9 @@ _write_npy_array = cast(Callable[..., None], np.lib.format.write_array)
 def canonical_json_bytes(payload: dict[str, JsonValue]) -> bytes:
     """Serialize one float-free object with deterministic JSON settings."""
     assert_float_free(payload)
-    return (json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+    return (
+        json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
+    ).encode()
 
 
 def write_json(path: Path, payload: dict[str, JsonValue]) -> None:

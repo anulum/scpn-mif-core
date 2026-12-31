@@ -387,7 +387,7 @@ def build_bundle() -> dict[str, Any]:
 
 def render(bundle: Mapping[str, Any]) -> str:
     """Render a FAIR bundle manifest as stable JSON."""
-    return json.dumps(bundle, indent=2, sort_keys=True) + "\n"
+    return json.dumps(bundle, indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 def write_bundle(*, bundle_path: Path | None = None) -> Path:

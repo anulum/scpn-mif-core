@@ -257,7 +257,7 @@ def _tier(name: str, cycles: int, clock_ns: float, basis: str, rationale: str) -
 
 def render(budget: dict[str, Any]) -> str:
     """Render the budget as canonical JSON with a trailing newline."""
-    return json.dumps(budget, indent=2, sort_keys=False) + "\n"
+    return json.dumps(budget, indent=2, sort_keys=False, allow_nan=False) + "\n"
 
 
 def write_budget(*, budget_path: Path | None = None, fmax_mhz: float = STATED_FMAX_MHZ) -> Path:

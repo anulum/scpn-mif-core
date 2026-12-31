@@ -446,7 +446,7 @@ def _exclusion_reason(document: object) -> str:
 
 def render(dashboard: Mapping[str, JsonValue]) -> str:
     """Render a dashboard as stable, pretty-printed JSON."""
-    return json.dumps(dashboard, indent=2, sort_keys=False) + "\n"
+    return json.dumps(dashboard, indent=2, sort_keys=False, allow_nan=False) + "\n"
 
 
 def write_dashboard(*, dashboard_path: Path | None = None, results_dir: Path | None = None) -> Path:

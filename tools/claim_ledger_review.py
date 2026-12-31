@@ -205,7 +205,7 @@ def _require_valid(receipt: Mapping[str, Any]) -> None:
 def render_review_receipt(receipt: Mapping[str, Any]) -> str:
     """Render a deterministic review receipt."""
     _require_valid(receipt)
-    return json.dumps(dict(receipt), indent=2, sort_keys=True) + "\n"
+    return json.dumps(dict(receipt), indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 def _parser() -> argparse.ArgumentParser:

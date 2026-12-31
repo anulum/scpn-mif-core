@@ -181,8 +181,8 @@ def main() -> int:
     payload = report_payload(report, stroke)
     out = Path(__file__).resolve().parent / "results" / "fusion_coupled_merge_trigger.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps(payload, indent=2, sort_keys=True))
+    out.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    print(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False))
     print(f"\nwrote {out}")
     return 0
 

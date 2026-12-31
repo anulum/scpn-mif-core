@@ -571,7 +571,7 @@ def _finite_decimal(value: object, field: str) -> Decimal:
 
 def _canonical_json(value: object) -> str:
     _assert_jcs_safe(value)
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True, allow_nan=False) + "\n"
 
 
 def _digest(value: object) -> str:

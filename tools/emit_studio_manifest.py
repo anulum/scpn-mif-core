@@ -41,7 +41,7 @@ def manifest_json() -> str:
     Hub's ``split_manifest_envelope`` requires: the gated schema-A capability manifest plus
     the descriptive ``architecture-map.v2`` extension.
     """
-    return json.dumps(build_federation_document(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(build_federation_document(), indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 def emit(path: Path = DEFAULT_ARTIFACT) -> None:

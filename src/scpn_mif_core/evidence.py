@@ -99,7 +99,7 @@ def content_digest(payload: Any) -> str:
     digest is reproducible across runs and hosts — the basis for both the PROV-O
     entity digest and the durable content-addressed ``derived_from`` edges.
     """
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False).encode("utf-8")
     return "sha256:" + hashlib.sha256(canonical).hexdigest()
 
 

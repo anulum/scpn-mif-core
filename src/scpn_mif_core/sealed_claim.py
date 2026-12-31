@@ -200,7 +200,7 @@ def build_formal_proof_sealed_claim(
 def render_sealed_claim_json(payload: Mapping[str, Any]) -> str:
     """Render deterministic, compact, newline-terminated claim JSON."""
     assert_jcs_safe(payload)
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
 
 
 def write_sealed_claim(payload: Mapping[str, Any], path: Path) -> str:

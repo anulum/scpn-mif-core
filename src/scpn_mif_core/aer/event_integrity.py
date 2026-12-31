@@ -540,7 +540,9 @@ def _mapped_event_from_mapping(value: Mapping[str, object]) -> MappedAerEvent:
 
 
 def _canonical_json_bytes(value: Mapping[str, object]) -> bytes:
-    return (json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n").encode()
+    return (
+        json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True, allow_nan=False) + "\n"
+    ).encode()
 
 
 def _mapping(name: str, value: object) -> Mapping[str, object]:

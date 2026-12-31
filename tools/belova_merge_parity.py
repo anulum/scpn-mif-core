@@ -336,7 +336,7 @@ def build_parity_report(*, tau_window_ta: float = TAU_WINDOW_TA) -> dict[str, An
 
 def render(report: dict[str, Any]) -> str:
     """Render the parity report as canonical JSON with a trailing newline."""
-    return json.dumps(report, indent=2, sort_keys=False) + "\n"
+    return json.dumps(report, indent=2, sort_keys=False, allow_nan=False) + "\n"
 
 
 def write_report(*, parity_path: Path | None = None) -> Path:

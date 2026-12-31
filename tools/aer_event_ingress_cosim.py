@@ -239,7 +239,7 @@ def main() -> int:
             evidence = run(args.events, temporary)
         finally:
             shutil.rmtree(temporary)
-    print(json.dumps(evidence, indent=2, sort_keys=True))
+    print(json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 

@@ -215,7 +215,7 @@ def _fire_to_abort_boundary(points: tuple[SweepPoint, ...]) -> float | None:
 def write_result(result: CampaignResult, path: Path = RESULT_PATH) -> Path:
     """Write the campaign result to JSON and return the path."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(result.to_dict(), indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     return path
 
 

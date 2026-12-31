@@ -214,7 +214,7 @@ def build_package(
 
 def render(package: Mapping[str, JsonValue]) -> str:
     """Render a timing evidence package as stable JSON."""
-    return json.dumps(package, indent=2, sort_keys=False) + "\n"
+    return json.dumps(package, indent=2, sort_keys=False, allow_nan=False) + "\n"
 
 
 def write_package(

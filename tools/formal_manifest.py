@@ -274,7 +274,7 @@ def build_manifest(
 
 def render(manifest: dict[str, Any]) -> str:
     """Render the manifest as stable, newline-terminated JSON."""
-    return json.dumps(manifest, indent=2, sort_keys=False) + "\n"
+    return json.dumps(manifest, indent=2, sort_keys=False, allow_nan=False) + "\n"
 
 
 def render_catalogue_markdown(manifest: dict[str, Any]) -> str:
