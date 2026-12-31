@@ -161,7 +161,7 @@ def test_matrix_rust_rows_match_single_call_ffi_surface() -> None:
     matrix = np.asarray([[500.0, 2.0e21, -5.0, 1.0e8], [1_200.0, 5.0e22, -20.0, -2.0e9]], dtype=np.float64)
     result = rust_state.normalise_matrix(matrix)
     for index in range(matrix.shape[0]):
-        single = rust_state.normalise_vector(matrix[index])
+        single = rust_state.normalise_vector(matrix[index].tolist())
         assert (result.features[index] == single.features).all()
         assert tuple(result.clip_mask[index]) == single.clip_mask
 

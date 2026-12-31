@@ -307,7 +307,7 @@ class DiagnosticNormalisationState:
                 feature, clipped = calibration.normalise_value(float(matrix[row, column]))
                 features[row, column] = feature
                 clip_mask[row, column] = clipped
-        clipped_counts = tuple(int(count) for count in clip_mask.sum(axis=0))
+        clipped_counts = tuple(int(count) for count in np.count_nonzero(clip_mask, axis=0))
         return NormalisedDiagnosticMatrix(
             channel_names=self.channel_names,
             features=features,

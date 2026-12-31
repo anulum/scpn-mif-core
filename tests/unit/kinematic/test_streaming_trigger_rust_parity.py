@@ -50,7 +50,7 @@ def _random_trace(seed: int, samples: int = 64) -> list[tuple[list[float], list[
     rng = np.random.default_rng(seed)
     trace = []
     for idx in range(samples):
-        phases = list(rng.normal(0.0, 0.05, size=2))
+        phases = rng.normal(0.0, 0.05, size=2).tolist()
         offset = abs(rng.normal(0.004, 0.003))
         trace.append((phases, [-offset, offset], idx * 1.0e-6))
     return trace
