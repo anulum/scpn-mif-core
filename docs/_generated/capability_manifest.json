@@ -98,6 +98,8 @@
       "julia/SCPNMIFCore/src/moving_frame_upde.jl"
     ],
     "lean_proof_modules": [
+      "lean/AxiomCheck.lean",
+      "lean/AxiomReport.lean",
       "lean/SCPNMIF/Basic.lean",
       "lean/SCPNMIF/CapacitorBank.lean",
       "lean/SCPNMIF/FaradayRecovery.lean",
@@ -652,14 +654,14 @@
     "go_parity_sources": 4,
     "hdl_rtl_modules": 7,
     "julia_reference_modules": 10,
-    "lean_proof_modules": 8,
+    "lean_proof_modules": 10,
     "optional_extras": 6,
     "public_api_exports": 232,
     "public_documentation_pages": 67,
     "python_capability_classes": 116,
     "python_capability_source_modules": 28,
     "rust_workspace_crates": 10,
-    "test_files": 153
+    "test_files": 154
   },
   "documentation": {
     "public_pages": [
@@ -1158,6 +1160,7 @@
       "tests/unit/test_fair_validation_bundle.py",
       "tests/unit/test_generate_compatibility_matrix.py",
       "tests/unit/test_installable_names.py",
+      "tests/unit/test_lean_axiom_report.py",
       "tests/unit/test_lean_capacitor_bank.py",
       "tests/unit/test_lean_faraday_recovery.py",
       "tests/unit/test_lean_kinematic_safety.py",

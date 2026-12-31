@@ -65,7 +65,7 @@ jobs:
       - name: Build abi3 wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          maturin-version: v1.17.1
+          maturin-version: v1.17.3
           manylinux: auto
           target: ${{ matrix.target }}
           working-directory: scpn-mif-rs/crates/mif-ffi
@@ -90,7 +90,7 @@ jobs:
       - name: Build sdist
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          maturin-version: v1.17.1
+          maturin-version: v1.17.3
           working-directory: scpn-mif-rs/crates/mif-ffi
           command: sdist
           args: --out ../../../dist
