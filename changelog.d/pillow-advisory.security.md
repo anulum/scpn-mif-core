@@ -9,5 +9,5 @@ SCPN MIF Core — change fragment
 -->
 
 The dependency audits accept one advisory in Pillow (GHSA-rr9w-vmjp-9cg9), a crash
-in a function that nothing here calls, until 2027-01-05. No fixed release exists
+in a function that nothing here calls, until 2027-02-05. No fixed release exists
 yet; from that date on the scan fails again.
